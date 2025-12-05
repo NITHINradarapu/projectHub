@@ -1,0 +1,35 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card shadow">
+        <div class="card-body">
+          <h2 class="card-title"><%= project.title %></h2>
+          <hr>
+          <p class="card-text"><%= project.description %></p>
+          <% if (project.techStack && project.techStack.length > 0) { %>
+            <div class="mb-3">
+              <h5>Tech Stack:</h5>
+              <% project.techStack.forEach(tech => { %>
+                <span class="badge bg-primary me-1 mb-1"><%= tech %></span>
+              <% }) %>
+            </div>
+          <% } %>
+          <p class="text-muted">
+            <i class="bi bi-calendar"></i> Created on: <%= project.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+          </p>
+        </div>
+        <div class="card-footer bg-white">
+          <div class="d-flex gap-2">
+            <a href="/projects/<%= project._id %>/edit" class="btn btn-warning">Edit</a>
+            <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline">
+              <button class="btn btn-danger">Delete</button>
+            </form>
+            <a href="/projects" class="btn btn-secondary">Back to All Projects</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

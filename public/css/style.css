@@ -1,0 +1,21 @@
+/* Text truncation for card descriptions */
+.text-truncate-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+    max-height: 4.5em; /* 3 lines * 1.5 line-height */
+}
+
+/* Ensure card body uses flexbox for consistent sizing */
+.card-body.d-flex.flex-column {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Push date to bottom */
+.mt-auto {
+    margin-top: auto !important;
+}
