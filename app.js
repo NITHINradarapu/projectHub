@@ -3,11 +3,13 @@ const app = express();
 const port = 3000;
 const methodOverride = require("method-override");
 const mongoose = require("mongoose");
-
-const MONGO_URL = "mongodb://127.0.0.1:27017/projectHub";
-const Project = require("./models/project");
+const ExpressError = require('./utils/ExpressError');
 const path = require("path");
 const ejsMate = require("ejs-mate");
+
+const projectRoutes = require('./routes/projects');
+
+const MONGO_URL = "mongodb://127.0.0.1:27017/projectHub";
 
 // READ -> why the function is called before initialization
 main().then(() => {
@@ -26,67 +28,24 @@ app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, '/public')));
 
-// Home route
+// Routes
 app.get('/', (req,res) => {
     res.redirect("/projects");
-})
-
-// READ - Index route that shows all projects 
-app.get('/projects', async (req, res) => {
-    const allProjects = await Project.find({});
-    res.render("listings/index.ejs", { allProjects });
 });
 
-// NEW - Show form to create new project
-app.get('/projects/new', (req, res) => {
-    res.render("listings/new.ejs");
+app.use('/projects', projectRoutes);
+
+// 404 Handler - Catch all unmatched routes
+app.use((req, res, next) => {
+    next(new ExpressError('Page Not Found', 404));
 });
 
-// CREATE - Add new project to database
-app.post('/projects', async (req, res) => {
-    const projectData = req.body.project;
-    // Convert comma-separated tech stack string to array
-    if (projectData.techStack) {
-        projectData.techStack = projectData.techStack.split(',').map(tech => tech.trim()).filter(tech => tech);
-    }
-    const newProject = new Project(projectData);
-    await newProject.save();
-    res.redirect("/projects");
+// Global Error Handler
+app.use((err, req, res, next) => {
+    const { statusCode = 500 } = err;
+    if (!err.message) err.message = 'Something went wrong!';
+    res.status(statusCode).render('error.ejs', { err });
 });
-
-// SHOW - Display individual project
-app.get('/projects/:id', async (req, res) => {
-    const { id } = req.params;
-    const project = await Project.findById(id);
-    res.render("listings/show.ejs", { project });
-});
-
-// EDIT - Show form to edit project
-app.get('/projects/:id/edit', async (req, res) => {
-    const { id } = req.params;
-    const project = await Project.findById(id);
-    res.render("listings/edit.ejs", { project });
-});
-
-// UPDATE - Update project in database
-app.put('/projects/:id', async (req, res) => {
-    const { id } = req.params;
-    const projectData = req.body.project;
-    // Convert comma-separated tech stack string to array
-    if (projectData.techStack) {
-        projectData.techStack = projectData.techStack.split(',').map(tech => tech.trim()).filter(tech => tech);
-    }
-    await Project.findByIdAndUpdate(id, projectData);
-    res.redirect(`/projects/${id}`);
-});
-
-// DELETE - Remove project from database
-app.delete('/projects/:id', async (req, res) => {
-    const { id } = req.params;
-    await Project.findByIdAndDelete(id);
-    res.redirect("/projects");
-})
-
 
 //test route
 // app.get('/test',async (req,res) => {

@@ -1,18 +1,22 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" role="navigation" aria-label="Main navigation">
     <div class="container-fluid">
-        <a class="navbar-brand" href="/projects">
-            <i class="bi bi-folder"></i> Project Hub
+        <a class="navbar-brand" href="/projects" aria-label="Project Hub Home">
+            <i class="bi bi-folder" aria-hidden="true"></i> Project Hub
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="/projects">All Projects</a>
+                    <a class="nav-link" href="/projects" aria-label="View all projects">
+                        <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> All Projects
+                    </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/projects/new">Add Project</a>
+                    <a class="nav-link" href="/projects/new" aria-label="Add new project">
+                        <i class="bi bi-plus-circle" aria-hidden="true"></i> Add Project
+                    </a>
                 </li>
             </ul>
         </div>

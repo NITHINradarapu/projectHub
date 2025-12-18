@@ -1,0 +1,32 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-12 col-lg-8 offset-lg-2">
+      <div class="alert alert-danger" role="alert" aria-live="assertive">
+        <div class="d-flex align-items-start gap-3">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true" style="font-size: 2rem;"></i>
+          <div class="flex-grow-1">
+            <h1 class="alert-heading h4 mb-3">
+              <%= err.statusCode || 500 %> - <%= err.message || 'Something went wrong!' %>
+            </h1>
+            <hr style="margin: 1rem 0;">
+            <% if (process.env.NODE_ENV !== 'production') { %>
+              <details class="mt-3">
+                <summary class="mb-2" style="cursor: pointer; font-weight: 500;">Error Details (Development Mode)</summary>
+                <pre class="mb-0" style="font-size: 0.875rem; background: #fff; padding: 1rem; border-radius: 6px; overflow-x: auto;"><code><%= err.stack %></code></pre>
+              </details>
+            <% } else { %>
+              <p class="mb-0">Please try again later or contact support if the problem persists.</p>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4">
+        <a href="/projects" class="btn btn-primary">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Projects
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

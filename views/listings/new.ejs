@@ -2,61 +2,97 @@
 
 <div class="container mt-4">
   <div class="row">
-    <div class="col-md-8 offset-md-2">
-      <h2 class="mb-4">Create New Project</h2>
-      
-      <form action="/projects" method="POST">
-        <div class="mb-3">
-          <label for="title" class="form-label">Project Title</label>
-          <input 
-            type="text" 
-            class="form-control" 
-            id="title" 
-            name="project[title]" 
-            required
-            placeholder="Enter project title"
-          >
-        </div>
+    <div class="col-12 col-lg-8 offset-lg-2">
+      <div class="card">
+        <div class="card-body" style="padding: 2rem;">
+          <h1 class="h2 mb-4">Create New Project</h1>
+          
+          <form action="/projects" method="POST" class="needs-validation" novalidate aria-label="New project form">
+            <div class="mb-4">
+              <label for="title" class="form-label">
+                Project Title <span class="text-danger" aria-label="required">*</span>
+              </label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="title" 
+                name="project[title]" 
+                required
+                minlength="3"
+                maxlength="100"
+                placeholder="Enter a descriptive project title"
+                aria-describedby="titleHelp titleError"
+              >
+              <div id="titleHelp" class="form-text">Between 3 and 100 characters</div>
+              <div id="titleError" class="invalid-feedback">
+                Please provide a project title (3-100 characters).
+              </div>
+            </div>
 
-        <div class="mb-3">
-          <label for="description" class="form-label">Description</label>
-          <textarea 
-            class="form-control" 
-            id="description" 
-            name="project[description]" 
-            rows="5" 
-            required
-            placeholder="Enter project description"
-          ></textarea>
-        </div>
+            <div class="mb-4">
+              <label for="description" class="form-label">
+                Description <span class="text-danger" aria-label="required">*</span>
+              </label>
+              <textarea 
+                class="form-control" 
+                id="description" 
+                name="project[description]" 
+                rows="6" 
+                required
+                minlength="10"
+                maxlength="1000"
+                placeholder="Describe your project, its features, and purpose"
+                aria-describedby="descHelp descError"
+              ></textarea>
+              <div id="descHelp" class="form-text">Between 10 and 1000 characters</div>
+              <div id="descError" class="invalid-feedback">
+                Please provide a description (10-1000 characters).
+              </div>
+            </div>
 
-        <div class="mb-3">
-          <label for="techStack" class="form-label">Tech Stack</label>
-          <input 
-            type="text" 
-            class="form-control" 
-            id="techStack" 
-            name="project[techStack]" 
-            placeholder="Enter technologies separated by commas (e.g., React, Node.js, MongoDB)"
-          >
-          <small class="text-muted">Separate technologies with commas</small>
-        </div>
+            <div class="mb-4">
+              <label for="techStack" class="form-label">
+                Tech Stack <span class="text-muted">(Optional)</span>
+              </label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="techStack" 
+                name="project[techStack]" 
+                placeholder="e.g., React, Node.js, MongoDB"
+                aria-describedby="techHelp"
+              >
+              <div id="techHelp" class="form-text">
+                <i class="bi bi-info-circle" aria-hidden="true"></i> 
+                Separate technologies with commas
+              </div>
+            </div>
 
-        <div class="mb-3">
-          <label for="date" class="form-label">Date</label>
-          <input 
-            type="date" 
-            class="form-control" 
-            id="date" 
-            name="project[date]"
-          >
-        </div>
+            <div class="mb-4">
+              <label for="date" class="form-label">
+                Project Date <span class="text-muted">(Optional)</span>
+              </label>
+              <input 
+                type="date" 
+                class="form-control" 
+                id="date" 
+                name="project[date]"
+                aria-describedby="dateHelp"
+              >
+              <div id="dateHelp" class="form-text">When was this project created or completed?</div>
+            </div>
 
-        <div class="d-flex gap-2">
-          <button type="submit" class="btn btn-primary">Create Project</button>
-          <a href="/projects" class="btn btn-secondary">Cancel</a>
+            <div class="d-flex gap-2 pt-3 border-top">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle" aria-hidden="true"></i> Create Project
+              </button>
+              <a href="/projects" class="btn btn-secondary">
+                <i class="bi bi-x-circle" aria-hidden="true"></i> Cancel
+              </a>
+            </div>
+          </form>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 </div>
