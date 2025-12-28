@@ -3,6 +3,7 @@ const app = express();
 const port = 3000;
 const methodOverride = require("method-override");
 const mongoose = require("mongoose");
+const session = require("express-session");
 const ExpressError = require('./utils/ExpressError');
 const path = require("path");
 const ejsMate = require("ejs-mate");
@@ -27,6 +28,20 @@ app.use(express.urlencoded({extended:true}));
 app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, '/public')));
+
+// Session Configuration
+const sessionOptions = {
+    secret: "mysupersecretcode",
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true
+    }
+};
+
+app.use(session(sessionOptions));
 
 // Routes
 app.get('/', (req,res) => {
