@@ -4,6 +4,7 @@ const port = 3000;
 const methodOverride = require("method-override");
 const mongoose = require("mongoose");
 const session = require("express-session");
+const flash = require("connect-flash");
 const ExpressError = require('./utils/ExpressError');
 const path = require("path");
 const ejsMate = require("ejs-mate");
@@ -42,6 +43,14 @@ const sessionOptions = {
 };
 
 app.use(session(sessionOptions));
+app.use(flash());
+
+// Flash messages middleware
+app.use((req, res, next) => {
+    res.locals.success = req.flash('success');
+    res.locals.error = req.flash('error');
+    next();
+});
 
 // Routes
 app.get('/', (req,res) => {

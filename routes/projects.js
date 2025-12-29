@@ -10,7 +10,8 @@ const validateProject = (req, res, next) => {
     const { error } = projectSchema.validate(req.body);
     if (error) {
         const msg = error.details.map(el => el.message).join(', ');
-        throw new ExpressError(msg, 400);
+        req.flash('error', msg);
+        return res.redirect('back');
     }
     next();
 };
@@ -35,6 +36,7 @@ router.post('/', validateProject, wrapAsync(async (req, res) => {
     }
     const newProject = new Project(projectData);
     await newProject.save();
+    req.flash('success', 'Project created successfully!');
     res.redirect("/projects");
 }));
 
@@ -43,7 +45,8 @@ router.get('/:id', wrapAsync(async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     if (!project) {
-        throw new ExpressError('Project not found', 404);
+        req.flash('error', 'Project not found!');
+        return res.redirect('/projects');
     }
     res.render("listings/show.ejs", { project });
 }));
@@ -53,7 +56,8 @@ router.get('/:id/edit', wrapAsync(async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     if (!project) {
-        throw new ExpressError('Project not found', 404);
+        req.flash('error', 'Project not found!');
+        return res.redirect('/projects');
     }
     res.render("listings/edit.ejs", { project });
 }));
@@ -68,8 +72,10 @@ router.put('/:id', validateProject, wrapAsync(async (req, res) => {
     }
     const updatedProject = await Project.findByIdAndUpdate(id, projectData);
     if (!updatedProject) {
-        throw new ExpressError('Project not found', 404);
+        req.flash('error', 'Project not found!');
+        return res.redirect('/projects');
     }
+    req.flash('success', 'Project updated successfully!');
     res.redirect(`/projects/${id}`);
 }));
 
@@ -78,8 +84,10 @@ router.delete('/:id', wrapAsync(async (req, res) => {
     const { id } = req.params;
     const deletedProject = await Project.findByIdAndDelete(id);
     if (!deletedProject) {
-        throw new ExpressError('Project not found', 404);
+        req.flash('error', 'Project not found!');
+        return res.redirect('/projects');
     }
+    req.flash('success', 'Project deleted successfully!');
     res.redirect("/projects");
 }));
 
