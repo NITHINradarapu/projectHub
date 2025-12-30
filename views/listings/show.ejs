@@ -38,16 +38,18 @@
         <div class="card-footer" style="padding: 1.5rem 2rem;">
           <nav aria-label="Project actions">
             <div class="d-flex gap-2 flex-wrap">
-              <a href="/projects/<%= project._id %>/edit" class="btn btn-warning" aria-label="Edit this project">
-                <i class="bi bi-pencil" aria-hidden="true"></i> Edit Project
-              </a>
-              <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this project? This action cannot be undone.');"
-                    aria-label="Delete project form">
-                <button class="btn btn-danger" type="submit" aria-label="Delete this project">
-                  <i class="bi bi-trash" aria-hidden="true"></i> Delete Project
-                </button>
-              </form>
-              <a href="/projects" class="btn btn-secondary ms-auto" aria-label="Return to all projects">
+              <% if (currentUser) { %>
+                <a href="/projects/<%= project._id %>/edit" class="btn btn-warning" aria-label="Edit this project">
+                  <i class="bi bi-pencil" aria-hidden="true"></i> Edit Project
+                </a>
+                <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this project? This action cannot be undone.');"
+                      aria-label="Delete project form">
+                  <button class="btn btn-danger" type="submit" aria-label="Delete this project">
+                    <i class="bi bi-trash" aria-hidden="true"></i> Delete Project
+                  </button>
+                </form>
+              <% } %>
+              <a href="/projects" class="btn btn-secondary <%= currentUser ? 'ms-auto' : '' %>" aria-label="Return to all projects">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Projects
               </a>
             </div>

@@ -1,0 +1,112 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+      <div class="card shadow-lg">
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <i class="bi bi-person-plus-fill display-1 text-primary"></i>
+            <h1 class="h3 mt-3 mb-2">Create Account</h1>
+            <p class="text-muted">Join Project Hub to manage your projects</p>
+          </div>
+
+          <form action="/signup" method="POST" class="needs-validation" novalidate>
+            <div class="mb-4">
+              <label for="username" class="form-label">
+                <i class="bi bi-person me-1"></i> Username
+              </label>
+              <input 
+                type="text" 
+                class="form-control form-control-lg" 
+                id="username" 
+                name="username" 
+                placeholder="Choose a username"
+                required
+                minlength="3"
+                maxlength="20"
+                autofocus
+              >
+              <div class="form-text">3-20 characters, letters and numbers only</div>
+              <div class="invalid-feedback">
+                Please choose a username (3-20 characters).
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="email" class="form-label">
+                <i class="bi bi-envelope me-1"></i> Email
+              </label>
+              <input 
+                type="email" 
+                class="form-control form-control-lg" 
+                id="email" 
+                name="email" 
+                placeholder="Enter your email"
+                required
+              >
+              <div class="invalid-feedback">
+                Please enter a valid email address.
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="password" class="form-label">
+                <i class="bi bi-lock me-1"></i> Password
+              </label>
+              <input 
+                type="password" 
+                class="form-control form-control-lg" 
+                id="password" 
+                name="password" 
+                placeholder="Create a strong password"
+                required
+                minlength="6"
+              >
+              <div class="form-text">At least 6 characters</div>
+              <div class="invalid-feedback">
+                Password must be at least 6 characters long.
+              </div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-person-check me-2"></i> Sign Up
+              </button>
+            </div>
+          </form>
+
+          <hr class="my-4">
+
+          <div class="text-center">
+            <p class="mb-0 text-muted">
+              Already have an account? 
+              <a href="/login" class="text-decoration-none fw-bold">Log In</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bi-person-plus-fill {
+    color: #667eea;
+  }
+  
+  .card {
+    border: none;
+    border-radius: 1rem;
+  }
+  
+  .form-control-lg {
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+  }
+  
+  .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  }
+</style>

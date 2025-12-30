@@ -4,6 +4,7 @@ const Project = require('../models/project');
 const wrapAsync = require('../utils/wrapAsync');
 const ExpressError = require('../utils/ExpressError');
 const { projectSchema } = require('../schemas');
+const { isLoggedIn } = require('../middleware');
 
 // Joi validation middleware
 const validateProject = (req, res, next) => {
@@ -23,12 +24,12 @@ router.get('/', wrapAsync(async (req, res) => {
 }));
 
 // NEW - Show form to create new project
-router.get('/new', (req, res) => {
+router.get('/new', isLoggedIn, (req, res) => {
     res.render("listings/new.ejs");
 });
 
 // CREATE - Add new project to database
-router.post('/', validateProject, wrapAsync(async (req, res) => {
+router.post('/', isLoggedIn, validateProject, wrapAsync(async (req, res) => {
     const projectData = req.body.project;
     // Convert comma-separated tech stack string to array
     if (projectData.techStack) {
@@ -52,7 +53,7 @@ router.get('/:id', wrapAsync(async (req, res) => {
 }));
 
 // EDIT - Show form to edit project
-router.get('/:id/edit', wrapAsync(async (req, res) => {
+router.get('/:id/edit', isLoggedIn, wrapAsync(async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     if (!project) {
@@ -63,7 +64,7 @@ router.get('/:id/edit', wrapAsync(async (req, res) => {
 }));
 
 // UPDATE - Update project in database
-router.put('/:id', validateProject, wrapAsync(async (req, res) => {
+router.put('/:id', isLoggedIn, validateProject, wrapAsync(async (req, res) => {
     const { id } = req.params;
     const projectData = req.body.project;
     // Convert comma-separated tech stack string to array
@@ -80,7 +81,7 @@ router.put('/:id', validateProject, wrapAsync(async (req, res) => {
 }));
 
 // DELETE - Remove project from database
-router.delete('/:id', wrapAsync(async (req, res) => {
+router.delete('/:id', isLoggedIn, wrapAsync(async (req, res) => {
     const { id } = req.params;
     const deletedProject = await Project.findByIdAndDelete(id);
     if (!deletedProject) {

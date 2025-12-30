@@ -10,8 +10,14 @@ const path = require("path");
 const ejsMate = require("ejs-mate");
 
 const projectRoutes = require('./routes/projects');
+const userRoutes = require('./routes/user');
 
 const MONGO_URL = "mongodb://127.0.0.1:27017/projectHub";
+// passport setup
+const passport = require("passport");
+const LocalStrategy = require("passport-local");
+const User = require("./models/user.js");
+
 
 // READ -> why the function is called before initialization
 main().then(() => {
@@ -45,10 +51,19 @@ const sessionOptions = {
 app.use(session(sessionOptions));
 app.use(flash());
 
+
+// passport initialization
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new LocalStrategy(User.authenticate()));
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
 // Flash messages middleware
 app.use((req, res, next) => {
     res.locals.success = req.flash('success');
     res.locals.error = req.flash('error');
+    res.locals.currentUser = req.user;
     next();
 });
 
@@ -58,6 +73,7 @@ app.get('/', (req,res) => {
 });
 
 app.use('/projects', projectRoutes);
+app.use('/', userRoutes);
 
 // 404 Handler - Catch all unmatched routes
 app.use((req, res, next) => {
