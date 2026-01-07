@@ -45,6 +45,7 @@
           <nav aria-label="Project actions">
             <div class="d-flex gap-2 flex-wrap">
               <% if (currentUser && project.owner && project.owner.equals(currentUser._id)) { %>
+                <!-- Owner Actions -->
                 <a href="/projects/<%= project._id %>/edit" class="btn btn-warning" aria-label="Edit this project">
                   <i class="bi bi-pencil" aria-hidden="true"></i> Edit Project
                 </a>
@@ -54,6 +55,32 @@
                     <i class="bi bi-trash" aria-hidden="true"></i> Delete Project
                   </button>
                 </form>
+                <a href="/projects/<%= project._id %>/enrollment-requests" class="btn btn-info" aria-label="View enrollment requests">
+                  <i class="bi bi-people" aria-hidden="true"></i> View Requests
+                </a>
+              <% } else if (currentUser) { %>
+                <!-- Non-owner Logged-in User Actions -->
+                <% if (!enrollmentRequest) { %>
+                  <!-- Show Enroll Button if not enrolled -->
+                  <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#enrollModal">
+                    <i class="bi bi-person-plus" aria-hidden="true"></i> Enroll in Project
+                  </button>
+                <% } else { %>
+                  <!-- Show Status if already enrolled -->
+                  <% if (enrollmentRequest.status === 'pending') { %>
+                    <button class="btn btn-warning" disabled>
+                      <i class="bi bi-clock" aria-hidden="true"></i> Enrollment Pending
+                    </button>
+                  <% } else if (enrollmentRequest.status === 'accepted') { %>
+                    <button class="btn btn-success" disabled>
+                      <i class="bi bi-check-circle" aria-hidden="true"></i> Enrolled
+                    </button>
+                  <% } else if (enrollmentRequest.status === 'rejected') { %>
+                    <button class="btn btn-danger" disabled>
+                      <i class="bi bi-x-circle" aria-hidden="true"></i> Request Rejected
+                    </button>
+                  <% } %>
+                <% } %>
               <% } %>
               <a href="/projects" class="btn btn-secondary <%= (currentUser && project.owner && project.owner.equals(currentUser._id)) ? 'ms-auto' : '' %>" aria-label="Return to all projects">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Projects
@@ -62,6 +89,42 @@
           </nav>
         </div>
       </article>
+    </div>
+  </div>
+</div>
+
+<!-- Enrollment Modal -->
+<div class="modal fade" id="enrollModal" tabindex="-1" aria-labelledby="enrollModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="enrollModalLabel">
+          <i class="bi bi-person-plus"></i> Enroll in <%= project.title %>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="/projects/<%= project._id %>/enroll" method="POST">
+        <div class="modal-body">
+          <p class="text-muted mb-3">Send an enrollment request to join this project. The owner will review your request.</p>
+          
+          <div class="mb-3">
+            <label for="message" class="form-label">Message (Optional)</label>
+            <textarea 
+              class="form-control" 
+              id="message" 
+              name="message" 
+              rows="4" 
+              placeholder="Tell the owner why you want to join this project and what you can contribute..."></textarea>
+            <div class="form-text">Share your skills, interest, or how you can help with the project.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-send"></i> Submit Request
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </div>

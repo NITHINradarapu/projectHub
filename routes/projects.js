@@ -5,6 +5,7 @@ const wrapAsync = require('../utils/wrapAsync');
 const ExpressError = require('../utils/ExpressError');
 const { projectSchema } = require('../schemas');
 const { isLoggedIn, isOwner } = require('../middleware');
+const EnrollmentRequest = require('../models/enrollmentRequest');
 
 // Joi validation middleware
 const validateProject = (req, res, next) => {
@@ -56,7 +57,17 @@ router.get('/:id', wrapAsync(async (req, res) => {
         req.flash('error', 'Project not found!');
         return res.redirect('/projects');
     }
-    res.render("listings/show.ejs", { project });
+    
+    // Check if current user has an enrollment request
+    let enrollmentRequest = null;
+    if (req.user) {
+        enrollmentRequest = await EnrollmentRequest.findOne({
+            project: id,
+            user: req.user._id
+        });
+    }
+    
+    res.render("listings/show.ejs", { project, enrollmentRequest });
 }));
 
 // EDIT - Show form to edit project

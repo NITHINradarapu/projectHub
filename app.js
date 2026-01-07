@@ -11,6 +11,7 @@ const ejsMate = require("ejs-mate");
 
 const projectRoutes = require('./routes/projects');
 const userRoutes = require('./routes/user');
+const enrollmentRoutes = require('./routes/enrollments');
 
 const MONGO_URL = "mongodb://127.0.0.1:27017/projectHub";
 // passport setup
@@ -73,6 +74,7 @@ app.get('/', (req,res) => {
 });
 
 app.use('/projects', projectRoutes);
+app.use('/projects/:id', enrollmentRoutes);
 app.use('/', userRoutes);
 
 // 404 Handler - Catch all unmatched routes
