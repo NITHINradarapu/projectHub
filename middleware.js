@@ -15,3 +15,18 @@ module.exports.saveRedirectUrl = (req,res,next) => {
     next();
 
 }
+
+module.exports.isOwner = async (req,res,next) => {
+    const { id } = req.params;
+    const Project = require('./models/project');
+    const project = await Project.findById(id);
+    if(!project){
+        req.flash("error","Project not found!");
+        return res.redirect("/projects");
+    }
+    if(!project.owner.equals(req.user._id)){
+        req.flash("error","You don't have permission to do that!");
+        return res.redirect(`/projects/${id}`);
+    }
+    next();
+}
