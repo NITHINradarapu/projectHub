@@ -69,7 +69,7 @@ app.use((req, res, next) => {
 
 // Routes
 app.get('/', (req,res) => {
-    res.redirect("/projects");
+    res.redirect("/getting-started");
 });
 
 app.use('/projects', projectRoutes);

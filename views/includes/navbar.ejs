@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" role="navigation" aria-label="Main navigation">
     <div class="container-fluid">
-        <a class="navbar-brand" href="/projects" aria-label="Project Hub Home">
+        <a class="navbar-brand text-white fw-bold" href="/projects" aria-label="Project Hub Home" style="font-size: 1.2rem;">
             <i class="bi bi-folder" aria-hidden="true"></i> Project Hub
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -10,43 +10,43 @@
             <ul class="navbar-nav ms-auto">
                 <% if (!currentUser) { %>
                     <li class="nav-item">
-                        <a class="nav-link" href="/getting-started" aria-label="Getting Started">
+                        <a class="nav-link text-white" href="/getting-started" aria-label="Getting Started" style="font-weight: 500;">
                             <i class="bi bi-rocket-takeoff" aria-hidden="true"></i> Getting Started
                         </a>
                     </li>
                 <% } %>
                 <li class="nav-item">
-                    <a class="nav-link" href="/projects" aria-label="View all projects">
+                    <a class="nav-link text-white" href="/projects" aria-label="View all projects" style="font-weight: 500;">
                         <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> All Projects
                     </a>
                 </li>
                 <% if (currentUser) { %>
                     <li class="nav-item">
-                        <a class="nav-link" href="/projects/user/my-projects" aria-label="View my projects">
+                        <a class="nav-link text-white" href="/projects/user/my-projects" aria-label="View my projects" style="font-weight: 500;">
                             <i class="bi bi-folder-fill" aria-hidden="true"></i> My Projects
                         </a>
                     </li>
                 <% } %>
                 <li class="nav-item">
-                    <a class="nav-link" href="/projects/new" aria-label="Add new project">
+                    <a class="nav-link text-white" href="/projects/new" aria-label="Add new project" style="font-weight: 500;">
                         <i class="bi bi-plus-circle" aria-hidden="true"></i> Add Project
                     </a>
                 </li>
                 
                 <% if (!currentUser) { %>
                     <li class="nav-item">
-                        <a class="nav-link" href="/login" aria-label="Login">
+                        <a class="nav-link text-white" href="/login" aria-label="Login" style="font-weight: 500;">
                             <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/signup" aria-label="Sign up">
+                        <a class="nav-link text-white" href="/signup" aria-label="Sign up" style="font-weight: 500;">
                             <i class="bi bi-person-plus" aria-hidden="true"></i> Sign Up
                         </a>
                     </li>
                 <% } else { %>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle text-white" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-weight: 500;">
                             <i class="bi bi-person-circle" aria-hidden="true"></i> <%= currentUser.username %>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
