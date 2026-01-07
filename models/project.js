@@ -4,15 +4,27 @@ const Schema = mongoose.Schema;
 const projectSchema = new Schema({
     title: {
         type: String,
-        required: true
+        required: true,
+        minlength: 3,
+        maxlength: 100,
+        trim: true
     },
     description: {
         type: String,
-        required: true
+        required: true,
+        minlength: 10,
+        maxlength: 1000,
+        trim: true
     },
     techStack: {
         type: [String],
-        default: []
+        default: [],
+        validate: {
+            validator: function(arr) {
+                return arr.length <= 20;
+            },
+            message: 'Tech stack cannot have more than 20 items'
+        }
     },
     date: {
         type: Date,
@@ -22,6 +34,12 @@ const projectSchema = new Schema({
         type: Schema.Types.ObjectId,
         ref: 'User',
         required: true
+    },
+    maxTeamSize: {
+        type: Number,
+        default: 5,
+        min: 1,
+        max: 20
     },
     teamMembers: [{
         user: {

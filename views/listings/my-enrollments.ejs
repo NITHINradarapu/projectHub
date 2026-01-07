@@ -1,0 +1,140 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12 col-lg-10 offset-lg-1">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">
+          <i class="bi bi-bookmark-check-fill text-primary"></i> My Enrollments
+        </h1>
+        <a href="/projects" class="btn btn-secondary">
+          <i class="bi bi-arrow-left"></i> Back to Projects
+        </a>
+      </div>
+
+      <% if (enrollments.length === 0) { %>
+        <div class="alert alert-info" role="alert">
+          <h4 class="alert-heading"><i class="bi bi-info-circle"></i> No Enrollments Yet</h4>
+          <p class="mb-0">You haven't enrolled in any projects yet. Browse projects and click "Enroll" to join teams!</p>
+          <hr>
+          <a href="/projects" class="btn btn-primary mt-2">
+            <i class="bi bi-search"></i> Browse Projects
+          </a>
+        </div>
+      <% } else { %>
+        <div class="row g-3">
+          <% enrollments.forEach(enrollment => { %>
+            <div class="col-12">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col-md-8">
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        <h5 class="card-title mb-0">
+                          <% if (enrollment.project) { %>
+                            <a href="/projects/<%= enrollment.project._id %>" class="text-decoration-none">
+                              <%= enrollment.project.title %>
+                            </a>
+                          <% } else { %>
+                            <span class="text-muted">(Project Deleted)</span>
+                          <% } %>
+                        </h5>
+                        <% if (enrollment.status === 'pending') { %>
+                          <span class="badge bg-warning text-dark">
+                            <i class="bi bi-clock"></i> Pending
+                          </span>
+                        <% } else if (enrollment.status === 'accepted') { %>
+                          <span class="badge bg-success">
+                            <i class="bi bi-check-circle"></i> Accepted
+                          </span>
+                        <% } else if (enrollment.status === 'rejected') { %>
+                          <span class="badge bg-danger">
+                            <i class="bi bi-x-circle"></i> Rejected
+                          </span>
+                        <% } %>
+                      </div>
+                      
+                      <% if (enrollment.project) { %>
+                        <p class="text-muted small mb-2">
+                          <%= enrollment.project.description.substring(0, 100) %><%= enrollment.project.description.length > 100 ? '...' : '' %>
+                        </p>
+                      <% } %>
+                      
+                      <% if (enrollment.message) { %>
+                        <div class="mt-2">
+                          <strong class="small">Your Message:</strong>
+                          <p class="text-muted small mb-0" style="white-space: pre-wrap;"><%= enrollment.message %></p>
+                        </div>
+                      <% } %>
+                      
+                      <% if (enrollment.skills && enrollment.skills.length > 0) { %>
+                        <div class="mt-2">
+                          <strong class="small">Your Skills:</strong>
+                          <div class="mt-1">
+                            <% enrollment.skills.forEach(skill => { %>
+                              <span class="badge bg-info text-dark me-1 mb-1 small"><%= skill %></span>
+                            <% }) %>
+                          </div>
+                        </div>
+                      <% } %>
+                      
+                      <p class="text-muted small mb-0 mt-2">
+                        <i class="bi bi-clock"></i> 
+                        Requested <%= enrollment.createdAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                      </p>
+                    </div>
+                    
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                      <% if (enrollment.project) { %>
+                        <a href="/projects/<%= enrollment.project._id %>" class="btn btn-primary w-100 w-md-auto">
+                          <i class="bi bi-eye"></i> View Project
+                        </a>
+                        
+                        <% if (enrollment.status === 'accepted') { %>
+                          <div class="mt-2">
+                            <a href="/projects/<%= enrollment.project._id %>/edit" class="btn btn-success btn-sm w-100 w-md-auto">
+                              <i class="bi bi-pencil"></i> Edit Project
+                            </a>
+                          </div>
+                        <% } %>
+                      <% } %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+        
+        <div class="mt-4">
+          <div class="row text-center">
+            <div class="col-md-4">
+              <div class="card bg-light">
+                <div class="card-body">
+                  <h3 class="text-warning"><%= enrollments.filter(e => e.status === 'pending').length %></h3>
+                  <p class="mb-0 small">Pending</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card bg-light">
+                <div class="card-body">
+                  <h3 class="text-success"><%= enrollments.filter(e => e.status === 'accepted').length %></h3>
+                  <p class="mb-0 small">Accepted</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card bg-light">
+                <div class="card-body">
+                  <h3 class="text-danger"><%= enrollments.filter(e => e.status === 'rejected').length %></h3>
+                  <p class="mb-0 small">Rejected</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

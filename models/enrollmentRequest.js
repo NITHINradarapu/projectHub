@@ -14,7 +14,19 @@ const enrollmentRequestSchema = new Schema({
     },
     message: {
         type: String,
-        default: ''
+        default: '',
+        maxlength: 500,
+        trim: true
+    },
+    skills: {
+        type: [String],
+        default: [],
+        validate: {
+            validator: function(arr) {
+                return arr.length <= 10 && arr.every(skill => skill.length <= 50);
+            },
+            message: 'Maximum 10 skills, each up to 50 characters'
+        }
     },
     status: {
         type: String,

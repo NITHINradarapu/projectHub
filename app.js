@@ -12,6 +12,9 @@ const ejsMate = require("ejs-mate");
 const projectRoutes = require('./routes/projects');
 const userRoutes = require('./routes/user');
 const enrollmentRoutes = require('./routes/enrollments');
+const myEnrollmentsRoutes = require('./routes/my-enrollments');
+const Project = require('./models/project');
+const EnrollmentRequest = require('./models/enrollmentRequest');
 
 const MONGO_URL = "mongodb://127.0.0.1:27017/projectHub";
 // passport setup
@@ -61,11 +64,33 @@ passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
 // Flash messages middleware
-app.use((req, res, next) => {
-    res.locals.success = req.flash('success');
-    res.locals.error = req.flash('error');
-    res.locals.currentUser = req.user;
-    next();
+app.use(async (req, res, next) => {
+    try {
+        res.locals.success = req.flash('success');
+        res.locals.error = req.flash('error');
+        res.locals.currentUser = req.user;
+        
+        // Count pending enrollment requests for user's projects
+        if (req.user) {
+            try {
+                const userProjects = await Project.find({ owner: req.user._id });
+                const projectIds = userProjects.map(p => p._id);
+                const pendingCount = await EnrollmentRequest.countDocuments({
+                    project: { $in: projectIds },
+                    status: 'pending'
+                });
+                res.locals.pendingRequestsCount = pendingCount;
+            } catch (err) {
+                res.locals.pendingRequestsCount = 0;
+            }
+        } else {
+            res.locals.pendingRequestsCount = 0;
+        }
+        
+        next();
+    } catch (err) {
+        next(err);
+    }
 });
 
 // Routes
@@ -73,6 +98,7 @@ app.get('/', (req,res) => {
     res.redirect("/getting-started");
 });
 
+app.use('/my-enrollments', myEnrollmentsRoutes);
 app.use('/projects', projectRoutes);
 app.use('/projects/:id', enrollmentRoutes);
 app.use('/', userRoutes);

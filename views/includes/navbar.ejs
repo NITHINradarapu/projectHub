@@ -22,8 +22,19 @@
                 </li>
                 <% if (currentUser) { %>
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/projects/user/my-projects" aria-label="View my projects" style="font-weight: 500;">
+                        <a class="nav-link text-white position-relative" href="/projects/user/my-projects" aria-label="View my projects" style="font-weight: 500;">
                             <i class="bi bi-folder-fill" aria-hidden="true"></i> My Projects
+                            <% if (pendingRequestsCount > 0) { %>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    <%= pendingRequestsCount %>
+                                    <span class="visually-hidden">pending enrollment requests</span>
+                                </span>
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/my-enrollments" aria-label="View my enrollments" style="font-weight: 500;">
+                            <i class="bi bi-bookmark-check" aria-hidden="true"></i> My Enrollments
                         </a>
                     </li>
                 <% } %>

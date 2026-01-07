@@ -193,13 +193,13 @@ GET    /my-enrollments                    - User's enrollment status
 - [x] Add remove team member functionality ✅ DONE
 
 ### Phase 3 - Enhancements
-- [ ] Add message field to enrollment form
-- [ ] Add skills field
-- [ ] Implement max team size
-- [ ] Create "My Enrollments" dashboard
-- [ ] Add project filters
-- [ ] Add enrollment badges/indicators
-- [ ] Email notifications (optional)
+- [x] Add message field to enrollment form ✅ DONE
+- [x] Add skills field ✅ DONE
+- [x] Implement max team size ✅ DONE
+- [x] Create "My Enrollments" dashboard ✅ DONE
+- [x] Add project filters ✅ DONE
+- [x] Add enrollment badges/indicators ✅ DONE
+- [ ] Email notifications (future enhancement)
 
 ---
 

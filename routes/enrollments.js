@@ -4,15 +4,34 @@ const EnrollmentRequest = require('../models/enrollmentRequest');
 const Project = require('../models/project');
 const wrapAsync = require('../utils/wrapAsync');
 const { isLoggedIn, isOwner } = require('../middleware');
+const { enrollmentSchema } = require('../schemas');
+
+// Joi validation middleware for enrollment
+const validateEnrollment = (req, res, next) => {
+    const { error } = enrollmentSchema.validate(req.body);
+    if (error) {
+        const msg = error.details.map(el => el.message).join(', ');
+        req.flash('error', msg);
+        return res.redirect(req.get('Referer') || `/projects/${req.params.id}`);
+    }
+    next();
+};
 
 // Submit enrollment request
-router.post('/enroll', isLoggedIn, wrapAsync(async (req, res) => {
+router.post('/enroll', isLoggedIn, validateEnrollment, wrapAsync(async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     
     if (!project) {
         req.flash('error', 'Project not found!');
         return res.redirect('/projects');
+    }
+    
+    // Check if team is full
+    const currentTeamSize = 1 + project.teamMembers.length; // 1 for owner
+    if (currentTeamSize >= project.maxTeamSize) {
+        req.flash('error', 'This project team is already full!');
+        return res.redirect(`/projects/${id}`);
     }
     
     // Check if user is the owner
@@ -33,10 +52,15 @@ router.post('/enroll', isLoggedIn, wrapAsync(async (req, res) => {
     }
     
     // Create enrollment request
+    const skills = req.body.skills 
+        ? req.body.skills.split(',').map(skill => skill.trim()).filter(skill => skill.length > 0)
+        : [];
+    
     const enrollmentRequest = new EnrollmentRequest({
         project: id,
         user: req.user._id,
-        message: req.body.message || ''
+        message: req.body.message || '',
+        skills: skills
     });
     
     await enrollmentRequest.save();
@@ -73,27 +97,41 @@ router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, wrapAsync(async
         return res.redirect(`/projects/${id}`);
     }
     
+    // Get project and check team size
+    const project = await Project.findById(id);
+    if (!project) {
+        req.flash('error', 'Project not found!');
+        return res.redirect('/projects');
+    }
+    
+    // Check if team is full
+    const currentTeamSize = 1 + project.teamMembers.length; // 1 for owner
+    if (currentTeamSize >= project.maxTeamSize) {
+        req.flash('error', 'Team is already full! Cannot accept more members.');
+        return res.redirect(`/projects/${id}/enrollment-requests`);
+    }
+    
+    // Check if user is not already in team
+    const alreadyMember = project.teamMembers.some(member => 
+        member.user.equals(enrollmentRequest.user)
+    );
+    
+    if (alreadyMember) {
+        req.flash('error', 'User is already a team member!');
+        return res.redirect(`/projects/${id}/enrollment-requests`);
+    }
+    
     // Update status to accepted
     enrollmentRequest.status = 'accepted';
     await enrollmentRequest.save();
     
     // Add user to project team members
-    const project = await Project.findById(id);
-    if (project) {
-        // Check if user is not already in team
-        const alreadyMember = project.teamMembers.some(member => 
-            member.user.equals(enrollmentRequest.user)
-        );
-        
-        if (!alreadyMember) {
-            project.teamMembers.push({
-                user: enrollmentRequest.user,
-                role: 'member',
-                joinedAt: new Date()
-            });
-            await project.save();
-        }
-    }
+    project.teamMembers.push({
+        user: enrollmentRequest.user,
+        role: 'member',
+        joinedAt: new Date()
+    });
+    await project.save();
     
     req.flash('success', 'Enrollment request accepted! User added to team.');
     res.redirect(`/projects/${id}/enrollment-requests`);

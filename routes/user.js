@@ -4,6 +4,18 @@ const User = require('../models/user');
 const wrapAsync = require('../utils/wrapAsync');
 const passport = require('passport');
 const { saveRedirectUrl } = require('../middleware');
+const { userSchema } = require('../schemas');
+
+// Joi validation middleware for user signup
+const validateUser = (req, res, next) => {
+    const { error } = userSchema.validate(req.body);
+    if (error) {
+        const msg = error.details.map(el => el.message).join(', ');
+        req.flash('error', msg);
+        return res.redirect('/signup');
+    }
+    next();
+};
 
 // Getting Started Page
 router.get('/getting-started', (req, res) => {
@@ -16,7 +28,7 @@ router.get('/signup', (req, res) => {
 });
 
 // Signup - Create new user
-router.post('/signup', wrapAsync(async (req, res) => {
+router.post('/signup', validateUser, wrapAsync(async (req, res, next) => {
     try {
         const { username, email, password } = req.body;
         const newUser = new User({ email, username });

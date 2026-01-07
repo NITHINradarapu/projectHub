@@ -6,7 +6,10 @@ const UserSchema = new Schema({
     email : {
         type : String,
         required : true,
-        unique : true
+        unique : true,
+        lowercase: true,
+        trim: true,
+        match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email address']
     }
     // we are not defining username and password fields here because
     // passport-local-mongoose will add them automatically  

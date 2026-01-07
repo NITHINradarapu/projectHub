@@ -24,12 +24,13 @@
                 placeholder="Choose a username"
                 required
                 minlength="3"
-                maxlength="20"
+                maxlength="30"
+                pattern="[a-zA-Z0-9]+"
                 autofocus
               >
-              <div class="form-text">3-20 characters, letters and numbers only</div>
+              <div class="form-text">3-30 characters, letters and numbers only</div>
               <div class="invalid-feedback">
-                Please choose a username (3-20 characters).
+                Please choose a username (3-30 alphanumeric characters).
               </div>
             </div>
 
@@ -62,10 +63,11 @@
                 placeholder="Create a strong password"
                 required
                 minlength="6"
+                maxlength="50"
               >
-              <div class="form-text">At least 6 characters</div>
+              <div class="form-text">6-50 characters</div>
               <div class="invalid-feedback">
-                Password must be at least 6 characters long.
+                Password must be 6-50 characters long.
               </div>
             </div>
 

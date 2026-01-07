@@ -13,7 +13,18 @@
     <div class="col-12 col-lg-10 offset-lg-1 col-xl-8 offset-xl-2">
       <article class="card shadow" role="article">
         <div class="card-body" style="padding: 2rem;">
-          <h1 class="card-title h2"><%= project.title %></h1>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h1 class="card-title h2 mb-0"><%= project.title %></h1>
+            <% 
+              const currentTeamSize = 1 + project.teamMembers.length;
+              const teamFullBadge = currentTeamSize >= project.maxTeamSize;
+            %>
+            <% if (teamFullBadge) { %>
+              <span class="badge bg-danger">Team Full</span>
+            <% } else { %>
+              <span class="badge bg-success"><%= currentTeamSize %>/<%= project.maxTeamSize %> Members</span>
+            <% } %>
+          </div>
           <hr style="margin: 1.5rem 0;">
           
           <section aria-label="Project description">
@@ -99,7 +110,12 @@
                 </a>
               <% } else if (currentUser) { %>
                 <!-- Non-owner Logged-in User Actions -->
-                <% if (!enrollmentRequest) { %>
+                <% if (isTeamFull) { %>
+                  <!-- Team is full -->
+                  <button class="btn btn-secondary" disabled>
+                    <i class="bi bi-people-fill" aria-hidden="true"></i> Team Full
+                  </button>
+                <% } else if (!enrollmentRequest) { %>
                   <!-- Show Enroll Button if not enrolled -->
                   <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#enrollModal">
                     <i class="bi bi-person-plus" aria-hidden="true"></i> Enroll in Project
@@ -142,19 +158,32 @@
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form action="/projects/<%= project._id %>/enroll" method="POST">
+      <form action="/projects/<%= project._id %>/enroll" method="POST" class="needs-validation" novalidate>
         <div class="modal-body">
           <p class="text-muted mb-3">Send an enrollment request to join this project. The owner will review your request.</p>
           
           <div class="mb-3">
-            <label for="message" class="form-label">Message (Optional)</label>
+            <label for="message" class="form-label">Why do you want to join? (Optional)</label>
             <textarea 
               class="form-control" 
               id="message" 
               name="message" 
-              rows="4" 
-              placeholder="Tell the owner why you want to join this project and what you can contribute..."></textarea>
-            <div class="form-text">Share your skills, interest, or how you can help with the project.</div>
+              rows="3"
+              maxlength="500" 
+              placeholder="Tell the owner why you want to join this project..."></textarea>
+            <div class="form-text">Maximum 500 characters</div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="skills" class="form-label">Your Skills (Optional)</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="skills" 
+              name="skills"
+              maxlength="500" 
+              placeholder="e.g., JavaScript, React, Node.js, UI/UX Design" />
+            <div class="form-text">Separate multiple skills with commas (max 10 skills).</div>
           </div>
         </div>
         <div class="modal-footer">
