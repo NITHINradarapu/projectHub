@@ -186,11 +186,11 @@ GET    /my-enrollments                    - User's enrollment status
 - [x] Add flash messages for success/error ✅ DONE
 
 ### Phase 2 - Team Management
-- [ ] Update Project schema with teamMembers
-- [ ] Display team members on project page
-- [ ] Add middleware to check team membership
-- [ ] Update edit/delete permissions for team members
-- [ ] Add remove team member functionality
+- [x] Update Project schema with teamMembers ✅ DONE
+- [x] Display team members on project page ✅ DONE
+- [x] Add middleware to check team membership ✅ DONE
+- [x] Update edit/delete permissions for team members ✅ DONE
+- [x] Add remove team member functionality ✅ DONE
 
 ### Phase 3 - Enhancements
 - [ ] Add message field to enrollment form

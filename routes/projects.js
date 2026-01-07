@@ -4,7 +4,7 @@ const Project = require('../models/project');
 const wrapAsync = require('../utils/wrapAsync');
 const ExpressError = require('../utils/ExpressError');
 const { projectSchema } = require('../schemas');
-const { isLoggedIn, isOwner } = require('../middleware');
+const { isLoggedIn, isOwner, isOwnerOrMember } = require('../middleware');
 const EnrollmentRequest = require('../models/enrollmentRequest');
 
 // Joi validation middleware
@@ -52,7 +52,9 @@ router.post('/', isLoggedIn, validateProject, wrapAsync(async (req, res) => {
 // SHOW - Display individual project
 router.get('/:id', wrapAsync(async (req, res) => {
     const { id } = req.params;
-    const project = await Project.findById(id).populate('owner');
+    const project = await Project.findById(id)
+        .populate('owner')
+        .populate('teamMembers.user');
     if (!project) {
         req.flash('error', 'Project not found!');
         return res.redirect('/projects');
@@ -71,7 +73,7 @@ router.get('/:id', wrapAsync(async (req, res) => {
 }));
 
 // EDIT - Show form to edit project
-router.get('/:id/edit', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
+router.get('/:id/edit', isLoggedIn, isOwnerOrMember, wrapAsync(async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     if (!project) {
@@ -82,7 +84,7 @@ router.get('/:id/edit', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
 }));
 
 // UPDATE - Update project in database
-router.put('/:id', isLoggedIn, isOwner, validateProject, wrapAsync(async (req, res) => {
+router.put('/:id', isLoggedIn, isOwnerOrMember, validateProject, wrapAsync(async (req, res) => {
     const { id } = req.params;
     const projectData = req.body.project;
     // Convert comma-separated tech stack string to array

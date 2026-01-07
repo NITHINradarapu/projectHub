@@ -77,7 +77,25 @@ router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, wrapAsync(async
     enrollmentRequest.status = 'accepted';
     await enrollmentRequest.save();
     
-    req.flash('success', 'Enrollment request accepted!');
+    // Add user to project team members
+    const project = await Project.findById(id);
+    if (project) {
+        // Check if user is not already in team
+        const alreadyMember = project.teamMembers.some(member => 
+            member.user.equals(enrollmentRequest.user)
+        );
+        
+        if (!alreadyMember) {
+            project.teamMembers.push({
+                user: enrollmentRequest.user,
+                role: 'member',
+                joinedAt: new Date()
+            });
+            await project.save();
+        }
+    }
+    
+    req.flash('success', 'Enrollment request accepted! User added to team.');
     res.redirect(`/projects/${id}/enrollment-requests`);
 }));
 
@@ -98,6 +116,28 @@ router.post('/enrollment/:enrollId/reject', isLoggedIn, isOwner, wrapAsync(async
     
     req.flash('success', 'Enrollment request rejected.');
     res.redirect(`/projects/${id}/enrollment-requests`);
+}));
+
+// Remove team member (owner only)
+router.delete('/team-members/:userId', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
+    const { id, userId } = req.params;
+    
+    const project = await Project.findById(id);
+    
+    if (!project) {
+        req.flash('error', 'Project not found!');
+        return res.redirect('/projects');
+    }
+    
+    // Remove team member
+    project.teamMembers = project.teamMembers.filter(member => 
+        !member.user.equals(userId)
+    );
+    
+    await project.save();
+    
+    req.flash('success', 'Team member removed successfully.');
+    res.redirect(`/projects/${id}`);
 }));
 
 module.exports = router;

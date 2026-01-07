@@ -22,7 +22,22 @@ const projectSchema = new Schema({
         type: Schema.Types.ObjectId,
         ref: 'User',
         required: true
-    }
+    },
+    teamMembers: [{
+        user: {
+            type: Schema.Types.ObjectId,
+            ref: 'User'
+        },
+        role: {
+            type: String,
+            enum: ['owner', 'member'],
+            default: 'member'
+        },
+        joinedAt: {
+            type: Date,
+            default: Date.now
+        }
+    }]
 });
 
 const Project = mongoose.model('Project', projectSchema);

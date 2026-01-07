@@ -1,5 +1,13 @@
 <% layout("/layouts/boilerplate") %>
 
+<%
+  // Define helper variables at the top
+  const isOwner = currentUser && project.owner && project.owner.equals(currentUser._id);
+  const isMember = currentUser && project.teamMembers && project.teamMembers.some(member => 
+    member.user._id.equals(currentUser._id)
+  );
+%>
+
 <div class="container mt-4">
   <div class="row">
     <div class="col-12 col-lg-10 offset-lg-1 col-xl-8 offset-xl-2">
@@ -31,6 +39,32 @@
                 <strong>Owner:</strong> <%= project.owner.username %>
               </p>
             <% } %>
+            
+            <% if (project.teamMembers && project.teamMembers.length > 0) { %>
+              <div class="mb-3">
+                <strong class="d-block mb-2">
+                  <i class="bi bi-people" aria-hidden="true"></i> Team Members:
+                </strong>
+                <div class="d-flex flex-wrap gap-2">
+                  <% project.teamMembers.forEach(member => { %>
+                    <span class="badge bg-secondary d-flex align-items-center" style="font-size: 0.875rem; padding: 0.5rem 0.75rem;">
+                      <i class="bi bi-person-fill me-1"></i> <%= member.user.username %>
+                      <% if (member.role === 'owner') { %>
+                        <i class="bi bi-star-fill text-warning ms-1"></i>
+                      <% } %>
+                      <% if (isOwner && member.role !== 'owner') { %>
+                        <form action="/projects/<%= project._id %>/team-members/<%= member.user._id %>?_method=DELETE" method="POST" class="d-inline ms-2" onsubmit="return confirm('Remove <%= member.user.username %> from the team?');">
+                          <button type="submit" class="btn btn-sm btn-link text-white p-0 m-0" style="line-height: 1; text-decoration: none;">
+                            <i class="bi bi-x-circle"></i>
+                          </button>
+                        </form>
+                      <% } %>
+                    </span>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
+            
             <p class="text-muted mb-0">
               <i class="bi bi-calendar" aria-hidden="true"></i> 
               <strong>Created:</strong> 
@@ -44,7 +78,7 @@
         <div class="card-footer" style="padding: 1.5rem 2rem;">
           <nav aria-label="Project actions">
             <div class="d-flex gap-2 flex-wrap">
-              <% if (currentUser && project.owner && project.owner.equals(currentUser._id)) { %>
+              <% if (isOwner) { %>
                 <!-- Owner Actions -->
                 <a href="/projects/<%= project._id %>/edit" class="btn btn-warning" aria-label="Edit this project">
                   <i class="bi bi-pencil" aria-hidden="true"></i> Edit Project
@@ -57,6 +91,11 @@
                 </form>
                 <a href="/projects/<%= project._id %>/enrollment-requests" class="btn btn-info" aria-label="View enrollment requests">
                   <i class="bi bi-people" aria-hidden="true"></i> View Requests
+                </a>
+              <% } else if (isMember) { %>
+                <!-- Team Member Actions -->
+                <a href="/projects/<%= project._id %>/edit" class="btn btn-warning" aria-label="Edit this project">
+                  <i class="bi bi-pencil" aria-hidden="true"></i> Edit Project
                 </a>
               <% } else if (currentUser) { %>
                 <!-- Non-owner Logged-in User Actions -->
@@ -82,7 +121,7 @@
                   <% } %>
                 <% } %>
               <% } %>
-              <a href="/projects" class="btn btn-secondary <%= (currentUser && project.owner && project.owner.equals(currentUser._id)) ? 'ms-auto' : '' %>" aria-label="Return to all projects">
+              <a href="/projects" class="btn btn-secondary <%= isOwner ? 'ms-auto' : '' %>" aria-label="Return to all projects">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Projects
               </a>
             </div>
