@@ -5,6 +5,11 @@ const wrapAsync = require('../utils/wrapAsync');
 const passport = require('passport');
 const { saveRedirectUrl } = require('../middleware');
 
+// Getting Started Page
+router.get('/getting-started', (req, res) => {
+    res.render('users/getting-started.ejs');
+});
+
 // Signup - Show form
 router.get('/signup', (req, res) => {
     res.render('users/signup.ejs');
