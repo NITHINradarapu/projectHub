@@ -23,12 +23,14 @@ const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
 
 
-// READ -> why the function is called before initialization
+// Database connection
 main().then(() => {
-    console.log("connected to DB");
+    console.log("✓ Connected to MongoDB");
 }).catch((err) => {
-    console.log(err)
-})
+    console.error("✗ MongoDB connection error:", err.message);
+    process.exit(1); // Exit if database connection fails
+});
+
 async function main(){
     await mongoose.connect(MONGO_URL);
 }
@@ -65,32 +67,29 @@ passport.deserializeUser(User.deserializeUser());
 
 // Flash messages middleware
 app.use(async (req, res, next) => {
-    try {
-        res.locals.success = req.flash('success');
-        res.locals.error = req.flash('error');
-        res.locals.currentUser = req.user;
-        
-        // Count pending enrollment requests for user's projects
-        if (req.user) {
-            try {
-                const userProjects = await Project.find({ owner: req.user._id });
-                const projectIds = userProjects.map(p => p._id);
-                const pendingCount = await EnrollmentRequest.countDocuments({
-                    project: { $in: projectIds },
-                    status: 'pending'
-                });
-                res.locals.pendingRequestsCount = pendingCount;
-            } catch (err) {
-                res.locals.pendingRequestsCount = 0;
-            }
-        } else {
-            res.locals.pendingRequestsCount = 0;
+    // Set these first, always - even if there's an error later
+    res.locals.success = req.flash('success');
+    res.locals.error = req.flash('error');
+    res.locals.currentUser = req.user;
+    res.locals.pendingRequestsCount = 0;
+    
+    // Count pending enrollment requests for user's projects
+    if (req.user) {
+        try {
+            const userProjects = await Project.find({ owner: req.user._id });
+            const projectIds = userProjects.map(p => p._id);
+            const pendingCount = await EnrollmentRequest.countDocuments({
+                project: { $in: projectIds },
+                status: 'pending'
+            });
+            res.locals.pendingRequestsCount = pendingCount;
+        } catch (err) {
+            // Silent fail - pendingRequestsCount already set to 0
+            console.error('Error counting pending requests:', err.message);
         }
-        
-        next();
-    } catch (err) {
-        next(err);
     }
+    
+    next();
 });
 
 // Routes
@@ -112,6 +111,13 @@ app.use((req, res, next) => {
 app.use((err, req, res, next) => {
     const { statusCode = 500 } = err;
     if (!err.message) err.message = 'Something went wrong!';
+    
+    // Log error in development
+    if (process.env.NODE_ENV !== 'production') {
+        console.error('Error:', err.message);
+        console.error('Stack:', err.stack);
+    }
+    
     res.status(statusCode).render('error.ejs', { err });
 });
 

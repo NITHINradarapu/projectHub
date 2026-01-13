@@ -1,3 +1,5 @@
+const mongoose = require('mongoose');
+
 module.exports.isLoggedIn = (req,res,next) => {
     if(!req.isAuthenticated()){
         req.session.redirectUrl = req.originalUrl;
@@ -23,6 +25,13 @@ module.exports.isOwner = async (req,res,next) => {
         }
         
         const { id } = req.params;
+        
+        // Validate MongoDB ObjectId
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            req.flash("error", "Invalid project ID!");
+            return res.redirect("/projects");
+        }
+        
         const Project = require('./models/project');
         const project = await Project.findById(id);
         if(!project){
@@ -47,6 +56,13 @@ module.exports.isOwnerOrMember = async (req,res,next) => {
         }
         
         const { id } = req.params;
+        
+        // Validate MongoDB ObjectId
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            req.flash("error", "Invalid project ID!");
+            return res.redirect("/projects");
+        }
+        
         const Project = require('./models/project');
         const project = await Project.findById(id);
         if(!project){
