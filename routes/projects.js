@@ -6,6 +6,7 @@ const ExpressError = require('../utils/ExpressError');
 const { projectSchema } = require('../schemas');
 const { isLoggedIn, isOwner, isOwnerOrMember } = require('../middleware');
 const EnrollmentRequest = require('../models/enrollmentRequest');
+const enrollmentRoutes = require('./enrollments');
 
 // Joi validation middleware
 const validateProject = (req, res, next) => {
@@ -89,6 +90,9 @@ router.post('/', isLoggedIn, validateProject, wrapAsync(async (req, res) => {
     req.flash('success', 'Project created successfully!');
     res.redirect("/projects");
 }));
+
+// Nest enrollment routes - handles /projects/:id/enroll, /projects/:id/enrollment-requests, etc.
+router.use('/:id', enrollmentRoutes);
 
 // SHOW - Display individual project
 router.get('/:id', wrapAsync(async (req, res) => {

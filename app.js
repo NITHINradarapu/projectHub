@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require('express');
 const app = express();
 const port = 3000;
@@ -11,12 +13,11 @@ const ejsMate = require("ejs-mate");
 
 const projectRoutes = require('./routes/projects');
 const userRoutes = require('./routes/user');
-const enrollmentRoutes = require('./routes/enrollments');
 const myEnrollmentsRoutes = require('./routes/my-enrollments');
 const Project = require('./models/project');
 const EnrollmentRequest = require('./models/enrollmentRequest');
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/projectHub";
+const MONGO_URL = process.env.MONGO_URL;
 // passport setup
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
@@ -44,7 +45,7 @@ app.use(express.static(path.join(__dirname, '/public')));
 
 // Session Configuration
 const sessionOptions = {
-    secret: "mysupersecretcode",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: true,
     cookie: {
@@ -56,7 +57,6 @@ const sessionOptions = {
 
 app.use(session(sessionOptions));
 app.use(flash());
-
 
 // passport initialization
 app.use(passport.initialize());
@@ -99,7 +99,6 @@ app.get('/', (req,res) => {
 
 app.use('/my-enrollments', myEnrollmentsRoutes);
 app.use('/projects', projectRoutes);
-app.use('/projects/:id', enrollmentRoutes);
 app.use('/', userRoutes);
 
 // 404 Handler - Catch all unmatched routes
@@ -120,18 +119,6 @@ app.use((err, req, res, next) => {
     
     res.status(statusCode).render('error.ejs', { err });
 });
-
-//test route
-// app.get('/test',async (req,res) => {
-//     let sampleProject = new Project({
-//         title:"Project 1",
-//         description:"This is a sample project",
-//         date:new Date()
-//     });
-//     await sampleProject.save();
-//     console.log("sample was saved");
-//     res.send("Sample tested");
-// })
 
 app.listen(port , () => {
     console.log(`App is listening on port ${port}`);
