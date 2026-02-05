@@ -21,26 +21,58 @@ const validateProject = (req, res, next) => {
 
 // READ - Index route that shows all projects 
 router.get('/', wrapAsync(async (req, res) => {
-    const { filter } = req.query;
+    const { filter, search, tech, sort } = req.query;
     
-    let allProjects = await Project.find({}).populate('owner');
+    // --- Build MongoDB query ---
+    let query = {};
     
-    // Apply filters
+    // Full-text search
+    if (search && search.trim()) {
+        query.$text = { $search: search.trim() };
+    }
+    
+    // Tech stack filter (case-insensitive match)
+    if (tech && tech.trim()) {
+        query.techStack = { $regex: new RegExp(`^${tech.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') };
+    }
+    
+    // --- Build sort order ---
+    let sortOption = { date: -1 }; // default: newest first
+    if (search && search.trim() && (!sort || sort === 'relevance')) {
+        // Sort by text relevance score when searching
+        sortOption = { score: { $meta: 'textScore' }, date: -1 };
+    } else if (sort === 'oldest') {
+        sortOption = { date: 1 };
+    } else if (sort === 'team-size') {
+        sortOption = { maxTeamSize: -1, date: -1 };
+    } else if (sort === 'newest') {
+        sortOption = { date: -1 };
+    }
+    
+    // --- Execute query ---
+    let projectQuery = Project.find(query).populate('owner');
+    
+    // Add text score projection for relevance sorting
+    if (search && search.trim()) {
+        projectQuery = projectQuery.select({ score: { $meta: 'textScore' } });
+    }
+    
+    let allProjects = await projectQuery.sort(sortOption);
+    
+    // Apply enrollment status filter (needs in-memory calc since it depends on team size logic)
     if (filter === 'open') {
-        // Filter projects that are open for enrollment (not team full)
         allProjects = allProjects.filter(project => {
             const currentTeamSize = 1 + project.teamMembers.length;
             return currentTeamSize < project.maxTeamSize;
         });
     } else if (filter === 'full') {
-        // Filter projects that are team full
         allProjects = allProjects.filter(project => {
             const currentTeamSize = 1 + project.teamMembers.length;
             return currentTeamSize >= project.maxTeamSize;
         });
     }
     
-    // Add team status to each project
+    // Add computed team status to each project
     allProjects = allProjects.map(project => {
         const currentTeamSize = 1 + project.teamMembers.length;
         return {
@@ -50,7 +82,20 @@ router.get('/', wrapAsync(async (req, res) => {
         };
     });
     
-    res.render("listings/index.ejs", { allProjects, currentFilter: filter || 'all' });
+    // --- Gather all unique tech stacks for filter pills ---
+    const allTechStacks = await Project.distinct('techStack');
+    // Sort alphabetically, filter out empty strings
+    const techOptions = allTechStacks.filter(t => t && t.trim()).sort((a, b) => a.localeCompare(b));
+    
+    res.render("listings/index.ejs", {
+        allProjects,
+        currentFilter: filter || 'all',
+        searchQuery: search || '',
+        currentTech: tech || '',
+        currentSort: sort || (search ? 'relevance' : 'newest'),
+        techOptions,
+        totalResults: allProjects.length
+    });
 }));
 
 // My Projects - Show only current user's projects

@@ -58,6 +58,20 @@ const projectSchema = new Schema({
     }]
 });
 
+// Text index for search functionality
+projectSchema.index({
+    title: 'text',
+    description: 'text',
+    techStack: 'text'
+}, {
+    weights: {
+        title: 10,       // Title matches rank highest
+        techStack: 5,    // Tech stack matches rank second
+        description: 1   // Description matches rank last
+    },
+    name: 'project_search_index'
+});
+
 const Project = mongoose.model('Project', projectSchema);
 
 module.exports = Project;

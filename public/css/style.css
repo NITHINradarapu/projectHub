@@ -38,7 +38,7 @@ body {
 
 main {
     flex: 1;
-    padding-top: 24px;
+    padding-top: 12px;
     padding-bottom: 2rem;
 }
 
@@ -231,6 +231,374 @@ p {
     text-overflow: ellipsis;
     line-height: 1.6;
     max-height: 4.8em;
+}
+
+/* ======================
+   SEARCH & FILTER BAR
+   ====================== */
+
+.search-filter-bar {
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    animation: fadeInUp 0.4s ease-out both;
+}
+
+/* --- Search input --- */
+.search-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 1rem;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.search-input {
+    padding-left: 2.75rem !important;
+    padding-right: 2.5rem !important;
+    border-radius: 12px !important;
+    font-size: 0.95rem;
+    background-color: var(--background);
+    border: 1px solid var(--border-color);
+}
+
+.search-input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.6;
+}
+
+.search-input:focus {
+    background-color: var(--card-background);
+}
+
+.search-clear {
+    position: absolute;
+    right: 0.75rem;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+}
+
+.search-clear:hover {
+    color: var(--danger-color);
+}
+
+/* --- Filter controls row --- */
+.filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.filter-label i {
+    font-size: 0.85rem;
+}
+
+/* --- Status filter pills --- */
+.filter-pills {
+    display: flex;
+    gap: 0.375rem;
+}
+
+.filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.825rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--text-secondary);
+    background: var(--background);
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.filter-pill:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: rgba(91, 95, 199, 0.06);
+}
+
+.filter-pill.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.filter-pill-success.active {
+    background: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.filter-pill-muted.active {
+    background: var(--text-secondary);
+    border-color: var(--text-secondary);
+}
+
+/* --- Sort dropdown --- */
+.sort-dropdown {
+    border-radius: 20px !important;
+    font-size: 0.825rem;
+    padding: 0.4rem 0.85rem;
+    border-color: var(--border-color);
+    color: var(--text-primary);
+    background: var(--background);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.sort-dropdown:hover,
+.sort-dropdown:focus {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* --- Tech stack filter pills --- */
+.tech-filter-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.tech-filter-section .filter-label {
+    padding-top: 0.35rem;
+}
+
+.tech-filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.tech-filter-pill {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--text-secondary);
+    background: var(--background);
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.tech-filter-pill:hover {
+    border-color: var(--secondary-color);
+    color: var(--secondary-color);
+    background: rgba(124, 92, 191, 0.06);
+}
+
+.tech-filter-pill.active {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    border-color: transparent;
+}
+
+/* --- Search summary & active filters --- */
+.search-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.result-count {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.active-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.active-filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: rgba(91, 95, 199, 0.1);
+    color: var(--primary-color);
+    border: 1px solid rgba(91, 95, 199, 0.2);
+}
+
+.active-filter-tag i:first-child {
+    font-size: 0.7rem;
+    opacity: 0.7;
+}
+
+.remove-filter {
+    color: var(--primary-color);
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.1rem;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.remove-filter:hover {
+    opacity: 1;
+    color: var(--danger-color);
+}
+
+.clear-all-filters {
+    font-size: 0.8rem;
+    color: var(--danger-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: opacity 0.2s ease;
+}
+
+.clear-all-filters:hover {
+    text-decoration: underline;
+    opacity: 0.8;
+}
+
+/* --- No results state --- */
+.no-results-card {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--card-background);
+    border: 1px dashed var(--border-color);
+    border-radius: 16px;
+    animation: fadeIn 0.5s ease-out both;
+}
+
+.no-results-icon {
+    font-size: 3rem;
+    color: var(--border-color);
+    margin-bottom: 1rem;
+}
+
+.no-results-card h3 {
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.no-results-card p {
+    color: var(--text-secondary);
+    max-width: 400px;
+    margin: 0 auto 1.5rem;
+}
+
+/* --- Mobile filter toggle button (hidden on desktop) --- */
+.filter-toggle-btn {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--background);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-toggle-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.filter-toggle-btn .bi-sliders {
+    font-size: 1rem;
+}
+
+.filter-toggle-btn span:first-of-type {
+    flex: 1;
+    text-align: left;
+}
+
+.filter-toggle-chevron {
+    font-size: 0.75rem;
+    transition: transform 0.3s ease;
+}
+
+.filter-toggle-btn.open .filter-toggle-chevron {
+    transform: rotate(180deg);
+}
+
+.filter-count-badge {
+    background: var(--primary-color);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* Desktop: filter section always visible */
+.filter-collapse {
+    display: contents;
+}
+
+/* --- Clickable tech badges on cards --- */
+a.tech-badge {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+a.tech-badge:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 3px 8px rgba(91, 95, 199, 0.25);
+    color: white;
 }
 
 /* ======================
@@ -661,5 +1029,59 @@ footer {
         width: 100%;
         border-radius: var(--border-radius) !important;
         margin-bottom: 0.25rem;
+    }
+    
+    /* Search & filter responsive */
+    .search-filter-bar {
+        padding: 1rem;
+        border-radius: 12px;
+    }
+
+    /* Show the mobile filter toggle */
+    .filter-toggle-btn {
+        display: flex;
+    }
+
+    /* Collapse the filter section */
+    .filter-collapse {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: max-height 0.35s ease, opacity 0.25s ease, margin-top 0.3s ease;
+        margin-top: 0;
+    }
+
+    .filter-collapse.open {
+        max-height: 600px;
+        opacity: 1;
+        margin-top: 0.75rem;
+    }
+
+    .filter-controls {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .filter-group {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .filter-pills {
+        flex-wrap: wrap;
+    }
+
+    .tech-filter-section {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .search-summary {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }
