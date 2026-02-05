@@ -14,7 +14,7 @@
     --background: #f5f0e8;
     --card-background: #fffdf7;
     --border-color: #e0d8c8;
-    --navbar-gradient: linear-gradient(135deg, #5b5fc7 0%, #7c5cbf 100%);
+    --navbar-gradient: linear-gradient(135deg, #4e4039 0%, #3a302a 100%);
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -69,38 +69,157 @@ p {
 .card {
     background: var(--card-background);
     border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
+    border-radius: 12px;
     box-shadow: var(--shadow-sm);
     transition: var(--transition);
     overflow: hidden;
 }
 
-.card:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
+/* --- Project listing card (index, my-projects) --- */
+.project-card {
+    border-top: 3px solid var(--primary-color);
+    position: relative;
 }
 
+.project-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+    border-top-color: var(--secondary-color);
+}
+
+.project-card .card-body {
+    padding: 1.5rem 1.5rem 1rem;
+}
+
+.project-card .card-footer {
+    background-color: transparent;
+    border-top: 1px dashed var(--border-color);
+    padding: 0.875rem 1.5rem;
+}
+
+/* --- Detail card (show page) --- */
+.detail-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+}
+
+.detail-card:hover {
+    transform: none;
+    box-shadow: var(--shadow-md);
+}
+
+.detail-card .card-body {
+    padding: 2rem;
+}
+
+.detail-card .card-footer {
+    background-color: rgba(0, 0, 0, 0.02);
+    border-top: 1px solid var(--border-color);
+    padding: 1.25rem 2rem;
+}
+
+/* --- Request / enrollment card --- */
+.request-card {
+    border-left: 4px solid var(--primary-color);
+    border-radius: 4px 12px 12px 4px;
+}
+
+.request-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: none;
+}
+
+.request-card .card-body {
+    padding: 1.25rem 1.5rem;
+}
+
+/* --- Card inner elements --- */
 .card-body {
     padding: 1.5rem;
 }
 
 .card-title {
     color: var(--text-primary);
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin-bottom: 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
 }
 
 .card-text {
     color: var(--text-secondary);
-    font-size: 0.95rem;
-    line-height: 1.6;
+    font-size: 0.925rem;
+    line-height: 1.65;
 }
 
 .card-footer {
     background-color: var(--background);
     border-top: 1px solid var(--border-color);
     padding: 1rem 1.5rem;
+}
+
+/* --- Tech stack badges --- */
+.tech-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    margin-right: 0.375rem;
+    margin-bottom: 0.375rem;
+    letter-spacing: 0.02em;
+}
+
+/* --- Status badges --- */
+.status-badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+/* --- Card meta info (owner, date) --- */
+.card-meta {
+    font-size: 0.825rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.card-meta i {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+/* --- Team member pills --- */
+.team-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    background-color: var(--background);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.375rem 0.75rem;
+    border-radius: 20px;
+}
+
+.team-pill .bi-star-fill {
+    color: var(--warning-color);
+    font-size: 0.7rem;
+}
+
+/* --- Section divider inside detail card --- */
+.card-divider {
+    border: none;
+    border-top: 1px dashed var(--border-color);
+    margin: 1.5rem 0;
 }
 
 /* Text truncation for card descriptions */
@@ -174,7 +293,7 @@ p {
 }
 
 .btn-secondary:hover {
-    background-color: #d1d5db;
+    background-color: #d4cdbf;
 }
 
 .btn-info {
@@ -215,7 +334,7 @@ p {
 
 .form-control:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    box-shadow: 0 0 0 3px rgba(91, 95, 199, 0.15);
     outline: none;
 }
 
@@ -310,6 +429,210 @@ p {
 
 .text-muted {
     color: var(--text-secondary) !important;
+}
+
+/* ======================
+   ANIMATIONS & TRANSITIONS
+   ====================== */
+
+/* --- Keyframes --- */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.15); }
+}
+
+@keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+/* --- Page entrance: cards fade in with stagger --- */
+.project-card {
+    animation: fadeInUp 0.4s ease-out both;
+}
+
+.col-12:nth-child(1) .project-card  { animation-delay: 0s; }
+.col-12:nth-child(2) .project-card  { animation-delay: 0.06s; }
+.col-12:nth-child(3) .project-card  { animation-delay: 0.12s; }
+.col-md-6:nth-child(1) .project-card { animation-delay: 0s; }
+.col-md-6:nth-child(2) .project-card { animation-delay: 0.06s; }
+.col-md-6:nth-child(3) .project-card { animation-delay: 0.12s; }
+.col-lg-4:nth-child(4) .project-card { animation-delay: 0.18s; }
+.col-lg-4:nth-child(5) .project-card { animation-delay: 0.24s; }
+.col-lg-4:nth-child(6) .project-card { animation-delay: 0.3s; }
+
+.detail-card {
+    animation: fadeIn 0.5s ease-out both;
+}
+
+.request-card {
+    animation: slideInLeft 0.35s ease-out both;
+}
+
+/* --- Project card hover: smooth accent border shift --- */
+.project-card {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.3s ease,
+                border-top-color 0.4s ease;
+}
+
+/* --- Card title link hover glow --- */
+.project-card .card-title a {
+    transition: color 0.2s ease, text-shadow 0.3s ease;
+}
+
+.project-card:hover .card-title a {
+    color: var(--primary-color) !important;
+    text-shadow: 0 0 8px rgba(91, 95, 199, 0.15);
+}
+
+/* --- Tech badge hover pop --- */
+.tech-badge {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tech-badge:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 3px 8px rgba(91, 95, 199, 0.25);
+}
+
+/* --- Status badge pulse on pending --- */
+.status-badge.bg-warning,
+.badge.bg-warning {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* --- Team pill hover --- */
+.team-pill {
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.team-pill:hover {
+    background-color: var(--card-background);
+    border-color: var(--primary-color);
+    transform: translateY(-1px);
+}
+
+/* --- Button press effect --- */
+.btn {
+    transition: transform 0.15s ease,
+                box-shadow 0.2s ease,
+                background-color 0.2s ease;
+}
+
+.btn:active {
+    transform: scale(0.96) !important;
+}
+
+/* --- Navbar link underline slide --- */
+.nav-link {
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border-radius: 2px;
+    transition: width 0.3s ease, left 0.3s ease;
+}
+
+.nav-link:hover::after {
+    width: 60%;
+    left: 20%;
+}
+
+/* --- Alert slide-in --- */
+.alert {
+    animation: slideInDown 0.4s ease-out both;
+}
+
+/* --- Form input focus glow --- */
+.form-control {
+    transition: border-color 0.25s ease,
+                box-shadow 0.25s ease,
+                transform 0.15s ease;
+}
+
+.form-control:focus {
+    transform: scale(1.005);
+}
+
+/* --- Modal backdrop & content --- */
+.modal.fade .modal-dialog {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.2s ease;
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+}
+
+/* --- Footer fade-in --- */
+footer {
+    animation: fadeIn 0.6s ease-out 0.3s both;
+}
+
+/* --- Dropdown menu slide --- */
+.dropdown-menu {
+    animation: slideInDown 0.2s ease-out;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-md);
+}
+
+/* --- Respect reduced motion preference --- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 /* ======================

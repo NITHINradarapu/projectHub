@@ -25,7 +25,7 @@
         <div class="row g-3">
           <% enrollments.forEach(enrollment => { %>
             <div class="col-12">
-              <div class="card shadow-sm">
+              <div class="card request-card">
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-md-8">
@@ -84,20 +84,19 @@
                       </p>
                     </div>
                     
-                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                      <% if (enrollment.project) { %>
-                        <a href="/projects/<%= enrollment.project._id %>" class="btn btn-primary w-100 w-md-auto">
-                          <i class="bi bi-eye"></i> View Project
-                        </a>
-                        
-                        <% if (enrollment.status === 'accepted') { %>
-                          <div class="mt-2">
-                            <a href="/projects/<%= enrollment.project._id %>/edit" class="btn btn-success btn-sm w-100 w-md-auto">
+                    <div class="col-md-4 mt-3 mt-md-0">
+                      <div class="d-flex flex-column flex-md-row justify-content-md-end gap-2">
+                        <% if (enrollment.project) { %>
+                          <a href="/projects/<%= enrollment.project._id %>" class="btn btn-primary w-100">
+                            <i class="bi bi-eye"></i> View Project
+                          </a>
+                          <% if (enrollment.status === 'accepted') { %>
+                            <a href="/projects/<%= enrollment.project._id %>/edit" class="btn btn-success btn-sm w-100">
                               <i class="bi bi-pencil"></i> Edit Project
                             </a>
-                          </div>
+                          <% } %>
                         <% } %>
-                      <% } %>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -109,26 +108,26 @@
         <div class="mt-4">
           <div class="row text-center">
             <div class="col-md-4">
-              <div class="card bg-light">
-                <div class="card-body">
-                  <h3 class="text-warning"><%= enrollments.filter(e => e.status === 'pending').length %></h3>
-                  <p class="mb-0 small">Pending</p>
+              <div class="card">
+                <div class="card-body text-center">
+                  <h3 class="text-warning mb-1"><%= enrollments.filter(e => e.status === 'pending').length %></h3>
+                  <p class="card-meta mb-0 justify-content-center"><i class="bi bi-clock"></i> Pending</p>
                 </div>
               </div>
             </div>
             <div class="col-md-4">
-              <div class="card bg-light">
-                <div class="card-body">
-                  <h3 class="text-success"><%= enrollments.filter(e => e.status === 'accepted').length %></h3>
-                  <p class="mb-0 small">Accepted</p>
+              <div class="card">
+                <div class="card-body text-center">
+                  <h3 class="text-success mb-1"><%= enrollments.filter(e => e.status === 'accepted').length %></h3>
+                  <p class="card-meta mb-0 justify-content-center"><i class="bi bi-check-circle"></i> Accepted</p>
                 </div>
               </div>
             </div>
             <div class="col-md-4">
-              <div class="card bg-light">
-                <div class="card-body">
-                  <h3 class="text-danger"><%= enrollments.filter(e => e.status === 'rejected').length %></h3>
-                  <p class="mb-0 small">Rejected</p>
+              <div class="card">
+                <div class="card-body text-center">
+                  <h3 class="text-danger mb-1"><%= enrollments.filter(e => e.status === 'rejected').length %></h3>
+                  <p class="card-meta mb-0 justify-content-center"><i class="bi bi-x-circle"></i> Rejected</p>
                 </div>
               </div>
             </div>
