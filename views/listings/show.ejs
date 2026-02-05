@@ -20,9 +20,9 @@
               const teamFullBadge = currentTeamSize >= project.maxTeamSize;
             %>
             <% if (teamFullBadge) { %>
-              <span class="status-badge bg-danger text-white">Team Full</span>
+              <span class="status-badge badge-full">Team Full</span>
             <% } else { %>
-              <span class="status-badge bg-success text-white"><%= currentTeamSize %>/<%= project.maxTeamSize %> Members</span>
+              <span class="status-badge badge-open"><%= currentTeamSize %>/<%= project.maxTeamSize %> Members</span>
             <% } %>
           </div>
           <hr class="card-divider">

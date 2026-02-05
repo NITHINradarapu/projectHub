@@ -3,21 +3,36 @@
    ====================== */
 
 :root {
-    --primary-color: #5b5fc7;
-    --primary-hover: #4a4eb8;
-    --secondary-color: #7c5cbf;
+    --primary-color: #4f46e5;
+    --primary-hover: #4338ca;
+    --secondary-color: #7c3aed;
     --success-color: #10b981;
     --danger-color: #ef4444;
     --warning-color: #f59e0b;
-    --text-primary: #2d2a26;
-    --text-secondary: #6b6560;
-    --background: #f5f0e8;
-    --card-background: #fffdf7;
-    --border-color: #e0d8c8;
-    --navbar-gradient: linear-gradient(135deg, #4e4039 0%, #3a302a 100%);
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --text-primary: #1a1a2e;
+    --text-secondary: #6b7280;
+    --background: #f8f6f1;
+    --card-background: #ffffff;
+    --border-color: #e5e2db;
+    --navbar-gradient: linear-gradient(135deg, #1e1b2e 0%, #2d2a3e 100%);
+
+    /* Pastel accents */
+    --pastel-indigo: #eef2ff;
+    --pastel-indigo-text: #3730a3;
+    --pastel-violet: #f5f3ff;
+    --pastel-violet-text: #5b21b6;
+    --pastel-emerald: #ecfdf5;
+    --pastel-emerald-text: #065f46;
+    --pastel-rose: #fff1f2;
+    --pastel-rose-text: #9f1239;
+    --pastel-amber: #fffbeb;
+    --pastel-amber-text: #92400e;
+    --pastel-sky: #f0f9ff;
+    --pastel-sky-text: #075985;
+
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
     --border-radius: 8px;
     --transition: all 0.2s ease-in-out;
 }
@@ -27,13 +42,15 @@
    ====================== */
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background-color: var(--background);
     color: var(--text-primary);
     line-height: 1.6;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 main {
@@ -47,9 +64,11 @@ main {
    ====================== */
 
 h1, h2, h3, h4, h5, h6 {
-    font-weight: 600;
-    line-height: 1.3;
+    font-weight: 700;
+    line-height: 1.25;
     margin-bottom: 1rem;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
 }
 
 h1 { font-size: 2.25rem; }
@@ -77,14 +96,15 @@ p {
 
 /* --- Project listing card (index, my-projects) --- */
 .project-card {
-    border-top: 3px solid var(--primary-color);
+    border-top: 3px solid transparent;
+    border-image: linear-gradient(to right, #c7d2fe, #ddd6fe, #fbcfe8) 1;
     position: relative;
 }
 
 .project-card:hover {
     box-shadow: var(--shadow-lg);
     transform: translateY(-4px);
-    border-top-color: var(--secondary-color);
+    border-image: linear-gradient(to right, #818cf8, #a78bfa, #f472b6) 1;
 }
 
 .project-card .card-body {
@@ -121,7 +141,7 @@ p {
 
 /* --- Request / enrollment card --- */
 .request-card {
-    border-left: 4px solid var(--primary-color);
+    border-left: 4px solid #a5b4fc;
     border-radius: 4px 12px 12px 4px;
 }
 
@@ -154,7 +174,7 @@ p {
 }
 
 .card-footer {
-    background-color: var(--background);
+    background-color: #fafafe;
     border-top: 1px solid var(--border-color);
     padding: 1rem 1.5rem;
 }
@@ -162,8 +182,8 @@ p {
 /* --- Tech stack badges --- */
 .tech-badge {
     display: inline-block;
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-    color: #fff;
+    background: var(--pastel-indigo);
+    color: var(--pastel-indigo-text);
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.3rem 0.7rem;
@@ -171,6 +191,20 @@ p {
     margin-right: 0.375rem;
     margin-bottom: 0.375rem;
     letter-spacing: 0.02em;
+    border: 1px solid #c7d2fe;
+}
+
+/* Alternate pastel badge colors */
+.tech-badge:nth-child(3n+2) {
+    background: var(--pastel-violet);
+    color: var(--pastel-violet-text);
+    border-color: #ddd6fe;
+}
+
+.tech-badge:nth-child(3n+3) {
+    background: var(--pastel-sky);
+    color: var(--pastel-sky-text);
+    border-color: #bae6fd;
 }
 
 /* --- Status badges --- */
@@ -180,6 +214,25 @@ p {
     padding: 0.35rem 0.75rem;
     border-radius: 20px;
     white-space: nowrap;
+}
+
+/* Pastel status badge overrides */
+.status-badge.badge-open {
+    background: var(--pastel-emerald) !important;
+    color: var(--pastel-emerald-text) !important;
+    border: 1px solid #a7f3d0;
+}
+
+.status-badge.badge-full {
+    background: var(--pastel-rose) !important;
+    color: var(--pastel-rose-text) !important;
+    border: 1px solid #fecdd3;
+}
+
+.status-badge.badge-pending {
+    background: var(--pastel-amber) !important;
+    color: var(--pastel-amber-text) !important;
+    border: 1px solid #fde68a;
 }
 
 /* --- Card meta info (owner, date) --- */
@@ -201,9 +254,9 @@ p {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    background-color: var(--background);
-    border: 1px solid var(--border-color);
-    color: var(--text-primary);
+    background-color: var(--pastel-indigo);
+    border: 1px solid #c7d2fe;
+    color: var(--pastel-indigo-text);
     font-size: 0.85rem;
     font-weight: 500;
     padding: 0.375rem 0.75rem;
@@ -352,23 +405,26 @@ p {
 .filter-pill:hover {
     border-color: var(--primary-color);
     color: var(--primary-color);
-    background: rgba(91, 95, 199, 0.06);
+    background: rgba(79, 70, 229, 0.06);
 }
 
 .filter-pill.active {
-    background: var(--primary-color);
-    color: white;
-    border-color: var(--primary-color);
+    background: var(--pastel-indigo);
+    color: var(--pastel-indigo-text);
+    border-color: #a5b4fc;
+    font-weight: 600;
 }
 
 .filter-pill-success.active {
-    background: var(--success-color);
-    border-color: var(--success-color);
+    background: var(--pastel-emerald);
+    color: var(--pastel-emerald-text);
+    border-color: #6ee7b7;
 }
 
 .filter-pill-muted.active {
-    background: var(--text-secondary);
-    border-color: var(--text-secondary);
+    background: var(--pastel-rose);
+    color: var(--pastel-rose-text);
+    border-color: #fda4af;
 }
 
 /* --- Sort dropdown --- */
@@ -426,13 +482,14 @@ p {
 .tech-filter-pill:hover {
     border-color: var(--secondary-color);
     color: var(--secondary-color);
-    background: rgba(124, 92, 191, 0.06);
+    background: rgba(124, 58, 237, 0.06);
 }
 
 .tech-filter-pill.active {
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-    color: white;
-    border-color: transparent;
+    background: var(--pastel-violet);
+    color: var(--pastel-violet-text);
+    border-color: #c4b5fd;
+    font-weight: 600;
 }
 
 /* --- Search summary & active filters --- */
@@ -466,9 +523,9 @@ p {
     border-radius: 16px;
     font-size: 0.75rem;
     font-weight: 500;
-    background: rgba(91, 95, 199, 0.1);
-    color: var(--primary-color);
-    border: 1px solid rgba(91, 95, 199, 0.2);
+    background: var(--pastel-indigo);
+    color: var(--pastel-indigo-text);
+    border: 1px solid #c7d2fe;
 }
 
 .active-filter-tag i:first-child {
@@ -477,7 +534,7 @@ p {
 }
 
 .remove-filter {
-    color: var(--primary-color);
+    color: var(--pastel-indigo-text);
     display: inline-flex;
     align-items: center;
     margin-left: 0.1rem;
@@ -515,7 +572,7 @@ p {
 
 .no-results-icon {
     font-size: 3rem;
-    color: var(--border-color);
+    color: #a5b4fc;
     margin-bottom: 1rem;
 }
 
@@ -571,8 +628,8 @@ p {
 }
 
 .filter-count-badge {
-    background: var(--primary-color);
-    color: white;
+    background: var(--pastel-violet);
+    color: var(--pastel-violet-text);
     font-size: 0.7rem;
     font-weight: 700;
     width: 18px;
@@ -582,6 +639,7 @@ p {
     align-items: center;
     justify-content: center;
     line-height: 1;
+    border: 1px solid #ddd6fe;
 }
 
 /* Desktop: filter section always visible */
@@ -597,8 +655,7 @@ a.tech-badge {
 
 a.tech-badge:hover {
     transform: translateY(-2px) scale(1.05);
-    box-shadow: 0 3px 8px rgba(91, 95, 199, 0.25);
-    color: white;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
 }
 
 /* ======================
@@ -661,7 +718,7 @@ a.tech-badge:hover {
 }
 
 .btn-secondary:hover {
-    background-color: #d4cdbf;
+    background-color: #d6d3cc;
 }
 
 .btn-info {
@@ -701,8 +758,8 @@ a.tech-badge:hover {
 }
 
 .form-control:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(91, 95, 199, 0.15);
+    border-color: #a5b4fc;
+    box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.25);
     outline: none;
 }
 
@@ -746,21 +803,21 @@ a.tech-badge:hover {
 }
 
 .alert-danger {
-    background-color: #fef2f2;
-    border-color: #fecaca;
-    color: #991b1b;
+    background-color: var(--pastel-rose);
+    border-color: #fecdd3;
+    color: var(--pastel-rose-text);
 }
 
 .alert-info {
-    background-color: #eff6ff;
-    border-color: #bfdbfe;
-    color: #1e40af;
+    background-color: var(--pastel-sky);
+    border-color: #bae6fd;
+    color: var(--pastel-sky-text);
 }
 
 .alert-success {
-    background-color: #f0fdf4;
-    border-color: #bbf7d0;
-    color: #166534;
+    background-color: var(--pastel-emerald);
+    border-color: #a7f3d0;
+    color: var(--pastel-emerald-text);
 }
 
 /* ======================
@@ -879,7 +936,7 @@ a.tech-badge:hover {
 .project-card {
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
                 box-shadow 0.3s ease,
-                border-top-color 0.4s ease;
+                border-image 0.4s ease;
 }
 
 /* --- Card title link hover glow --- */
@@ -889,7 +946,7 @@ a.tech-badge:hover {
 
 .project-card:hover .card-title a {
     color: var(--primary-color) !important;
-    text-shadow: 0 0 8px rgba(91, 95, 199, 0.15);
+    text-shadow: none;
 }
 
 /* --- Tech badge hover pop --- */
@@ -899,7 +956,7 @@ a.tech-badge:hover {
 
 .tech-badge:hover {
     transform: translateY(-2px) scale(1.05);
-    box-shadow: 0 3px 8px rgba(91, 95, 199, 0.25);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
 }
 
 /* --- Status badge pulse on pending --- */
@@ -914,8 +971,8 @@ a.tech-badge:hover {
 }
 
 .team-pill:hover {
-    background-color: var(--card-background);
-    border-color: var(--primary-color);
+    background-color: var(--pastel-violet);
+    border-color: #c4b5fd;
     transform: translateY(-1px);
 }
 

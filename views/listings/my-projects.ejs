@@ -31,7 +31,7 @@
                   <a href="/projects/<%= project._id %>" class="text-decoration-none text-dark"><%= project.title %></a>
                 </h3>
                 <% if (project.pendingCount > 0) { %>
-                  <span class="status-badge bg-warning text-dark" title="<%= project.pendingCount %> pending enrollment request(s)">
+                  <span class="status-badge badge-pending" title="<%= project.pendingCount %> pending enrollment request(s)">
                     <i class="bi bi-person-plus"></i> <%= project.pendingCount %>
                   </span>
                 <% } %>
