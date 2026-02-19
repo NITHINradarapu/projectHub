@@ -18,17 +18,17 @@ const projectSchema = new Schema({
     },
     techStack: {
         type: [String],
-        default: [],
+        required: true,
         validate: {
-            validator: function(arr) {
-                return arr.length <= 20;
+            validator: function (arr) {
+                return arr.length > 0 && arr.length <= 20;
             },
-            message: 'Tech stack cannot have more than 20 items'
+            message: 'Tech stack must have at least 1 item and no more than 20 items'
         }
     },
     date: {
         type: Date,
-        default: Date.now
+        required: true
     },
     owner: {
         type: Schema.Types.ObjectId,

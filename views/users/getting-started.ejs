@@ -1,77 +1,151 @@
 <% layout("/layouts/minimal") %>
 
-<div class="container mt-5">
-  <div class="row justify-content-center">
-    <div class="col-12 col-md-10 col-lg-8">
-      <div class="text-center mb-5">
-        <i class="bi bi-rocket-takeoff display-1 text-primary"></i>
-        <h1 class="display-4 mt-4 mb-3">Getting Started with Project Hub</h1>
-        <p class="lead text-muted">Manage your projects efficiently and collaborate seamlessly</p>
-      </div>
-
-      <div class="row g-4 mb-5">
-        <div class="col-md-6">
-          <div class="card h-100 shadow-sm">
-            <div class="card-body text-center p-4">
-              <i class="bi bi-folder-plus display-3 text-primary mb-3"></i>
-              <h3 class="h4 mb-3">Organize Projects</h3>
-              <p class="text-muted">Create, edit, and manage all your projects in one place with an intuitive interface.</p>
-            </div>
+  <!-- Hero Section -->
+  <section class="hero-section text-center py-5 mb-5"
+    style="background: linear-gradient(135deg, #f0fdf4 0%, #fef2f2 100%); border-radius: 0 0 50% 50% / 4%;">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="mb-4 fade-in-up">
+            <span class="badge rounded-pill px-3 py-2 mb-3"
+              style="background: var(--pastel-indigo); color: var(--pastel-indigo-text); border: 1px solid #c7d2fe;">
+              <i class="bi bi-stars me-1"></i> The #1 Platform for Student Developers
+            </span>
           </div>
-        </div>
-
-        <div class="col-md-6">
-          <div class="card h-100 shadow-sm">
-            <div class="card-body text-center p-4">
-              <i class="bi bi-people display-3 text-primary mb-3"></i>
-              <h3 class="h4 mb-3">Collaborate</h3>
-              <p class="text-muted">Share your projects and work together with your team members effectively.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-6">
-          <div class="card h-100 shadow-sm">
-            <div class="card-body text-center p-4">
-              <i class="bi bi-speedometer2 display-3 text-primary mb-3"></i>
-              <h3 class="h4 mb-3">Track Progress</h3>
-              <p class="text-muted">Monitor your project status and stay on top of your deliverables.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-6">
-          <div class="card h-100 shadow-sm">
-            <div class="card-body text-center p-4">
-              <i class="bi bi-shield-check display-3 text-primary mb-3"></i>
-              <h3 class="h4 mb-3">Secure & Reliable</h3>
-              <p class="text-muted">Your data is protected with industry-standard security measures.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card shadow-lg border-0" style="background: var(--navbar-gradient);">
-        <div class="card-body text-center p-5 text-white">
-          <h2 class="h3 mb-4 fw-bold">Ready to Get Started?</h2>
-          <p class="mb-4 fs-5 fw-semibold" style="color: #c4b5fd;">Join Project Hub today and take control of your project management.</p>
-          
-          <div class="d-grid d-sm-flex gap-3 justify-content-center">
-            <a href="/signup" class="btn btn-light btn-lg px-4">
-              <i class="bi bi-person-plus me-2"></i>Create Account
+          <h1 class="display-3 fw-bold mb-4 fade-in-up"
+            style="animation-delay: 0.1s; letter-spacing: -0.02em; color: var(--text-primary);">
+            Build Portfolio Projects <br>
+            <span
+              style="background: linear-gradient(to right, var(--primary-color), var(--secondary-color)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">With
+              a Team</span>
+          </h1>
+          <p class="lead mb-5 fade-in-up"
+            style="animation-delay: 0.2s; color: var(--text-secondary); font-size: 1.25rem;">
+            Don't code alone. Project Hub connects you with like-minded peers to build real-world applications, master
+            new tech stacks, and showcase your skills.
+          </p>
+          <div class="d-flex gap-3 justify-content-center fade-in-up" style="animation-delay: 0.3s;">
+            <a href="/projects" class="btn btn-primary btn-lg px-4 py-3 shadow-sm rounded-3">
+              <i class="bi bi-search me-2"></i>Explore Projects
             </a>
-            <a href="/login" class="btn btn-outline-light btn-lg px-4">
-              <i class="bi bi-box-arrow-in-right me-2"></i>Login
+            <a href="/signup" class="btn btn-outline-primary btn-lg px-4 py-3 shadow-sm rounded-3 bg-white">
+              <i class="bi bi-person-plus me-2"></i>Join Now
             </a>
           </div>
         </div>
-      </div>
-
-      <div class="text-center mt-5 text-muted">
-        <p>Questions? Feel free to explore our projects or contact support.</p>
       </div>
     </div>
-  </div>
-</div>
+  </section>
 
+  <!-- Features Section -->
+  <section class="container mb-5 pb-5">
+    <div class="row justify-content-center mb-5 text-center">
+      <div class="col-lg-6">
+        <h2 class="h1 fw-bold mb-3">Why Project Hub?</h2>
+        <p class="text-muted">Everything you need to go from "Idea" to "Deployed".</p>
+      </div>
+    </div>
 
+    <div class="row g-4">
+      <!-- Feature 1 -->
+      <div class="col-md-4 fade-in-up" style="animation-delay: 0.2s;">
+        <div class="card h-100 border-0 shadow-sm hover-lift p-4" style="border-radius: 20px; background: #fff;">
+          <div class="mb-4 d-inline-flex align-items-center justify-content-center"
+            style="width: 64px; height: 64px; border-radius: 16px; background: var(--pastel-indigo); color: var(--primary-color);">
+            <i class="bi bi-people-fill fs-3"></i>
+          </div>
+          <h3 class="h4 fw-bold mb-3">Find Your Crew</h3>
+          <p class="text-muted mb-0">Browse projects by tech stack or create your own. Find teammates who complement
+            your skills.</p>
+        </div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="col-md-4 fade-in-up" style="animation-delay: 0.3s;">
+        <div class="card h-100 border-0 shadow-sm hover-lift p-4" style="border-radius: 20px; background: #fff;">
+          <div class="mb-4 d-inline-flex align-items-center justify-content-center"
+            style="width: 64px; height: 64px; border-radius: 16px; background: var(--pastel-violet); color: var(--secondary-color);">
+            <i class="bi bi-code-slash fs-3"></i>
+          </div>
+          <h3 class="h4 fw-bold mb-3">Master Tech Stacks</h3>
+          <p class="text-muted mb-0">Filter by React, Node, Python, and more. Gain experience with the tools employers
+            want.</p>
+        </div>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="col-md-4 fade-in-up" style="animation-delay: 0.4s;">
+        <div class="card h-100 border-0 shadow-sm hover-lift p-4" style="border-radius: 20px; background: #fff;">
+          <div class="mb-4 d-inline-flex align-items-center justify-content-center"
+            style="width: 64px; height: 64px; border-radius: 16px; background: var(--pastel-emerald); color: var(--success-color);">
+            <i class="bi bi-briefcase-fill fs-3"></i>
+          </div>
+          <h3 class="h4 fw-bold mb-3">Build Portfolio</h3>
+          <p class="text-muted mb-0">Stop building to-do apps. Collaborate on complex projects that stand out on your
+            resume.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="py-5 mb-5" style="background: var(--navbar-gradient); border-radius: 24px; margin: 0 1rem;">
+    <div class="container">
+      <div class="row text-center text-white g-4">
+        <div class="col-md-4 fade-in-up" style="animation-delay: 0.1s;">
+          <div class="display-4 fw-bold mb-1">500+</div>
+          <div class="text-white-50">Active Students</div>
+        </div>
+        <div class="col-md-4 fade-in-up" style="animation-delay: 0.2s;">
+          <div class="display-4 fw-bold mb-1">120+</div>
+          <div class="text-white-50">Projects Launched</div>
+        </div>
+        <div class="col-md-4 fade-in-up" style="animation-delay: 0.3s;">
+          <div class="display-4 fw-bold mb-1">15+</div>
+          <div class="text-white-50">Tech Stacks</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="container mb-5 pb-5 text-center">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <h2 class="display-5 fw-bold mb-4">Start Building Today</h2>
+        <p class="lead text-muted mb-5">Join our community of developers and start your journey.</p>
+        <div class="d-flex gap-3 justify-content-center">
+          <a href="/login" class="btn btn-outline-secondary btn-lg px-5 py-3 rounded-3">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    /* Page-specific animations & overrides */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-up {
+      opacity: 0;
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    .hover-lift {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .hover-lift:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg) !important;
+    }
+  </style>

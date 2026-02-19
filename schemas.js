@@ -6,10 +6,10 @@ module.exports.projectSchema = Joi.object({
         title: Joi.string().min(3).max(100).trim().required(),
         description: Joi.string().min(10).max(1000).trim().required(),
         techStack: Joi.alternatives().try(
-            Joi.string().allow('').max(500),
-            Joi.array().items(Joi.string().max(50)).max(20)
-        ).optional(),
-        date: Joi.date().optional(),
+            Joi.string().max(500),
+            Joi.array().items(Joi.string().max(50)).min(1).max(20)
+        ).required(),
+        date: Joi.date().required(),
         maxTeamSize: Joi.number().integer().min(1).max(20).optional()
     }).required()
 });
