@@ -22,6 +22,30 @@ const MONGO_URL = process.env.MONGO_URL;
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
+const LifetimeStats = require('./models/LifetimeStats');
+
+// Initialize Lifecycle Stats if they don't exist
+async function initStats() {
+    try {
+        const stats = await LifetimeStats.findOne({});
+        if (!stats) {
+            console.log("Initializing LifetimeStats...");
+            const userCount = await User.countDocuments({});
+            const projectCount = await Project.countDocuments({});
+            const allTechStacks = await Project.distinct('techStack');
+
+            await LifetimeStats.create({
+                totalUsers: userCount,
+                totalProjects: projectCount,
+                totalTechStacks: allTechStacks.length,
+                allTechStacks: allTechStacks
+            });
+            console.log("✓ LifetimeStats initialized");
+        }
+    } catch (err) {
+        console.error("✗ Error initializing stats:", err.message);
+    }
+}
 
 
 // Database connection
@@ -32,13 +56,14 @@ main().then(() => {
     process.exit(1); // Exit if database connection fails
 });
 
-async function main(){
+async function main() {
     await mongoose.connect(MONGO_URL);
+    await initStats();
 }
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
-app.use(express.urlencoded({extended:true}));
+app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, '/public')));
@@ -72,7 +97,7 @@ app.use(async (req, res, next) => {
     res.locals.error = req.flash('error');
     res.locals.currentUser = req.user;
     res.locals.pendingRequestsCount = 0;
-    
+
     // Count pending enrollment requests for user's projects
     if (req.user) {
         try {
@@ -88,12 +113,12 @@ app.use(async (req, res, next) => {
             console.error('Error counting pending requests:', err.message);
         }
     }
-    
+
     next();
 });
 
 // Routes
-app.get('/', (req,res) => {
+app.get('/', (req, res) => {
     res.redirect("/getting-started");
 });
 
@@ -110,17 +135,17 @@ app.use((req, res, next) => {
 app.use((err, req, res, next) => {
     const { statusCode = 500 } = err;
     if (!err.message) err.message = 'Something went wrong!';
-    
+
     // Log error in development
     if (process.env.NODE_ENV !== 'production') {
         console.error('Error:', err.message);
         console.error('Stack:', err.stack);
     }
-    
+
     res.status(statusCode).render('error.ejs', { err });
 });
 
-app.listen(port , () => {
+app.listen(port, () => {
     console.log(`App is listening on port ${port}`);
 })
 

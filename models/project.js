@@ -72,6 +72,33 @@ projectSchema.index({
     name: 'project_search_index'
 });
 
+projectSchema.post('save', async function (doc, next) {
+    try {
+        const LifetimeStats = mongoose.model('LifetimeStats');
+
+        // Find existing stats or create one
+        let stats = await LifetimeStats.findOne({});
+        if (!stats) {
+            stats = new LifetimeStats();
+        }
+
+        // Increment projects
+        stats.totalProjects += 1;
+
+        // Update tech stacks
+        const newTechs = doc.techStack.filter(tech => !stats.allTechStacks.includes(tech));
+        if (newTechs.length > 0) {
+            stats.allTechStacks.push(...newTechs);
+            stats.totalTechStacks = stats.allTechStacks.length;
+        }
+
+        await stats.save();
+    } catch (err) {
+        console.error('Error updating LifetimeStats (Project):', err.message);
+    }
+    next();
+});
+
 const Project = mongoose.model('Project', projectSchema);
 
 module.exports = Project;

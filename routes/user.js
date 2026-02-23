@@ -17,10 +17,21 @@ const validateUser = (req, res, next) => {
     next();
 };
 
+const LifetimeStats = require('../models/LifetimeStats');
+
 // Getting Started Page
-router.get('/getting-started', (req, res) => {
-    res.render('users/getting-started.ejs');
-});
+router.get('/getting-started', wrapAsync(async (req, res) => {
+    let stats = await LifetimeStats.findOne({});
+    if (!stats) {
+        // Fallback if not initialized yet
+        stats = {
+            totalUsers: 0,
+            totalProjects: 0,
+            totalTechStacks: 0
+        };
+    }
+    res.render('users/getting-started.ejs', { stats });
+}));
 
 // Signup - Show form
 router.get('/signup', (req, res) => {
@@ -33,7 +44,7 @@ router.post('/signup', validateUser, wrapAsync(async (req, res, next) => {
         const { username, email, password } = req.body;
         const newUser = new User({ email, username });
         const registeredUser = await User.register(newUser, password);
-        
+
         // Automatically log in after signup
         req.login(registeredUser, (err) => {
             if (err) {
@@ -54,12 +65,12 @@ router.get('/login', (req, res) => {
 });
 
 // Login - Authenticate user
-router.post('/login', 
+router.post('/login',
     saveRedirectUrl,
-    passport.authenticate('local', { 
-        failureRedirect: '/login', 
-        failureFlash: true 
-    }), 
+    passport.authenticate('local', {
+        failureRedirect: '/login',
+        failureFlash: true
+    }),
     (req, res) => {
         req.flash('success', 'Welcome back!');
         const redirectUrl = res.locals.redirectUrl || '/projects';
