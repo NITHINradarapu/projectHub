@@ -1,8 +1,8 @@
 <% layout("/layouts/minimal") %>
 
   <!-- Background Container -->
-  <div class="d-flex align-items-center min-vh-100"
-    style="background: linear-gradient(135deg, #f0fdf4 0%, #fef2f2 100%);">
+  <div class="d-flex align-items-center py-4"
+    style="background: linear-gradient(180deg, var(--pastel-indigo) 0%, var(--background) 100%); min-height: 100vh;">
     <div class="container">
       <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6 col-xl-5">
@@ -142,5 +142,17 @@
     /* Override Minimal Layout Container Constraints for Full Page */
     body {
       background-color: transparent;
+    }
+
+    main {
+      padding: 0;
+    }
+
+    .container.mt-3 {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
     }
   </style>
