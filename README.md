@@ -182,7 +182,7 @@ ISC
 
 ## 👨‍💻 Author
 
-Made by students for students
+Radarapu Nithin
 
 ---
 
