@@ -1,171 +1,179 @@
 <% layout("/layouts/minimal") %>
 
-  <!-- Hero Section -->
-  <section class="hero-section text-center py-5 mb-5"
-    style="background: linear-gradient(180deg, var(--pastel-indigo) 0%, var(--background) 100%);">
-    <div class="container py-5">
-      <div class="row justify-content-center">
-        <div class="col-lg-8">
-          <div class="mb-4 fade-in-up">
-            <span class="badge rounded-pill px-3 py-2 mb-3"
-              style="background: var(--pastel-indigo); color: var(--pastel-indigo-text); border: 1px solid #c7d2fe;">
-              <i class="bi bi-stars me-1"></i> The #1 Platform for Student Developers
-            </span>
-          </div>
-          <h1 class="display-3 fw-bold mb-4 fade-in-up"
-            style="animation-delay: 0.1s; letter-spacing: -0.02em; color: var(--text-primary);">
-            Build Portfolio Projects <br>
-            <span
-              style="background: linear-gradient(to right, var(--primary-color), var(--secondary-color)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">With
-              a Team</span>
-          </h1>
-          <p class="lead mb-5 fade-in-up"
-            style="animation-delay: 0.2s; color: var(--text-secondary); font-size: 1.25rem;">
-            Don't code alone. Project Hub connects you with like-minded peers to build real-world applications, master
-            new tech stacks, and showcase your skills.
-          </p>
-          <div class="d-flex gap-3 justify-content-center fade-in-up" style="animation-delay: 0.3s;">
-            <a href="/projects" class="btn btn-primary btn-lg px-4 py-3 shadow-sm rounded-3">
-              <i class="bi bi-search me-2"></i>Explore Projects
-            </a>
-            <a href="/signup" class="btn btn-outline-primary btn-lg px-4 py-3 shadow-sm rounded-3">
-              <i class="bi bi-person-plus me-2"></i>Join Now
-            </a>
-          </div>
+<!-- ===================== HERO ===================== -->
+<section class="gs-hero">
+  <div class="container text-center">
+
+    <span class="gs-hero-badge">
+      🚀 Built for Student Developers
+    </span>
+
+    <h1 class="gs-hero-title">
+      Build Real Projects<br>
+      <span class="gs-gradient-text">With Real Teammates</span>
+    </h1>
+
+    <p class="gs-hero-subtitle">
+      Project Hub connects student developers to collaborate, learn modern tech
+      stacks, and build portfolio-worthy apps.
+    </p>
+
+    <div class="gs-hero-buttons">
+      <a href="/projects" class="btn btn-primary btn-lg px-4 py-3">
+        <i class="bi bi-grid-3x3-gap-fill"></i> Explore Projects
+      </a>
+      <a href="/signup" class="btn btn-outline-primary btn-lg px-4 py-3">
+        <i class="bi bi-person-plus"></i> Join Free
+      </a>
+    </div>
+
+    <p class="gs-trust-text">
+      <span>✓ Free</span>
+      <span>✓ Student Friendly</span>
+      <span>✓ No Experience Required</span>
+    </p>
+
+  </div>
+</section>
+
+<!-- ==================== STATS ==================== -->
+<section class="gs-stats" data-animate>
+  <div class="container">
+    <div class="row text-center g-4">
+
+      <div class="col-md-4">
+        <div class="gs-stat-card">
+          <div class="gs-stat-icon">👩‍💻</div>
+          <div class="gs-stat-number"><%= stats.totalUsers %>+</div>
+          <div class="gs-stat-label">Students Joined</div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- Features Section -->
-  <section class="container mb-5 pb-5">
-    <div class="row justify-content-center mb-5 text-center">
-      <div class="col-lg-6">
-        <h2 class="h1 fw-bold mb-3">Why Project Hub?</h2>
-        <p class="text-muted">Everything you need to go from "Idea" to "Deployed".</p>
+      <div class="col-md-4">
+        <div class="gs-stat-card">
+          <div class="gs-stat-icon">🛠️</div>
+          <div class="gs-stat-number"><%= stats.totalProjects %>+</div>
+          <div class="gs-stat-label">Projects Created</div>
+        </div>
       </div>
+
+      <div class="col-md-4">
+        <div class="gs-stat-card">
+          <div class="gs-stat-icon">⚡</div>
+          <div class="gs-stat-number"><%= stats.totalTechStacks %>+</div>
+          <div class="gs-stat-label">Tech Stacks Used</div>
+        </div>
+      </div>
+
     </div>
+  </div>
+</section>
+
+<!-- =================== FEATURES =================== -->
+<section class="gs-features" data-animate>
+  <div class="container">
+    <h2 class="gs-section-title">Why Developers Love Project Hub</h2>
+    <p class="gs-section-subtitle">Everything you need to go from idea to shipped product with a real team.</p>
 
     <div class="row g-4">
-      <!-- Feature 1 -->
-      <div class="col-md-4 fade-in-up" style="animation-delay: 0.2s;">
-        <div class="card h-100 border-0 shadow-sm hover-lift p-4" style="border-radius: 20px; background: var(--card-background);">
-          <div class="mb-4 d-inline-flex align-items-center justify-content-center"
-            style="width: 64px; height: 64px; border-radius: 16px; background: var(--pastel-indigo); color: var(--primary-color);">
-            <i class="bi bi-people-fill fs-3"></i>
-          </div>
-          <h3 class="h4 fw-bold mb-3">Find Your Crew</h3>
-          <p class="text-muted mb-0">Browse projects by tech stack or create your own. Find teammates who complement
-            your skills.</p>
+
+      <div class="col-md-4">
+        <div class="gs-feature-card">
+          <div class="gs-feature-icon">👥</div>
+          <h4>Find Teammates</h4>
+          <p>Connect with developers who match your skills and goals.</p>
         </div>
       </div>
 
-      <!-- Feature 2 -->
-      <div class="col-md-4 fade-in-up" style="animation-delay: 0.3s;">
-        <div class="card h-100 border-0 shadow-sm hover-lift p-4" style="border-radius: 20px; background: var(--card-background);">
-          <div class="mb-4 d-inline-flex align-items-center justify-content-center"
-            style="width: 64px; height: 64px; border-radius: 16px; background: var(--pastel-violet); color: var(--secondary-color);">
-            <i class="bi bi-code-slash fs-3"></i>
-          </div>
-          <h3 class="h4 fw-bold mb-3">Master Tech Stacks</h3>
-          <p class="text-muted mb-0">Filter by React, Node, Python, and more. Gain experience with the tools employers
-            want.</p>
+      <div class="col-md-4">
+        <div class="gs-feature-card">
+          <div class="gs-feature-icon">💻</div>
+          <h4>Learn Modern Tech</h4>
+          <p>Build using React, Node.js, APIs and real-world production tools.</p>
         </div>
       </div>
 
-      <!-- Feature 3 -->
-      <div class="col-md-4 fade-in-up" style="animation-delay: 0.4s;">
-        <div class="card h-100 border-0 shadow-sm hover-lift p-4" style="border-radius: 20px; background: var(--card-background);">
-          <div class="mb-4 d-inline-flex align-items-center justify-content-center"
-            style="width: 64px; height: 64px; border-radius: 16px; background: var(--pastel-emerald); color: var(--success-color);">
-            <i class="bi bi-briefcase-fill fs-3"></i>
-          </div>
-          <h3 class="h4 fw-bold mb-3">Build Portfolio</h3>
-          <p class="text-muted mb-0">Stop building to-do apps. Collaborate on complex projects that stand out on your
-            resume.</p>
+      <div class="col-md-4">
+        <div class="gs-feature-card">
+          <div class="gs-feature-icon">🏆</div>
+          <h4>Standout Portfolio</h4>
+          <p>Create impressive projects that recruiters actually want to see.</p>
         </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="gs-how" data-animate>
+  <div class="container">
+    <h2 class="gs-section-title">How It Works</h2>
+    <p class="gs-section-subtitle">Three steps from idea to dream team.</p>
+
+    <div class="row text-center g-4">
+
+      <div class="col-md-4">
+        <div class="gs-step-card">
+          <div class="gs-step-number">1</div>
+          <h5>Post Your Project</h5>
+          <p>Describe your idea, required tech stack, team size, and timeline.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="gs-step-card">
+          <div class="gs-step-number">2</div>
+          <h5>Review Applicants</h5>
+          <p>Students request to join. Review their skills and message, then accept.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="gs-step-card">
+          <div class="gs-step-number">3</div>
+          <h5>Build Together</h5>
+          <p>Collaborate with your team and ship a real-world application.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- =================== FINAL CTA =================== -->
+<section class="gs-cta text-center" data-animate>
+  <div class="container">
+    <div class="gs-cta-inner">
+      <h2 class="fw-bold mb-3">Ready to Start Building?</h2>
+      <p class="mb-4">
+        Join <%= stats.totalUsers %>+ developers already building real-world projects on Project Hub.
+      </p>
+      <a href="/signup" class="btn btn-primary btn-lg px-5 py-3">
+        Join Project Hub &rarr;
+      </a>
+      <div class="mt-3">
+        <a href="/projects" class="gs-cta-link">Browse open projects first</a>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Stats Section -->
-  <section class="py-5 mb-5" style="background: var(--navbar-gradient); border-radius: 24px; margin: 0 1rem;">
-    <div class="container">
-      <div class="row text-center text-white g-4">
-        <div class="col-md-4 fade-in-up" style="animation-delay: 0.1s;">
-          <div class="display-4 fw-bold mb-1">
-            <%= stats.totalUsers %>+
-          </div>
-          <div class="text-white-50">Active Students</div>
-        </div>
-        <div class="col-md-4 fade-in-up" style="animation-delay: 0.2s;">
-          <div class="display-4 fw-bold mb-1">
-            <%= stats.totalProjects %>+
-          </div>
-          <div class="text-white-50">Projects Launched</div>
-        </div>
-        <div class="col-md-4 fade-in-up" style="animation-delay: 0.3s;">
-          <div class="display-4 fw-bold mb-1">
-            <%= stats.totalTechStacks %>+
-          </div>
-          <div class="text-white-50">Tech Stacks</div>
-        </div>
-      </div>
-    </div>
-  </section>
+<!-- ==================== FOOTER ==================== -->
+<footer class="gs-footer text-center">
+  <p>Project Hub &copy; 2026 &bull; Built by <strong>Radarapu Nithin</strong></p>
+</footer>
 
-  <!-- CTA Section -->
-  <section class="container mb-5 pb-5 text-center">
-    <div class="row justify-content-center">
-      <div class="col-lg-8">
-        <h2 class="display-5 fw-bold mb-4">Start Building Today</h2>
-        <p class="lead text-muted mb-5">Join our community of developers and start your journey.</p>
-        <div class="d-flex gap-3 justify-content-center">
-          <a href="/login" class="btn btn-outline-primary btn-lg px-5 py-3 rounded-3">Get Started</a>
-        </div>
-
-        <div class="mt-5 pt-4 text-center border-top border-light">
-          <p class="text-muted small mb-0 font-monospace">
-            Developed by <span class="fw-bold text-dark">Radarapu Nithin</span>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <style>
-    /* Page-specific animations & overrides */
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
+<script>
+  // Scroll-reveal: add .gs-visible when section enters the viewport
+  const gsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('gs-visible');
+        gsObserver.unobserve(entry.target); // animate once only
       }
+    });
+  }, { threshold: 0.12 });
 
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .fade-in-up {
-      opacity: 0;
-      animation: fadeInUp 0.6s ease-out forwards;
-    }
-
-    .hover-lift {
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
-    }
-
-    .hover-lift:hover {
-      transform: translateY(-8px);
-      box-shadow: var(--shadow-lg) !important;
-    }
-
-    body {
-      background-color: var(--pastel-indigo);
-    }
-
-    main {
-      padding-top: 0;
-    }
-  </style>
+  document.querySelectorAll('[data-animate]').forEach(el => gsObserver.observe(el));
+</script>

@@ -303,12 +303,14 @@ p {
 .text-truncate-3 {
   display: -webkit-box;
   -webkit-line-clamp: 3;
+  line-clamp: 3; /* standard property for forward compatibility */
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.6;
   max-height: 4.8em;
 }
+
 
 /* ======================
    SEARCH & FILTER BAR
@@ -1229,5 +1231,423 @@ footer {
   .search-summary {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* ======================
+   LANDING PAGE (getting-started)
+   All styles are namespaced with gs- to avoid conflicts
+   ====================== */
+
+/* --- Scroll-reveal base state --- */
+[data-animate] {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+[data-animate].gs-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger child cards inside animated sections */
+[data-animate].gs-visible .gs-feature-card:nth-child(1),
+[data-animate].gs-visible .gs-step-card:nth-child(1),
+[data-animate].gs-visible .gs-stat-card:nth-child(1) {
+  animation-delay: 0s;
+}
+
+/* --- HERO --- */
+.gs-hero {
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(170deg, #eef2ff 0%, #f5f3ff 40%, #fdf4ff 100%);
+  padding: 80px 0 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle decorative blobs */
+.gs-hero::before,
+.gs-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.gs-hero::before {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, #818cf8, transparent 70%);
+  top: -100px;
+  left: -150px;
+}
+
+.gs-hero::after {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #c084fc, transparent 70%);
+  bottom: -100px;
+  right: -100px;
+}
+
+.gs-hero-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  border: 1px solid #c7d2fe;
+  color: var(--pastel-indigo-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.4rem 1.1rem;
+  border-radius: 50px;
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.02em;
+  animation: fadeInUp 0.5s ease-out both;
+}
+
+.gs-hero-title {
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin-bottom: 1.25rem;
+  animation: fadeInUp 0.55s ease-out 0.1s both;
+}
+
+.gs-gradient-text {
+  background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gs-hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  color: var(--text-secondary);
+  max-width: 580px;
+  margin: 0 auto 2rem;
+  line-height: 1.7;
+  animation: fadeInUp 0.6s ease-out 0.2s both;
+}
+
+.gs-hero-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  animation: fadeInUp 0.65s ease-out 0.3s both;
+}
+
+.gs-trust-text {
+  color: #9ca3af;
+  font-size: 0.85rem;
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeInUp 0.7s ease-out 0.4s both;
+}
+
+.gs-trust-text span {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* --- STATS --- */
+.gs-stats {
+  padding: 80px 0;
+  background: #ffffff;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.gs-stat-card {
+  padding: 2rem 1.5rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fafafe, #f5f3ff);
+  border: 1px solid #e0e7ff;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.gs-stat-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.12);
+}
+
+.gs-stat-icon {
+  font-size: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.gs-stat-number {
+  font-size: 2.75rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.1;
+  margin-bottom: 0.4rem;
+}
+
+.gs-stat-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* --- SECTION HEADINGS (shared) --- */
+.gs-section-title {
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  font-weight: 800;
+  text-align: center;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.025em;
+}
+
+.gs-section-subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  margin-bottom: 3rem;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* --- FEATURES --- */
+.gs-features {
+  padding: 90px 0;
+  background: var(--background);
+}
+
+.gs-feature-card {
+  padding: 2rem 1.75rem;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  text-align: center;
+  height: 100%;
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s ease;
+}
+
+.gs-feature-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 16px 40px rgba(79, 70, 229, 0.12);
+  border-color: #c7d2fe;
+}
+
+.gs-feature-card h4 {
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  margin-bottom: 0.5rem;
+}
+
+.gs-feature-card p {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-bottom: 0;
+  line-height: 1.65;
+}
+
+.gs-feature-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1.1rem;
+  display: block;
+}
+
+/* Stagger feature card animations */
+.gs-visible .col-md-4:nth-child(1) .gs-feature-card {
+  animation: fadeInUp 0.5s ease-out 0s both;
+}
+.gs-visible .col-md-4:nth-child(2) .gs-feature-card {
+  animation: fadeInUp 0.5s ease-out 0.1s both;
+}
+.gs-visible .col-md-4:nth-child(3) .gs-feature-card {
+  animation: fadeInUp 0.5s ease-out 0.2s both;
+}
+
+/* --- HOW IT WORKS --- */
+.gs-how {
+  padding: 90px 0;
+  background: linear-gradient(180deg, #f8fafc, #eef2ff 100%);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.gs-step-card {
+  padding: 2rem 1.5rem;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e0e7ff;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.07);
+  height: 100%;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.gs-step-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(79, 70, 229, 0.13);
+}
+
+.gs-step-card h5 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.gs-step-card p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 0;
+  line-height: 1.65;
+}
+
+.gs-step-number {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: white;
+  font-size: 1.4rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.1rem;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+}
+
+/* Stagger step card animations */
+.gs-visible .col-md-4:nth-child(1) .gs-step-card {
+  animation: fadeInUp 0.5s ease-out 0s both;
+}
+.gs-visible .col-md-4:nth-child(2) .gs-step-card {
+  animation: fadeInUp 0.5s ease-out 0.12s both;
+}
+.gs-visible .col-md-4:nth-child(3) .gs-step-card {
+  animation: fadeInUp 0.5s ease-out 0.24s both;
+}
+
+/* --- CTA SECTION --- */
+.gs-cta {
+  padding: 100px 0;
+  background: linear-gradient(135deg, #1e1b2e 0%, #312e81 50%, #4c1d95 100%);
+}
+
+.gs-cta-inner {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.gs-cta h2 {
+  color: #ffffff;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+}
+
+.gs-cta p {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 1.05rem;
+}
+
+.gs-cta .btn-primary {
+  background: #ffffff;
+  color: var(--primary-color);
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.gs-cta .btn-primary:hover {
+  transform: translateY(-3px);
+  background: #f5f3ff;
+  color: var(--primary-color);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+}
+
+.gs-cta-link {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.gs-cta-link:hover {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: underline;
+}
+
+/* --- FOOTER --- */
+.gs-footer {
+  padding: 2.5rem 1rem;
+  background: #0f0d1a;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.875rem;
+}
+
+.gs-footer p {
+  color: rgba(255, 255, 255, 0.4);
+  margin: 0;
+}
+
+.gs-footer strong {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* --- Mobile overrides --- */
+@media (max-width: 768px) {
+  .gs-hero {
+    min-height: 100svh;
+    padding: 100px 0 60px;
+  }
+
+  .gs-hero-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gs-hero-buttons .btn {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .gs-trust-text {
+    gap: 0.75rem;
+  }
+
+  .gs-stats,
+  .gs-features,
+  .gs-how {
+    padding: 60px 0;
+  }
+
+  .gs-cta {
+    padding: 70px 0;
+  }
+
+  .gs-stat-number {
+    font-size: 2.25rem;
   }
 }

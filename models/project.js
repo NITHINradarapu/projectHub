@@ -1,104 +1,119 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
-const projectSchema = new Schema({
+const projectSchema = new Schema(
+  {
     title: {
-        type: String,
-        required: true,
-        minlength: 3,
-        maxlength: 100,
-        trim: true
+      type: String,
+      required: true,
+      minlength: 3,
+      maxlength: 100,
+      trim: true,
     },
     description: {
-        type: String,
-        required: true,
-        minlength: 10,
-        maxlength: 1000,
-        trim: true
+      type: String,
+      required: true,
+      minlength: 10,
+      maxlength: 1000,
+      trim: true,
     },
     techStack: {
-        type: [String],
-        required: true,
-        validate: {
-            validator: function (arr) {
-                return arr.length > 0 && arr.length <= 20;
-            },
-            message: 'Tech stack must have at least 1 item and no more than 20 items'
-        }
+      type: [String],
+      required: true,
+      validate: {
+        validator: function (arr) {
+          return arr.length > 0 && arr.length <= 20;
+        },
+        message:
+          "Tech stack must have at least 1 item and no more than 20 items",
+      },
     },
     date: {
-        type: Date,
-        required: true
+      type: Date,
+      required: true,
     },
     owner: {
-        type: Schema.Types.ObjectId,
-        ref: 'User',
-        required: true
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
     maxTeamSize: {
-        type: Number,
-        default: 5,
-        min: 1,
-        max: 20
+      type: Number,
+      default: 5,
+      min: 1,
+      max: 20,
     },
-    teamMembers: [{
+    teamMembers: [
+      {
         user: {
-            type: Schema.Types.ObjectId,
-            ref: 'User'
+          type: Schema.Types.ObjectId,
+          ref: "User",
         },
         role: {
-            type: String,
-            enum: ['owner', 'member'],
-            default: 'member'
+          type: String,
+          enum: ["owner", "member"],
+          default: "member",
         },
         joinedAt: {
-            type: Date,
-            default: Date.now
-        }
-    }]
-});
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+  },
+  { timestamps: true },
+); // Bug fix: adds createdAt / updatedAt automatically
 
 // Text index for search functionality
-projectSchema.index({
-    title: 'text',
-    description: 'text',
-    techStack: 'text'
-}, {
+projectSchema.index(
+  {
+    title: "text",
+    description: "text",
+    techStack: "text",
+  },
+  {
     weights: {
-        title: 10,       // Title matches rank highest
-        techStack: 5,    // Tech stack matches rank second
-        description: 1   // Description matches rank last
+      title: 10, // Title matches rank highest
+      techStack: 5, // Tech stack matches rank second
+      description: 1, // Description matches rank last
     },
-    name: 'project_search_index'
-});
+    name: "project_search_index",
+  },
+);
 
-projectSchema.post('save', async function (doc, next) {
-    try {
-        const LifetimeStats = mongoose.model('LifetimeStats');
+// Bug fix: guard with this.isNew so this hook only runs on project CREATION,
+// not on every project.save() call (e.g. when accepting a team member).
+// Bug fix: use atomic $inc + $addToSet to prevent race conditions under concurrent writes.
+projectSchema.post("save", async function (doc, next) {
+  if (!this.isNew) return next(); // Only track stats for newly created projects
 
-        // Find existing stats or create one
-        let stats = await LifetimeStats.findOne({});
-        if (!stats) {
-            stats = new LifetimeStats();
-        }
+  try {
+    const LifetimeStats = mongoose.model("LifetimeStats");
 
-        // Increment projects
-        stats.totalProjects += 1;
+    // Atomically increment totalProjects and add any new tech stacks
+    await LifetimeStats.findOneAndUpdate(
+      {},
+      {
+        $inc: { totalProjects: 1 },
+        $addToSet: { allTechStacks: { $each: doc.techStack } },
+      },
+      { upsert: true, new: true },
+    );
 
-        // Update tech stacks
-        const newTechs = doc.techStack.filter(tech => !stats.allTechStacks.includes(tech));
-        if (newTechs.length > 0) {
-            stats.allTechStacks.push(...newTechs);
-            stats.totalTechStacks = stats.allTechStacks.length;
-        }
-
-        await stats.save();
-    } catch (err) {
-        console.error('Error updating LifetimeStats (Project):', err.message);
+    // Sync totalTechStacks count after the atomic update
+    const stats = await LifetimeStats.findOne({});
+    if (stats) {
+      await LifetimeStats.updateOne(
+        {},
+        { $set: { totalTechStacks: stats.allTechStacks.length } },
+      );
     }
-    next();
+  } catch (err) {
+    console.error("Error updating LifetimeStats (Project):", err.message);
+  }
+  next();
 });
 
-const Project = mongoose.model('Project', projectSchema);
+const Project = mongoose.model("Project", projectSchema);
 
 module.exports = Project;
