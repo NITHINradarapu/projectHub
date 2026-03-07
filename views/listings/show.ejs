@@ -92,6 +92,9 @@
             <div class="d-flex gap-2 flex-wrap">
               <% if (isOwner) { %>
                 <!-- Owner Actions -->
+                <a href="/projects/<%= project._id %>/discussion" class="btn btn-info" aria-label="Team discussion">
+                  <i class="bi bi-chat-dots" aria-hidden="true"></i> Discussion
+                </a>
                 <a href="/projects/<%= project._id %>/edit" class="btn btn-warning" aria-label="Edit this project">
                   <i class="bi bi-pencil" aria-hidden="true"></i> Edit Project
                 </a>
@@ -106,6 +109,9 @@
                 </a>
               <% } else if (isMember) { %>
                 <!-- Team Member Actions -->
+                <a href="/projects/<%= project._id %>/discussion" class="btn btn-info" aria-label="Team discussion">
+                  <i class="bi bi-chat-dots" aria-hidden="true"></i> Discussion
+                </a>
                 <a href="/projects/<%= project._id %>/edit" class="btn btn-warning" aria-label="Edit this project">
                   <i class="bi bi-pencil" aria-hidden="true"></i> Edit Project
                 </a>
