@@ -1,189 +1,149 @@
-# Project Hub - Collaborative Platform for Students
+# Project Hub
 
-A collaborative platform where students can post their project ideas, find teammates, and manage team enrollment requests.
+Project Hub is a collaborative web app where students can publish project ideas, request to join teams, manage memberships, and discuss work inside each project.
 
-## 🚀 Features
+## Tech Stack
 
-### Phase 1 - Basic Enrollment System ✅
-- Enrollment request system for joining projects
-- Pending requests management for project owners
-- Accept/Reject enrollment functionality
-- Status tracking (pending/accepted/rejected)
+- Node.js
+- Express 5
+- MongoDB + Mongoose
+- EJS + ejs-mate
+- Passport (local strategy)
+- Joi validation
 
-### Phase 2 - Team Management ✅
-- Team members display with roles
-- Edit permissions for team members
-- Owner-only project deletion
-- Team member removal by owners
+## Core Features
 
-### Phase 3 - Enhanced Features ✅
-- Enrollment message and skills fields
-- Maximum team size limits (1-20 members)
-- "My Enrollments" dashboard
-- Pending requests count badges
-- Project filtering (All/Open/Team Full)
+- User authentication (signup, login, logout)
+- Project CRUD with owner/member permissions
+- Team enrollment workflow (request, accept/reject, status tracking)
+- Team size limits are enforced when accepting members
+- My Projects dashboard for project owners
+- My Enrollments dashboard for applicants
+- Team-only discussion board per project
+- Project discovery with text search, filter (`all`, `open`, `full`), tech filter, and sorting (`newest`, `oldest`, `team-size`, `relevance`)
+- Lifetime stats shown on the getting-started page
 
-## 📋 Prerequisites
+## Prerequisites
 
-- Node.js (v14 or higher)
-- MongoDB (v4.4 or higher)
-- npm or yarn
+- Node.js 18+
+- MongoDB running locally or remotely
 
-## 🛠️ Installation
+## Installation
 
-1. **Clone the repository**
-   ```bash
-   git clone <your-repo-url>
-   cd PERSONALPROJECT
-   ```
+1. Clone the repository.
+2. Install dependencies:
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables**
-   ```bash
-   cp .env.example .env
-   ```
-   Then edit `.env` with your configuration.
-
-4. **Start MongoDB**
-   ```bash
-   mongod
-   ```
-
-5. **Initialize the database (optional)**
-   ```bash
-   node init/index.js
-   ```
-
-6. **Start the application**
-   ```bash
-   node app.js
-   ```
-
-7. **Open your browser**
-   Navigate to `http://localhost:3000`
-
-## 📁 Project Structure
-
-```
-PERSONALPROJECT/
-├── models/              # Mongoose schemas
-│   ├── user.js         # User model with Passport
-│   ├── project.js      # Project model with team members
-│   └── enrollmentRequest.js  # Enrollment requests
-├── routes/             # Express routes
-│   ├── user.js        # Authentication routes
-│   ├── projects.js    # Project CRUD operations
-│   ├── enrollments.js # Enrollment management
-│   └── my-enrollments.js  # User enrollment dashboard
-├── views/              # EJS templates
-│   ├── layouts/       # Page layouts
-│   ├── includes/      # Reusable components
-│   ├── listings/      # Project views
-│   └── users/         # Auth views
-├── public/            # Static assets
-│   └── css/          # Stylesheets
-├── middleware.js      # Custom middleware
-├── schemas.js         # Joi validation schemas
-└── app.js            # Application entry point
+```bash
+npm install
 ```
 
-## 🔐 Security Features
+3. Create your environment file from the template:
 
-- Password hashing with passport-local-mongoose
-- Session management with express-session
-- Input validation (client & server-side)
-- CSRF protection ready
-- Protected routes with authentication middleware
-- Authorization checks (owner, team member)
+```bash
+copy .env.example .env
+```
 
-## 🎯 Usage
+4. Update `.env` values (see below).
+5. Start MongoDB.
+6. Run the app:
 
-### For Project Owners
-1. Create an account and log in
-2. Click "Add New Project" to create a project
-3. Set title, description, tech stack, and team size
-4. Review enrollment requests in "My Projects"
-5. Accept/reject requests to build your team
-6. Manage team members (remove if needed)
+```bash
+npm run dev
+```
 
-### For Team Members
-1. Browse projects on the homepage
-2. Filter by "Open for Enrollment" or "Team Full"
-3. Click "Enroll" on projects you're interested in
-4. Add a message and list your skills
-5. Check "My Enrollments" to track request status
-6. Edit projects you've joined as a team member
+Or:
 
-## 📝 API Routes
+```bash
+npm start
+```
 
-### Authentication
-- `GET /signup` - Show signup form
-- `POST /signup` - Create new user
-- `GET /login` - Show login form
-- `POST /login` - Authenticate user
-- `GET /logout` - Log out user
+7. Open `http://localhost:3000`.
+
+## Environment Variables
+
+From `.env.example`:
+
+- `MONGO_URL` - MongoDB connection string
+- `SESSION_SECRET` - session signing secret (change in production)
+- `PORT` - server port value in env file
+- `NODE_ENV` - app environment
+
+Note: `app.js` currently binds to port `3000` directly, so `PORT` in `.env` is not yet used by the server startup line.
+
+## Scripts
+
+- `npm start` - start with Node
+- `npm run dev` - start with Nodemon
+
+## Routes Overview
+
+### Auth and Landing
+
+- `GET /` -> redirects to `/getting-started`
+- `GET /getting-started`
+- `GET /signup`
+- `POST /signup`
+- `GET /login`
+- `POST /login`
+- `GET /logout`
 
 ### Projects
-- `GET /projects` - List all projects (with filters)
-- `GET /projects/new` - Show create form
-- `POST /projects` - Create new project
-- `GET /projects/:id` - Show project details
-- `GET /projects/:id/edit` - Show edit form
-- `PUT /projects/:id` - Update project
-- `DELETE /projects/:id` - Delete project
-- `GET /projects/user/my-projects` - User's projects
+
+- `GET /projects`
+- `GET /projects/new`
+- `POST /projects`
+- `GET /projects/user/my-projects`
+- `GET /projects/:id`
+- `GET /projects/:id/edit`
+- `PUT /projects/:id`
+- `DELETE /projects/:id`
 
 ### Enrollments
-- `POST /projects/:id/enroll` - Submit enrollment request
-- `GET /projects/:id/enrollment-requests` - View pending requests (owner)
-- `POST /projects/:id/enrollment/:enrollId/accept` - Accept request
-- `POST /projects/:id/enrollment/:enrollId/reject` - Reject request
-- `DELETE /projects/:id/team-members/:userId` - Remove team member
-- `GET /my-enrollments` - User's enrollment dashboard
 
-## 🧪 Validation
+- `POST /projects/:id/enroll`
+- `GET /projects/:id/enrollment-requests`
+- `POST /projects/:id/enrollment/:enrollId/accept`
+- `POST /projects/:id/enrollment/:enrollId/reject`
+- `DELETE /projects/:id/team-members/:userId`
+- `GET /my-enrollments`
 
-### Project Validation
-- Title: 3-100 characters
-- Description: 10-1000 characters
-- Tech Stack: Max 20 items
-- Max Team Size: 1-20 members
+### Discussions
 
-### User Validation
-- Username: 3-30 alphanumeric characters
-- Email: Valid email format
-- Password: 6-50 characters
+- `GET /projects/:id/discussion`
+- `POST /projects/:id/discussion`
+- `DELETE /projects/:id/discussion/:messageId`
 
-### Enrollment Validation
-- Message: Max 500 characters
-- Skills: Max 10 skills, each up to 50 characters
+## Validation Rules
 
-## 🔄 Future Enhancements
+- Project title: 3-100 chars
+- Project description: 10-1000 chars
+- Tech stack: 1-20 items
+- Max team size: 1-20
+- Signup username: 3-30 alphanumeric chars
+- Signup email: valid email
+- Signup password: 6-50 chars
+- Enrollment message: up to 500 chars
+- Enrollment skills: up to 10 skills, each up to 50 chars
+- Discussion message: 1-1000 chars
 
-- [ ] Email notifications for enrollment status
-- [ ] Real-time notifications with Socket.io
-- [ ] Project search functionality
-- [ ] User profiles with portfolios
-- [ ] Project categories/tags
-- [ ] Comment system for projects
-- [ ] File uploads for project documents
+## Project Structure
 
-## 🤝 Contributing
+```text
+PERSONALPROJECT/
+|- app.js
+|- middleware.js
+|- schemas.js
+|- models/
+|- routes/
+|- views/
+|- public/
+|- utils/
+```
 
-This is a student project for learning purposes. Feel free to fork and experiment!
-
-## 📄 License
+## License
 
 ISC
 
-## 👨‍💻 Author
+## Author
 
 Radarapu Nithin
-
----
-
-**Note:** Remember to change the `SESSION_SECRET` in your `.env` file before deploying to production!
