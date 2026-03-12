@@ -61,23 +61,9 @@ main().then(() => {
     process.exit(1); // Exit if database connection fails
 });
 
-async function initGuest() {
-    try {
-        const existing = await User.findByUsername('guest');
-        if (!existing) {
-            const guest = new User({ email: 'guest@projecthub.com', username: 'guest' });
-            await User.register(guest, 'guest123');
-            console.log("✓ Guest user created");
-        }
-    } catch (err) {
-        console.error("✗ Error seeding guest user:", err.message);
-    }
-}
-
 async function main() {
     await mongoose.connect(MONGO_URL);
     await initStats();
-    await initGuest();
 }
 
 app.set("view engine", "ejs");
@@ -96,6 +82,8 @@ const store = MongoStore.create({
 store.on('error', (err) => {
     console.error('Session store error:', err.message);
 });
+
+app.set("trust proxy", 1);
 
 const sessionOptions = {
     store,
