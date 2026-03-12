@@ -1,11 +1,16 @@
 require("dotenv").config();
 
+
 const express = require('express');
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
+
 const methodOverride = require("method-override");
+
 const mongoose = require("mongoose");
+
 const session = require("express-session");
+const MongoStore = require('connect-mongo');
 const flash = require("connect-flash");
 const ExpressError = require('./utils/ExpressError');
 const path = require("path");
@@ -69,14 +74,24 @@ app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, '/public')));
 
 // Session Configuration
+const store = MongoStore.create({
+    mongoUrl: MONGO_URL,
+    touchAfter: 24 * 3600, // lazy update: only save session once per day unless data changes
+});
+
+store.on('error', (err) => {
+    console.error('Session store error:', err.message);
+});
+
 const sessionOptions = {
+    store,
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
-        expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-        httpOnly: true
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production'
     }
 };
 
@@ -101,7 +116,7 @@ app.use(async (req, res, next) => {
     // Count pending enrollment requests for user's projects
     if (req.user) {
         try {
-            const userProjects = await Project.find({ owner: req.user._id });
+            const userProjects = await Project.find({ owner: req.user._id }).select('_id').lean();
             const projectIds = userProjects.map(p => p._id);
             const pendingCount = await EnrollmentRequest.countDocuments({
                 project: { $in: projectIds },

@@ -78,6 +78,22 @@ router.post('/login',
     }
 );
 
+// Guest Login - One-click login for interview demos
+router.post('/guest-login', wrapAsync(async (req, res, next) => {
+    const guestUser = await User.findByUsername('guest');
+    if (!guestUser) {
+        req.flash('error', 'Guest account is not available. Please sign up instead.');
+        return res.redirect('/login');
+    }
+    req.login(guestUser, (err) => {
+        if (err) {
+            return next(err);
+        }
+        req.flash('success', 'Welcome! You\'re logged in as a Guest 👋');
+        res.redirect('/projects');
+    });
+}));
+
 // Logout
 router.get('/logout', (req, res, next) => {
     req.logout((err) => {
