@@ -95,8 +95,14 @@ router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, wrapAsync(async
     if (!enrollmentRequest) {
         req.flash('error', 'Enrollment request not found!');
         return res.redirect(`/projects/${id}`);
+     }
+     
+    // Ensure request belongs to the correct project
+    if (!enrollmentRequest.project.equals(id)) {
+        req.flash('error', 'Unauthorized action!');
+        return res.redirect(`/projects/${id}`);
     }
-    
+
     // Get project and check team size
     const project = await Project.findById(id);
     if (!project) {
@@ -145,6 +151,12 @@ router.post('/enrollment/:enrollId/reject', isLoggedIn, isOwner, wrapAsync(async
     
     if (!enrollmentRequest) {
         req.flash('error', 'Enrollment request not found!');
+        return res.redirect(`/projects/${id}`);
+    }
+    
+    // Ensure request belongs to the correct project
+    if (!enrollmentRequest.project.equals(id)) {
+        req.flash('error', 'Unauthorized action!');
         return res.redirect(`/projects/${id}`);
     }
     

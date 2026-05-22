@@ -5,9 +5,15 @@ const express = require('express');
 const app = express();
 const port = process.env.PORT || 3000;
 
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+const morgan = require("morgan");
+const { csrfProtection } = require("./middleware");
+
 const methodOverride = require("method-override");
 
 const mongoose = require("mongoose");
+
 
 const session = require("express-session");
 const MongoStore = require('connect-mongo');
@@ -39,12 +45,18 @@ async function initStats() {
             const projectCount = await Project.countDocuments({});
             const allTechStacks = await Project.distinct('techStack');
 
-            await LifetimeStats.create({
-                totalUsers: userCount,
-                totalProjects: projectCount,
-                totalTechStacks: allTechStacks.length,
-                allTechStacks: allTechStacks
-            });
+            await LifetimeStats.findOneAndUpdate(
+                {},
+                {
+                    $setOnInsert: {
+                        totalUsers: userCount,
+                        totalProjects: projectCount,
+                        totalTechStacks: allTechStacks.length,
+                        allTechStacks: allTechStacks
+                    }
+                },
+                { upsert: true, new: true }
+            );
             console.log("✓ LifetimeStats initialized");
         }
     } catch (err) {
@@ -65,6 +77,36 @@ async function main() {
     await mongoose.connect(MONGO_URL);
     await initStats();
 }
+
+app.use(morgan("dev"));
+
+// Configure helmet with custom CSP to support CDNs used in EJS templates
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
+                styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com"],
+                fontSrc: ["'self'", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
+                imgSrc: ["'self'", "data:"],
+                connectSrc: ["'self'"],
+                objectSrc: ["'none'"],
+                upgradeInsecureRequests: [],
+            },
+        },
+    })
+);
+
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 20, // Limit each IP to 20 requests per window
+    message: "Too many attempts from this IP, please try again after 15 minutes",
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+app.use("/login", authLimiter);
+app.use("/signup", authLimiter);
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -93,12 +135,15 @@ const sessionOptions = {
     cookie: {
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production'
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax'
     }
 };
 
 app.use(session(sessionOptions));
 app.use(flash());
+app.use(csrfProtection);
+
 
 // passport initialization
 app.use(passport.initialize());
@@ -159,10 +204,20 @@ app.use((err, req, res, next) => {
         console.error('Stack:', err.stack);
     }
 
+    // Ensure common layout variables are defined even if error occurs early
+    res.locals.currentUser = req.user || null;
+    res.locals.success = req.flash ? req.flash('success') : [];
+    res.locals.error = req.flash ? req.flash('error') : [];
+    res.locals.pendingRequestsCount = 0;
+
     res.status(statusCode).render('error.ejs', { err });
 });
 
-app.listen(port, () => {
-    console.log(`App is listening on port ${port}`);
-})
+if (require.main === module) {
+    app.listen(port, () => {
+        console.log(`App is listening on port ${port}`);
+    });
+}
+
+module.exports = app;
 

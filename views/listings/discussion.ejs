@@ -111,6 +111,7 @@
                     <form action="/projects/<%= project._id %>/discussion/<%= msg._id %>?_method=DELETE" 
                           method="POST" class="d-inline"
                           onsubmit="return confirm('Delete this message?');">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                       <button type="submit" class="message-delete-btn" title="Delete message">
                         <i class="bi bi-trash3"></i>
                       </button>
@@ -126,6 +127,7 @@
       <!-- Message input -->
       <div class="discussion-input-area">
         <form action="/projects/<%= project._id %>/discussion" method="POST" class="discussion-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="input-group">
             <textarea 
               name="content" 

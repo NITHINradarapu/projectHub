@@ -74,6 +74,12 @@ router.delete(
       return res.redirect(`/projects/${id}/discussion`);
     }
 
+    // Ensure the message belongs to the current project
+    if (!message.project.equals(id)) {
+      req.flash("error", "Unauthorized action!");
+      return res.redirect(`/projects/${id}/discussion`);
+    }
+
     // Only the author or project owner can delete a message
     const project = await Project.findById(id);
     const isProjectOwner = project && project.owner.equals(req.user._id);

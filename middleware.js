@@ -12,7 +12,11 @@ module.exports.isLoggedIn = (req, res, next) => {
 
 module.exports.saveRedirectUrl = (req, res, next) => {
   if (req.session.redirectUrl) {
-    res.locals.redirectUrl = req.session.redirectUrl;
+    // Prevent open redirect vulnerabilities by ensuring the URL is relative (starts with / and not //)
+    const isRelative = req.session.redirectUrl.startsWith('/') && !req.session.redirectUrl.startsWith('//');
+    if (isRelative) {
+      res.locals.redirectUrl = req.session.redirectUrl;
+    }
     delete req.session.redirectUrl;
   }
   next();
@@ -86,3 +90,30 @@ module.exports.isOwnerOrMember = async (req, res, next) => {
     next(err);
   }
 };
+
+const crypto = require("crypto");
+module.exports.csrfProtection = (req, res, next) => {
+  // Ensure the session has a CSRF token
+  if (!req.session.csrfToken) {
+    req.session.csrfToken = crypto.randomBytes(24).toString("hex");
+  }
+
+  // Expose token to templates
+  res.locals.csrfToken = req.session.csrfToken;
+
+  // Safe methods do not require CSRF verification
+  const safeMethods = ["GET", "HEAD", "OPTIONS"];
+  if (safeMethods.includes(req.method)) {
+    return next();
+  }
+
+  // Verify token for state-changing requests
+  const userToken = (req.body && req.body._csrf) || req.headers["x-csrf-token"];
+  if (!userToken || userToken !== req.session.csrfToken) {
+    const ExpressError = require("./utils/ExpressError");
+    return next(new ExpressError("Invalid or missing CSRF token", 403));
+  }
+
+  next();
+};
+

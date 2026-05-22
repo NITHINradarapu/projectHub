@@ -44,6 +44,23 @@ router.get(
       };
     }
 
+    // Apply status filter at query level using size aggregations
+    if (filter === "open") {
+      query.$expr = {
+        $lt: [
+          { $add: [1, { $size: { $ifNull: ["$teamMembers", []] } }] },
+          "$maxTeamSize"
+        ]
+      };
+    } else if (filter === "full") {
+      query.$expr = {
+        $gte: [
+          { $add: [1, { $size: { $ifNull: ["$teamMembers", []] } }] },
+          "$maxTeamSize"
+        ]
+      };
+    }
+
     // --- Build sort order ---
     let sortOption = { date: -1 }; // default: newest first
     if (search && search.trim() && (!sort || sort === "relevance")) {
@@ -57,6 +74,16 @@ router.get(
       sortOption = { date: -1 };
     }
 
+    // --- Pagination ---
+    let page = parseInt(req.query.page) || 1;
+    if (page < 1) page = 1;
+    const limit = 6; // 6 projects per page
+
+    const totalProjects = await Project.countDocuments(query);
+    const totalPages = Math.ceil(totalProjects / limit) || 1;
+    if (page > totalPages) page = totalPages;
+    const skip = (page - 1) * limit;
+
     // --- Execute query ---
     let projectQuery = Project.find(query).populate("owner");
 
@@ -65,20 +92,7 @@ router.get(
       projectQuery = projectQuery.select({ score: { $meta: "textScore" } });
     }
 
-    let allProjects = await projectQuery.sort(sortOption);
-
-    // Apply enrollment status filter (needs in-memory calc since it depends on team size logic)
-    if (filter === "open") {
-      allProjects = allProjects.filter((project) => {
-        const currentTeamSize = 1 + project.teamMembers.length;
-        return currentTeamSize < project.maxTeamSize;
-      });
-    } else if (filter === "full") {
-      allProjects = allProjects.filter((project) => {
-        const currentTeamSize = 1 + project.teamMembers.length;
-        return currentTeamSize >= project.maxTeamSize;
-      });
-    }
+    let allProjects = await projectQuery.sort(sortOption).skip(skip).limit(limit);
 
     // Add computed team status to each project
     allProjects = allProjects.map((project) => {
@@ -104,7 +118,9 @@ router.get(
       currentTech: tech || "",
       currentSort: sort || (search ? "relevance" : "newest"),
       techOptions,
-      totalResults: allProjects.length,
+      totalResults: totalProjects,
+      currentPage: page,
+      totalPages: totalPages
     });
   }),
 );
@@ -118,19 +134,36 @@ router.get(
       "owner",
     );
 
-    // Get pending enrollment count for each project
-    const projectsWithCounts = await Promise.all(
-      myProjects.map(async (project) => {
-        const pendingCount = await EnrollmentRequest.countDocuments({
-          project: project._id,
-          status: "pending",
-        });
-        return {
-          ...project.toObject(),
-          pendingCount,
-        };
-      }),
-    );
+    const projectIds = myProjects.map(p => p._id);
+
+    // Aggregate pending enrollment counts for all user's projects in a single database round-trip
+    const pendingCounts = await EnrollmentRequest.aggregate([
+      {
+        $match: {
+          project: { $in: projectIds },
+          status: "pending"
+        }
+      },
+      {
+        $group: {
+          _id: "$project",
+          count: { $sum: 1 }
+        }
+      }
+    ]);
+
+    // Map project ID strings to their respective counts
+    const countMap = {};
+    pendingCounts.forEach(item => {
+      countMap[item._id.toString()] = item.count;
+    });
+
+    const projectsWithCounts = myProjects.map(project => {
+      return {
+        ...project.toObject(),
+        pendingCount: countMap[project._id.toString()] || 0
+      };
+    });
 
     res.render("listings/my-projects.ejs", { myProjects: projectsWithCounts });
   }),
@@ -148,12 +181,25 @@ router.post(
   validateProject,
   wrapAsync(async (req, res) => {
     const projectData = req.body.project;
-    // Convert comma-separated tech stack string to array
+    // Convert tech stack to array (handles JSON array from Tagify or comma-separated string)
     if (projectData.techStack) {
-      projectData.techStack = projectData.techStack
-        .split(",")
-        .map((tech) => tech.trim())
-        .filter((tech) => tech);
+      if (projectData.techStack.trim().startsWith("[")) {
+        try {
+          projectData.techStack = JSON.parse(projectData.techStack)
+            .map((t) => t.value.trim())
+            .filter((t) => t);
+        } catch (e) {
+          projectData.techStack = projectData.techStack
+            .split(",")
+            .map((tech) => tech.trim())
+            .filter((tech) => tech);
+        }
+      } else {
+        projectData.techStack = projectData.techStack
+          .split(",")
+          .map((tech) => tech.trim())
+          .filter((tech) => tech);
+      }
     }
     const newProject = new Project(projectData);
     newProject.owner = req.user._id;
@@ -229,12 +275,25 @@ router.put(
     delete projectData.owner;
     delete projectData.teamMembers;
 
-    // Convert comma-separated tech stack string to array
+    // Convert tech stack to array (handles JSON array from Tagify or comma-separated string)
     if (projectData.techStack) {
-      projectData.techStack = projectData.techStack
-        .split(",")
-        .map((tech) => tech.trim())
-        .filter((tech) => tech);
+      if (projectData.techStack.trim().startsWith("[")) {
+        try {
+          projectData.techStack = JSON.parse(projectData.techStack)
+            .map((t) => t.value.trim())
+            .filter((t) => t);
+        } catch (e) {
+          projectData.techStack = projectData.techStack
+            .split(",")
+            .map((tech) => tech.trim())
+            .filter((tech) => tech);
+        }
+      } else {
+        projectData.techStack = projectData.techStack
+          .split(",")
+          .map((tech) => tech.trim())
+          .filter((tech) => tech);
+      }
     }
 
     const updatedProject = await Project.findByIdAndUpdate(id, projectData, {

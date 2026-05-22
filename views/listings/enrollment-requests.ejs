@@ -67,11 +67,13 @@
                     <div class="col-md-4 mt-3 mt-md-0">
                       <div class="d-flex flex-column flex-md-row justify-content-md-end gap-2">
                         <form action="/projects/<%= project._id %>/enrollment/<%= request._id %>/accept" method="POST">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                           <button type="submit" class="btn btn-success w-100">
                             <i class="bi bi-check-circle"></i> Accept
                           </button>
                         </form>
                         <form action="/projects/<%= project._id %>/enrollment/<%= request._id %>/reject" method="POST">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                           <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to reject this request?');">
                             <i class="bi bi-x-circle"></i> Reject
                           </button>

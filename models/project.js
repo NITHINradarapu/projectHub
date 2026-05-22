@@ -114,6 +114,39 @@ projectSchema.post("save", async function (doc, next) {
   next();
 });
 
+// Post findOneAndDelete hook to synchronize statistics when a project is deleted
+projectSchema.post("findOneAndDelete", async function (doc, next) {
+  if (doc) {
+    try {
+      const LifetimeStats = mongoose.model("LifetimeStats");
+      
+      // Atomically decrement totalProjects
+      await LifetimeStats.findOneAndUpdate(
+        {},
+        { $inc: { totalProjects: -1 } },
+        { upsert: true }
+      );
+
+      // Re-query and re-sync all unique tech stacks in the system to ensure correct lists/counts
+      const ProjectModel = mongoose.model("Project");
+      const allTechStacks = await ProjectModel.distinct("techStack");
+      await LifetimeStats.findOneAndUpdate(
+        {},
+        {
+          $set: {
+            allTechStacks: allTechStacks,
+            totalTechStacks: allTechStacks.length
+          }
+        },
+        { upsert: true }
+      );
+    } catch (err) {
+      console.error("Error updating LifetimeStats (Project Delete):", err.message);
+    }
+  }
+  next();
+});
+
 const Project = mongoose.model("Project", projectSchema);
 
 module.exports = Project;
