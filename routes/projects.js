@@ -1,13 +1,14 @@
 const express = require("express");
 const router = express.Router();
 const Project = require("../models/project");
-const wrapAsync = require("../utils/wrapAsync");
 const ExpressError = require("../utils/ExpressError");
 const { projectSchema } = require("../schemas");
 const { isLoggedIn, isOwner, isOwnerOrMember } = require("../middleware");
 const EnrollmentRequest = require("../models/enrollmentRequest");
+const Message = require("../models/message");
 const enrollmentRoutes = require("./enrollments");
 const discussionRoutes = require("./discussions");
+const parseTechStack = require("../utils/parseTechStack");
 
 // Joi validation middleware
 const validateProject = (req, res, next) => {
@@ -23,7 +24,7 @@ const validateProject = (req, res, next) => {
 // READ - Index route that shows all projects
 router.get(
   "/",
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const { filter, search, tech, sort } = req.query;
 
     // --- Build MongoDB query ---
@@ -122,14 +123,14 @@ router.get(
       currentPage: page,
       totalPages: totalPages
     });
-  }),
+  },
 );
 
 // My Projects - Show only current user's projects
 router.get(
   "/user/my-projects",
   isLoggedIn,
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const myProjects = await Project.find({ owner: req.user._id }).populate(
       "owner",
     );
@@ -166,7 +167,7 @@ router.get(
     });
 
     res.render("listings/my-projects.ejs", { myProjects: projectsWithCounts });
-  }),
+  },
 );
 
 // NEW - Show form to create new project
@@ -179,34 +180,15 @@ router.post(
   "/",
   isLoggedIn,
   validateProject,
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const projectData = req.body.project;
-    // Convert tech stack to array (handles JSON array from Tagify or comma-separated string)
-    if (projectData.techStack) {
-      if (projectData.techStack.trim().startsWith("[")) {
-        try {
-          projectData.techStack = JSON.parse(projectData.techStack)
-            .map((t) => t.value.trim())
-            .filter((t) => t);
-        } catch (e) {
-          projectData.techStack = projectData.techStack
-            .split(",")
-            .map((tech) => tech.trim())
-            .filter((tech) => tech);
-        }
-      } else {
-        projectData.techStack = projectData.techStack
-          .split(",")
-          .map((tech) => tech.trim())
-          .filter((tech) => tech);
-      }
-    }
+    projectData.techStack = parseTechStack(projectData.techStack);
     const newProject = new Project(projectData);
     newProject.owner = req.user._id;
     await newProject.save();
     req.flash("success", "Project created successfully!");
     res.redirect("/projects");
-  }),
+  },
 );
 
 // Nest enrollment routes - handles /projects/:id/enroll, /projects/:id/enrollment-requests, etc.
@@ -218,7 +200,7 @@ router.use("/:id/discussion", discussionRoutes);
 // SHOW - Display individual project
 router.get(
   "/:id",
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id)
       .populate("owner")
@@ -242,7 +224,7 @@ router.get(
     const isTeamFull = currentTeamSize >= project.maxTeamSize;
 
     res.render("listings/show.ejs", { project, enrollmentRequest, isTeamFull });
-  }),
+  },
 );
 
 // EDIT - Show form to edit project
@@ -250,7 +232,7 @@ router.get(
   "/:id/edit",
   isLoggedIn,
   isOwnerOrMember,
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     if (!project) {
@@ -258,7 +240,7 @@ router.get(
       return res.redirect("/projects");
     }
     res.render("listings/edit.ejs", { project });
-  }),
+  },
 );
 
 // UPDATE - Update project in database
@@ -267,7 +249,7 @@ router.put(
   isLoggedIn,
   isOwnerOrMember,
   validateProject,
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const { id } = req.params;
     const projectData = req.body.project;
 
@@ -275,26 +257,7 @@ router.put(
     delete projectData.owner;
     delete projectData.teamMembers;
 
-    // Convert tech stack to array (handles JSON array from Tagify or comma-separated string)
-    if (projectData.techStack) {
-      if (projectData.techStack.trim().startsWith("[")) {
-        try {
-          projectData.techStack = JSON.parse(projectData.techStack)
-            .map((t) => t.value.trim())
-            .filter((t) => t);
-        } catch (e) {
-          projectData.techStack = projectData.techStack
-            .split(",")
-            .map((tech) => tech.trim())
-            .filter((tech) => tech);
-        }
-      } else {
-        projectData.techStack = projectData.techStack
-          .split(",")
-          .map((tech) => tech.trim())
-          .filter((tech) => tech);
-      }
-    }
+    projectData.techStack = parseTechStack(projectData.techStack);
 
     const updatedProject = await Project.findByIdAndUpdate(id, projectData, {
       runValidators: true,
@@ -307,7 +270,7 @@ router.put(
     }
     req.flash("success", "Project updated successfully!");
     res.redirect(`/projects/${id}`);
-  }),
+  },
 );
 
 // DELETE - Remove project from database
@@ -315,11 +278,12 @@ router.delete(
   "/:id",
   isLoggedIn,
   isOwner,
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const { id } = req.params;
 
-    // Delete associated enrollment requests first
+    // Delete associated enrollment requests and discussion messages first
     await EnrollmentRequest.deleteMany({ project: id });
+    await Message.deleteMany({ project: id });
 
     const deletedProject = await Project.findByIdAndDelete(id);
     if (!deletedProject) {
@@ -328,7 +292,7 @@ router.delete(
     }
     req.flash("success", "Project deleted successfully!");
     res.redirect("/projects");
-  }),
+  },
 );
 
 module.exports = router;

@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router({ mergeParams: true }); // mergeParams to access :id from parent route
 const EnrollmentRequest = require('../models/enrollmentRequest');
 const Project = require('../models/project');
-const wrapAsync = require('../utils/wrapAsync');
 const { isLoggedIn, isOwner } = require('../middleware');
 const { enrollmentSchema } = require('../schemas');
 
@@ -18,7 +17,7 @@ const validateEnrollment = (req, res, next) => {
 };
 
 // Submit enrollment request
-router.post('/enroll', isLoggedIn, validateEnrollment, wrapAsync(async (req, res) => {
+router.post('/enroll', isLoggedIn, validateEnrollment, async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     
@@ -66,10 +65,10 @@ router.post('/enroll', isLoggedIn, validateEnrollment, wrapAsync(async (req, res
     await enrollmentRequest.save();
     req.flash('success', 'Enrollment request submitted successfully! Wait for the owner to review.');
     res.redirect(`/projects/${id}`);
-}));
+});
 
 // View all enrollment requests for a project (owner only)
-router.get('/enrollment-requests', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
+router.get('/enrollment-requests', isLoggedIn, isOwner, async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     
@@ -84,10 +83,10 @@ router.get('/enrollment-requests', isLoggedIn, isOwner, wrapAsync(async (req, re
     }).populate('user');
     
     res.render('listings/enrollment-requests.ejs', { project, enrollmentRequests });
-}));
+});
 
 // Accept enrollment request
-router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
+router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, async (req, res) => {
     const { id, enrollId } = req.params;
     
     const enrollmentRequest = await EnrollmentRequest.findById(enrollId);
@@ -103,27 +102,43 @@ router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, wrapAsync(async
         return res.redirect(`/projects/${id}`);
     }
 
-    // Get project and check team size
-    const project = await Project.findById(id);
-    if (!project) {
-        req.flash('error', 'Project not found!');
-        return res.redirect('/projects');
-    }
-    
-    // Check if team is full
-    const currentTeamSize = 1 + project.teamMembers.length; // 1 for owner
-    if (currentTeamSize >= project.maxTeamSize) {
-        req.flash('error', 'Team is already full! Cannot accept more members.');
-        return res.redirect(`/projects/${id}/enrollment-requests`);
-    }
-    
-    // Check if user is not already in team
-    const alreadyMember = project.teamMembers.some(member => 
-        member.user.equals(enrollmentRequest.user)
+    // Atomically add user to team ONLY if team is not full and user is not already a member.
+    // This prevents race conditions where concurrent accepts could exceed maxTeamSize.
+    const updatedProject = await Project.findOneAndUpdate(
+        {
+            _id: id,
+            // Guard: current team size (owner + members) must be less than max
+            $expr: { $lt: [{ $add: [1, { $size: "$teamMembers" }] }, "$maxTeamSize"] },
+            // Guard: user must not already be a team member
+            "teamMembers.user": { $ne: enrollmentRequest.user }
+        },
+        {
+            $push: {
+                teamMembers: {
+                    user: enrollmentRequest.user,
+                    role: 'member',
+                    joinedAt: new Date()
+                }
+            }
+        },
+        { new: true }
     );
-    
-    if (alreadyMember) {
-        req.flash('error', 'User is already a team member!');
+
+    if (!updatedProject) {
+        // Either project not found, team is full, or user is already a member
+        const project = await Project.findById(id);
+        if (!project) {
+            req.flash('error', 'Project not found!');
+            return res.redirect('/projects');
+        }
+        const alreadyMember = project.teamMembers.some(member =>
+            member.user.equals(enrollmentRequest.user)
+        );
+        if (alreadyMember) {
+            req.flash('error', 'User is already a team member!');
+        } else {
+            req.flash('error', 'Team is already full! Cannot accept more members.');
+        }
         return res.redirect(`/projects/${id}/enrollment-requests`);
     }
     
@@ -131,20 +146,12 @@ router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, wrapAsync(async
     enrollmentRequest.status = 'accepted';
     await enrollmentRequest.save();
     
-    // Add user to project team members
-    project.teamMembers.push({
-        user: enrollmentRequest.user,
-        role: 'member',
-        joinedAt: new Date()
-    });
-    await project.save();
-    
     req.flash('success', 'Enrollment request accepted! User added to team.');
     res.redirect(`/projects/${id}/enrollment-requests`);
-}));
+});
 
 // Reject enrollment request
-router.post('/enrollment/:enrollId/reject', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
+router.post('/enrollment/:enrollId/reject', isLoggedIn, isOwner, async (req, res) => {
     const { id, enrollId } = req.params;
     
     const enrollmentRequest = await EnrollmentRequest.findById(enrollId);
@@ -166,10 +173,10 @@ router.post('/enrollment/:enrollId/reject', isLoggedIn, isOwner, wrapAsync(async
     
     req.flash('success', 'Enrollment request rejected.');
     res.redirect(`/projects/${id}/enrollment-requests`);
-}));
+});
 
 // Remove team member (owner only)
-router.delete('/team-members/:userId', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
+router.delete('/team-members/:userId', isLoggedIn, isOwner, async (req, res) => {
     const { id, userId } = req.params;
     
     const project = await Project.findById(id);
@@ -188,6 +195,6 @@ router.delete('/team-members/:userId', isLoggedIn, isOwner, wrapAsync(async (req
     
     req.flash('success', 'Team member removed successfully.');
     res.redirect(`/projects/${id}`);
-}));
+});
 
 module.exports = router;
