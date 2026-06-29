@@ -2,7 +2,6 @@ const express = require("express");
 const router = express.Router({ mergeParams: true }); // mergeParams to access :id from parent
 const Message = require("../models/message");
 const Project = require("../models/project");
-const wrapAsync = require("../utils/wrapAsync");
 const { isLoggedIn, isOwnerOrMember } = require("../middleware");
 
 // GET /projects/:id/discussion - Show discussion page
@@ -10,7 +9,7 @@ router.get(
   "/",
   isLoggedIn,
   isOwnerOrMember,
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const { id } = req.params;
 
     const project = await Project.findById(id)
@@ -27,7 +26,7 @@ router.get(
       .sort({ createdAt: 1 });
 
     res.render("listings/discussion.ejs", { project, messages });
-  }),
+  },
 );
 
 // POST /projects/:id/discussion - Post a new message
@@ -35,7 +34,7 @@ router.post(
   "/",
   isLoggedIn,
   isOwnerOrMember,
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const { id } = req.params;
     const { content } = req.body;
 
@@ -57,7 +56,7 @@ router.post(
 
     await newMessage.save();
     res.redirect(`/projects/${id}/discussion`);
-  }),
+  },
 );
 
 // DELETE /projects/:id/discussion/:messageId - Delete own message
@@ -65,7 +64,7 @@ router.delete(
   "/:messageId",
   isLoggedIn,
   isOwnerOrMember,
-  wrapAsync(async (req, res) => {
+  async (req, res) => {
     const { id, messageId } = req.params;
 
     const message = await Message.findById(messageId);
@@ -93,7 +92,7 @@ router.delete(
     await Message.findByIdAndDelete(messageId);
     req.flash("success", "Message deleted.");
     res.redirect(`/projects/${id}/discussion`);
-  }),
+  },
 );
 
 module.exports = router;

@@ -1,5 +1,14 @@
 require("dotenv").config();
 
+// Validate required environment variables at startup
+const requiredEnvVars = ['MONGO_URL', 'SESSION_SECRET'];
+for (const envVar of requiredEnvVars) {
+    if (!process.env[envVar]) {
+        console.error(`FATAL: ${envVar} is not set. Check your .env file.`);
+        process.exit(1);
+    }
+}
+
 
 const express = require('express');
 const app = express();

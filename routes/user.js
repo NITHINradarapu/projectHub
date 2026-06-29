@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/user');
-const wrapAsync = require('../utils/wrapAsync');
 const passport = require('passport');
 const { saveRedirectUrl } = require('../middleware');
 const { userSchema } = require('../schemas');
@@ -20,7 +19,7 @@ const validateUser = (req, res, next) => {
 const LifetimeStats = require('../models/LifetimeStats');
 
 // Getting Started Page
-router.get('/getting-started', wrapAsync(async (req, res) => {
+router.get('/getting-started', async (req, res) => {
     let stats = await LifetimeStats.findOne({});
     if (!stats) {
         // Fallback if not initialized yet
@@ -31,7 +30,7 @@ router.get('/getting-started', wrapAsync(async (req, res) => {
         };
     }
     res.render('users/getting-started.ejs', { stats });
-}));
+});
 
 // Signup - Show form
 router.get('/signup', (req, res) => {
@@ -39,7 +38,7 @@ router.get('/signup', (req, res) => {
 });
 
 // Signup - Create new user
-router.post('/signup', validateUser, wrapAsync(async (req, res, next) => {
+router.post('/signup', validateUser, async (req, res, next) => {
     try {
         const { username, email, password } = req.body;
         const newUser = new User({ email, username });
@@ -57,7 +56,7 @@ router.post('/signup', validateUser, wrapAsync(async (req, res, next) => {
         req.flash('error', e.message);
         res.redirect('/signup');
     }
-}));
+});
 
 // Login - Show form
 router.get('/login', (req, res) => {

@@ -34,13 +34,9 @@ const enrollmentRequestSchema = new Schema(
       enum: ["pending", "accepted", "rejected"],
       default: "pending",
     },
-    createdAt: {
-      type: Date,
-      default: Date.now,
-    },
   },
   { timestamps: true },
-); // Bug fix: adds createdAt / updatedAt automatically
+); // timestamps: true auto-generates createdAt / updatedAt
 
 // Prevent duplicate enrollments for same user and project
 enrollmentRequestSchema.index({ project: 1, user: 1 }, { unique: true });

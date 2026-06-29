@@ -70,6 +70,11 @@ main {
   padding-bottom: 2rem;
 }
 
+main:has(.gs-hero) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 /* ======================
    TYPOGRAPHY
    ====================== */
@@ -1259,13 +1264,31 @@ footer {
   animation-delay: 0s;
 }
 
+/* Base text overrides for dark theme landing page sections */
+.gs-hero, .gs-stats, .gs-features, .gs-how, .gs-cta {
+  color: #cbd5e1 !important; /* light slate text */
+}
+
+.gs-hero h1, .gs-hero h2, .gs-hero h3, .gs-hero h4, .gs-hero h5, .gs-hero h6,
+.gs-stats h1, .gs-stats h2, .gs-stats h3, .gs-stats h4, .gs-stats h5, .gs-stats h6,
+.gs-features h1, .gs-features h2, .gs-features h3, .gs-features h4, .gs-features h5, .gs-features h6,
+.gs-how h1, .gs-how h2, .gs-how h3, .gs-how h4, .gs-how h5, .gs-how h6,
+.gs-cta h1, .gs-cta h2, .gs-cta h3, .gs-cta h4, .gs-cta h5, .gs-cta h6,
+.gs-section-title {
+  color: #ffffff !important; /* bright white titles */
+}
+
+.gs-section-subtitle, .gs-hero-subtitle {
+  color: #9ca3af !important; /* gray-400 for subtitles */
+}
+
 /* --- HERO --- */
 .gs-hero {
-  min-height: 92vh;
+  min-height: 85vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(170deg, #eef2ff 0%, #f5f3ff 40%, #fdf4ff 100%);
+  background: linear-gradient(180deg, #1e1b2e 0%, #151324 100%);
   padding: 80px 0 60px;
   position: relative;
   overflow: hidden;
@@ -1278,7 +1301,7 @@ footer {
   position: absolute;
   border-radius: 50%;
   filter: blur(80px);
-  opacity: 0.35;
+  opacity: 0.25;
   pointer-events: none;
 }
 
@@ -1300,9 +1323,9 @@ footer {
 
 .gs-hero-badge {
   display: inline-block;
-  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
-  border: 1px solid #c7d2fe;
-  color: var(--pastel-indigo-text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a5b4fc;
   font-size: 0.875rem;
   font-weight: 600;
   padding: 0.4rem 1.1rem;
@@ -1317,13 +1340,12 @@ footer {
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  color: var(--text-primary);
   margin-bottom: 1.25rem;
   animation: fadeInUp 0.55s ease-out 0.1s both;
 }
 
 .gs-gradient-text {
-  background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+  background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1331,7 +1353,6 @@ footer {
 
 .gs-hero-subtitle {
   font-size: clamp(1rem, 2.5vw, 1.2rem);
-  color: var(--text-secondary);
   max-width: 580px;
   margin: 0 auto 2rem;
   line-height: 1.7;
@@ -1347,8 +1368,19 @@ footer {
   animation: fadeInUp 0.65s ease-out 0.3s both;
 }
 
+.gs-hero-buttons .btn-outline-primary {
+  color: #a5b4fc;
+  border-color: #a5b4fc;
+}
+
+.gs-hero-buttons .btn-outline-primary:hover {
+  background-color: #4f46e5;
+  border-color: #4f46e5;
+  color: #ffffff !important;
+}
+
 .gs-trust-text {
-  color: #9ca3af;
+  color: #6b7280;
   font-size: 0.85rem;
   display: flex;
   gap: 1.5rem;
@@ -1358,31 +1390,34 @@ footer {
 }
 
 .gs-trust-text span {
-  color: #6b7280;
+  color: #9ca3af;
   font-weight: 500;
 }
 
 /* --- STATS --- */
 .gs-stats {
   padding: 80px 0;
-  background: #ffffff;
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
+  background: #151324;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .gs-stat-card {
   padding: 2rem 1.5rem;
   border-radius: 16px;
-  background: linear-gradient(135deg, #fafafe, #f5f3ff);
-  border: 1px solid #e0e7ff;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .gs-stat-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  border-color: rgba(129, 140, 248, 0.3);
 }
 
 .gs-stat-icon {
@@ -1393,7 +1428,7 @@ footer {
 .gs-stat-number {
   font-size: 2.75rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  background: linear-gradient(135deg, #818cf8, #c084fc);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1404,7 +1439,7 @@ footer {
 .gs-stat-label {
   font-size: 0.95rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: #9ca3af;
 }
 
 /* --- SECTION HEADINGS (shared) --- */
@@ -1412,14 +1447,12 @@ footer {
   font-size: clamp(1.6rem, 4vw, 2.25rem);
   font-weight: 800;
   text-align: center;
-  color: var(--text-primary);
   margin-bottom: 0.5rem;
   letter-spacing: -0.025em;
 }
 
 .gs-section-subtitle {
   text-align: center;
-  color: var(--text-secondary);
   font-size: 1.05rem;
   margin-bottom: 3rem;
   max-width: 520px;
@@ -1430,37 +1463,38 @@ footer {
 /* --- FEATURES --- */
 .gs-features {
   padding: 90px 0;
-  background: var(--background);
+  background: linear-gradient(180deg, #151324 0%, #100f1b 100%);
 }
 
 .gs-feature-card {
   padding: 2rem 1.75rem;
   border-radius: 20px;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   text-align: center;
   height: 100%;
   transition:
     transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.3s ease;
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .gs-feature-card:hover {
   transform: translateY(-10px);
-  box-shadow: 0 16px 40px rgba(79, 70, 229, 0.12);
-  border-color: #c7d2fe;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  border-color: rgba(129, 140, 248, 0.4);
 }
 
 .gs-feature-card h4 {
-  color: var(--text-primary);
   font-size: 1.125rem;
   margin-bottom: 0.5rem;
 }
 
 .gs-feature-card p {
   font-size: 0.95rem;
-  color: var(--text-secondary);
+  color: #9ca3af !important;
   margin-bottom: 0;
   line-height: 1.65;
 }
@@ -1485,38 +1519,40 @@ footer {
 /* --- HOW IT WORKS --- */
 .gs-how {
   padding: 90px 0;
-  background: linear-gradient(180deg, #f8fafc, #eef2ff 100%);
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
+  background: #100f1b;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .gs-step-card {
   padding: 2rem 1.5rem;
   border-radius: 20px;
-  background: #ffffff;
-  border: 1px solid #e0e7ff;
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   height: 100%;
   transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .gs-step-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 12px 32px rgba(79, 70, 229, 0.13);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  border-color: rgba(129, 140, 248, 0.3);
 }
 
 .gs-step-card h5 {
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--text-primary);
   margin-bottom: 0.5rem;
 }
 
 .gs-step-card p {
   font-size: 0.9rem;
-  color: var(--text-secondary);
+  color: #9ca3af !important;
   margin-bottom: 0;
   line-height: 1.65;
 }
@@ -1533,7 +1569,7 @@ footer {
   align-items: center;
   justify-content: center;
   margin: 0 auto 1.1rem;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
 }
 
 /* Stagger step card animations */
@@ -1550,7 +1586,7 @@ footer {
 /* --- CTA SECTION --- */
 .gs-cta {
   padding: 100px 0;
-  background: linear-gradient(135deg, #1e1b2e 0%, #312e81 50%, #4c1d95 100%);
+  background: linear-gradient(180deg, #100f1b 0%, #1e1b2e 100%);
 }
 
 .gs-cta-inner {
@@ -1559,12 +1595,11 @@ footer {
 }
 
 .gs-cta h2 {
-  color: #ffffff;
   font-size: clamp(1.75rem, 4vw, 2.25rem);
 }
 
 .gs-cta p {
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.7) !important;
   font-size: 1.05rem;
 }
 
@@ -1573,7 +1608,7 @@ footer {
   color: var(--primary-color);
   font-weight: 700;
   border: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -1583,7 +1618,7 @@ footer {
   transform: translateY(-3px);
   background: #f5f3ff;
   color: var(--primary-color);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
 }
 
 .gs-cta-link {
@@ -1596,23 +1631,6 @@ footer {
 .gs-cta-link:hover {
   color: rgba(255, 255, 255, 0.9);
   text-decoration: underline;
-}
-
-/* --- FOOTER --- */
-.gs-footer {
-  padding: 2.5rem 1rem;
-  background: #0f0d1a;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 0.875rem;
-}
-
-.gs-footer p {
-  color: rgba(255, 255, 255, 0.4);
-  margin: 0;
-}
-
-.gs-footer strong {
-  color: rgba(255, 255, 255, 0.7);
 }
 
 /* --- Mobile overrides --- */
