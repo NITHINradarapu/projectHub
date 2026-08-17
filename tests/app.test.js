@@ -24,6 +24,95 @@ describe('Integration Tests', () => {
     });
   });
 
+  // ───────── Auth Routes ─────────
+  describe('Auth routes', () => {
+    it('GET /signup should render the signup form (200)', async () => {
+      const res = await request(app).get('/signup');
+      expect(res.statusCode).toBe(200);
+      expect(res.text.toLowerCase()).toContain('signup');
+    });
+
+    it('GET /login should render the login form (200)', async () => {
+      const res = await request(app).get('/login');
+      expect(res.statusCode).toBe(200);
+      expect(res.text.toLowerCase()).toContain('login');
+    });
+
+    it('GET /logout should redirect (302)', async () => {
+      const res = await request(app).get('/logout');
+      expect(res.statusCode).toBe(302);
+    });
+  });
+
+  // ───────── Projects Index ─────────
+  describe('GET /projects', () => {
+    it('should return 200 with project list', async () => {
+      const res = await request(app).get('/projects');
+      expect(res.statusCode).toBe(200);
+    });
+
+    it('should return 200 when using ?search= query param', async () => {
+      const res = await request(app).get('/projects?search=react');
+      expect(res.statusCode).toBe(200);
+    });
+
+    it('should return 200 when using ?filter=open query param', async () => {
+      const res = await request(app).get('/projects?filter=open');
+      expect(res.statusCode).toBe(200);
+    });
+
+    it('should return 200 when using ?filter=full query param', async () => {
+      const res = await request(app).get('/projects?filter=full');
+      expect(res.statusCode).toBe(200);
+    });
+
+    it('should return 200 when using ?sort=oldest query param', async () => {
+      const res = await request(app).get('/projects?sort=oldest');
+      expect(res.statusCode).toBe(200);
+    });
+  });
+
+  // ───────── 404 Handling ─────────
+  describe('404 handler', () => {
+    it('should return 404 for completely unknown routes', async () => {
+      const res = await request(app).get('/this-route-does-not-exist');
+      expect(res.statusCode).toBe(404);
+    });
+  });
+
+  // ───────── Project show with invalid ID ─────────
+  describe('GET /projects/:id with bad ID', () => {
+    it('should redirect when project is not found by valid ObjectId', async () => {
+      const fakeId = new mongoose.Types.ObjectId().toString();
+      const res = await request(app).get(`/projects/${fakeId}`);
+      // Not found -> redirect to /projects
+      expect(res.statusCode).toBe(302);
+      expect(res.headers.location).toBe('/projects');
+    });
+  });
+
+  // ───────── Auth Guards ─────────
+  describe('Protected routes redirect unauthenticated users', () => {
+    it('GET /projects/new should redirect to /login', async () => {
+      const res = await request(app).get('/projects/new');
+      expect(res.statusCode).toBe(302);
+      expect(res.headers.location).toContain('/login');
+    });
+
+    it('GET /my-enrollments should redirect to /login', async () => {
+      const res = await request(app).get('/my-enrollments');
+      expect(res.statusCode).toBe(302);
+      expect(res.headers.location).toContain('/login');
+    });
+
+    it('GET /projects/user/my-projects should redirect to /login', async () => {
+      const res = await request(app).get('/projects/user/my-projects');
+      expect(res.statusCode).toBe(302);
+      expect(res.headers.location).toContain('/login');
+    });
+  });
+
+  // ───────── CSRF Enforcement ─────────
   describe('CSRF Enforcement', () => {
     it('should return 403 Forbidden on POST requests without a CSRF token', async () => {
       const res = await request(app)
