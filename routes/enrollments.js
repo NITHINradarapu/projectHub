@@ -68,6 +68,7 @@ router.post('/enroll', isLoggedIn, validateEnrollment, async (req, res) => {
 });
 
 // View all enrollment requests for a project (owner only)
+const ENROLLMENT_LIMIT = 10;
 router.get('/enrollment-requests', isLoggedIn, isOwner, async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
@@ -76,13 +77,21 @@ router.get('/enrollment-requests', isLoggedIn, isOwner, async (req, res) => {
         req.flash('error', 'Project not found!');
         return res.redirect('/projects');
     }
+
+    // Pagination
+    const totalRequests = await EnrollmentRequest.countDocuments({ project: id, status: 'pending' });
+    const totalPages = Math.max(1, Math.ceil(totalRequests / ENROLLMENT_LIMIT));
+    let page = parseInt(req.query.page) || 1;
+    if (page < 1) page = 1;
+    if (page > totalPages) page = totalPages;
+    const skip = (page - 1) * ENROLLMENT_LIMIT;
     
     const enrollmentRequests = await EnrollmentRequest.find({ 
         project: id,
         status: 'pending'
-    }).populate('user');
+    }).populate('user').sort({ createdAt: -1 }).skip(skip).limit(ENROLLMENT_LIMIT);
     
-    res.render('listings/enrollment-requests.ejs', { project, enrollmentRequests });
+    res.render('listings/enrollment-requests.ejs', { project, enrollmentRequests, currentPage: page, totalPages });
 });
 
 // Accept enrollment request
