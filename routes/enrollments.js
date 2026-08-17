@@ -4,6 +4,7 @@ const EnrollmentRequest = require('../models/enrollmentRequest');
 const Project = require('../models/project');
 const { isLoggedIn, isOwner } = require('../middleware');
 const { enrollmentSchema } = require('../schemas');
+const wrapAsync = require('../utils/wrapAsync');
 
 // Joi validation middleware for enrollment
 const validateEnrollment = (req, res, next) => {
@@ -17,7 +18,7 @@ const validateEnrollment = (req, res, next) => {
 };
 
 // Submit enrollment request
-router.post('/enroll', isLoggedIn, validateEnrollment, async (req, res) => {
+router.post('/enroll', isLoggedIn, validateEnrollment, wrapAsync(async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     
@@ -65,11 +66,11 @@ router.post('/enroll', isLoggedIn, validateEnrollment, async (req, res) => {
     await enrollmentRequest.save();
     req.flash('success', 'Enrollment request submitted successfully! Wait for the owner to review.');
     res.redirect(`/projects/${id}`);
-});
+}));
 
 // View all enrollment requests for a project (owner only)
 const ENROLLMENT_LIMIT = 10;
-router.get('/enrollment-requests', isLoggedIn, isOwner, async (req, res) => {
+router.get('/enrollment-requests', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     
@@ -92,10 +93,10 @@ router.get('/enrollment-requests', isLoggedIn, isOwner, async (req, res) => {
     }).populate('user').sort({ createdAt: -1 }).skip(skip).limit(ENROLLMENT_LIMIT);
     
     res.render('listings/enrollment-requests.ejs', { project, enrollmentRequests, currentPage: page, totalPages });
-});
+}));
 
 // Accept enrollment request
-router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, async (req, res) => {
+router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
     const { id, enrollId } = req.params;
     
     const enrollmentRequest = await EnrollmentRequest.findById(enrollId);
@@ -157,10 +158,10 @@ router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, async (req, res
     
     req.flash('success', 'Enrollment request accepted! User added to team.');
     res.redirect(`/projects/${id}/enrollment-requests`);
-});
+}));
 
 // Reject enrollment request
-router.post('/enrollment/:enrollId/reject', isLoggedIn, isOwner, async (req, res) => {
+router.post('/enrollment/:enrollId/reject', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
     const { id, enrollId } = req.params;
     
     const enrollmentRequest = await EnrollmentRequest.findById(enrollId);
@@ -182,10 +183,10 @@ router.post('/enrollment/:enrollId/reject', isLoggedIn, isOwner, async (req, res
     
     req.flash('success', 'Enrollment request rejected.');
     res.redirect(`/projects/${id}/enrollment-requests`);
-});
+}));
 
 // Remove team member (owner only)
-router.delete('/team-members/:userId', isLoggedIn, isOwner, async (req, res) => {
+router.delete('/team-members/:userId', isLoggedIn, isOwner, wrapAsync(async (req, res) => {
     const { id, userId } = req.params;
     
     const project = await Project.findById(id);
@@ -204,6 +205,6 @@ router.delete('/team-members/:userId', isLoggedIn, isOwner, async (req, res) => 
     
     req.flash('success', 'Team member removed successfully.');
     res.redirect(`/projects/${id}`);
-});
+}));
 
 module.exports = router;

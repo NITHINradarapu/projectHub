@@ -3,6 +3,7 @@ const router = express.Router({ mergeParams: true }); // mergeParams to access :
 const Message = require("../models/message");
 const Project = require("../models/project");
 const { isLoggedIn, isOwnerOrMember } = require("../middleware");
+const wrapAsync = require("../utils/wrapAsync");
 
 // GET /projects/:id/discussion - Show discussion page
 const DISCUSSION_LIMIT = 30;
@@ -10,7 +11,7 @@ router.get(
   "/",
   isLoggedIn,
   isOwnerOrMember,
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const { id } = req.params;
 
     const project = await Project.findById(id)
@@ -37,7 +38,7 @@ router.get(
       .limit(DISCUSSION_LIMIT);
 
     res.render("listings/discussion.ejs", { project, messages, currentPage: page, totalPages });
-  },
+  }),
 );
 
 
@@ -46,7 +47,7 @@ router.post(
   "/",
   isLoggedIn,
   isOwnerOrMember,
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const { id } = req.params;
     const { content } = req.body;
 
@@ -68,7 +69,7 @@ router.post(
 
     await newMessage.save();
     res.redirect(`/projects/${id}/discussion`);
-  },
+  }),
 );
 
 // DELETE /projects/:id/discussion/:messageId - Delete own message
@@ -76,7 +77,7 @@ router.delete(
   "/:messageId",
   isLoggedIn,
   isOwnerOrMember,
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const { id, messageId } = req.params;
 
     const message = await Message.findById(messageId);
@@ -104,7 +105,7 @@ router.delete(
     await Message.findByIdAndDelete(messageId);
     req.flash("success", "Message deleted.");
     res.redirect(`/projects/${id}/discussion`);
-  },
+  }),
 );
 
 module.exports = router;

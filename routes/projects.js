@@ -9,6 +9,7 @@ const Message = require("../models/message");
 const enrollmentRoutes = require("./enrollments");
 const discussionRoutes = require("./discussions");
 const parseTechStack = require("../utils/parseTechStack");
+const wrapAsync = require("../utils/wrapAsync");
 
 // Joi validation middleware
 const validateProject = (req, res, next) => {
@@ -24,7 +25,7 @@ const validateProject = (req, res, next) => {
 // READ - Index route that shows all projects
 router.get(
   "/",
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const { filter, search, tech, sort } = req.query;
 
     // --- Build MongoDB query ---
@@ -123,14 +124,14 @@ router.get(
       currentPage: page,
       totalPages: totalPages
     });
-  },
+  }),
 );
 
 // My Projects - Show only current user's projects
 router.get(
   "/user/my-projects",
   isLoggedIn,
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const myProjects = await Project.find({ owner: req.user._id }).populate(
       "owner",
     );
@@ -167,7 +168,7 @@ router.get(
     });
 
     res.render("listings/my-projects.ejs", { myProjects: projectsWithCounts });
-  },
+  }),
 );
 
 // NEW - Show form to create new project
@@ -180,7 +181,7 @@ router.post(
   "/",
   isLoggedIn,
   validateProject,
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const projectData = req.body.project;
     projectData.techStack = parseTechStack(projectData.techStack);
     const newProject = new Project(projectData);
@@ -188,7 +189,7 @@ router.post(
     await newProject.save();
     req.flash("success", "Project created successfully!");
     res.redirect("/projects");
-  },
+  }),
 );
 
 // Nest enrollment routes - handles /projects/:id/enroll, /projects/:id/enrollment-requests, etc.
@@ -200,7 +201,7 @@ router.use("/:id/discussion", discussionRoutes);
 // SHOW - Display individual project
 router.get(
   "/:id",
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id)
       .populate("owner")
@@ -224,7 +225,7 @@ router.get(
     const isTeamFull = currentTeamSize >= project.maxTeamSize;
 
     res.render("listings/show.ejs", { project, enrollmentRequest, isTeamFull });
-  },
+  }),
 );
 
 // EDIT - Show form to edit project
@@ -232,7 +233,7 @@ router.get(
   "/:id/edit",
   isLoggedIn,
   isOwner,
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
     if (!project) {
@@ -240,7 +241,7 @@ router.get(
       return res.redirect("/projects");
     }
     res.render("listings/edit.ejs", { project });
-  },
+  }),
 );
 
 // UPDATE - Update project in database
@@ -249,7 +250,7 @@ router.put(
   isLoggedIn,
   isOwner,
   validateProject,
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const { id } = req.params;
     const projectData = req.body.project;
 
@@ -270,7 +271,7 @@ router.put(
     }
     req.flash("success", "Project updated successfully!");
     res.redirect(`/projects/${id}`);
-  },
+  }),
 );
 
 // DELETE - Remove project from database
@@ -278,7 +279,7 @@ router.delete(
   "/:id",
   isLoggedIn,
   isOwner,
-  async (req, res) => {
+  wrapAsync(async (req, res) => {
     const { id } = req.params;
 
     // Delete associated enrollment requests and discussion messages first
@@ -292,7 +293,7 @@ router.delete(
     }
     req.flash("success", "Project deleted successfully!");
     res.redirect("/projects");
-  },
+  }),
 );
 
 module.exports = router;
