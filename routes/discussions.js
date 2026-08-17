@@ -5,6 +5,7 @@ const Project = require("../models/project");
 const { isLoggedIn, isOwnerOrMember } = require("../middleware");
 
 // GET /projects/:id/discussion - Show discussion page
+const DISCUSSION_LIMIT = 30;
 router.get(
   "/",
   isLoggedIn,
@@ -21,13 +22,24 @@ router.get(
       return res.redirect("/projects");
     }
 
+    // Pagination
+    const totalMessages = await Message.countDocuments({ project: id });
+    const totalPages = Math.max(1, Math.ceil(totalMessages / DISCUSSION_LIMIT));
+    let page = parseInt(req.query.page) || totalPages; // default to last page (newest)
+    if (page < 1) page = 1;
+    if (page > totalPages) page = totalPages;
+    const skip = (page - 1) * DISCUSSION_LIMIT;
+
     const messages = await Message.find({ project: id })
       .populate("author")
-      .sort({ createdAt: 1 });
+      .sort({ createdAt: 1 })
+      .skip(skip)
+      .limit(DISCUSSION_LIMIT);
 
-    res.render("listings/discussion.ejs", { project, messages });
+    res.render("listings/discussion.ejs", { project, messages, currentPage: page, totalPages });
   },
 );
+
 
 // POST /projects/:id/discussion - Post a new message
 router.post(

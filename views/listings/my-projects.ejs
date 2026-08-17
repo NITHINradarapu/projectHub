@@ -1,24 +1,27 @@
 <% layout("/layouts/boilerplate") %>
 
 <div class="container">
-  <div class="row mt-4 mb-4">
-    <div class="col-12">
-      <h1 class="mb-0">
-        <i class="bi bi-folder-fill text-primary"></i> My Projects
-      </h1>
-      <p class="text-muted mt-2">Projects created by you</p>
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h1><i class="bi bi-folder-fill"></i> My Projects</h1>
+        <p class="page-subtitle">Projects created by you</p>
+      </div>
+      <a href="/projects/new" class="btn btn-primary">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i> New Project
+      </a>
     </div>
   </div>
 
   <% if (myProjects.length === 0) { %>
-    <div class="row">
-      <div class="col-12">
-        <div class="alert alert-info" role="alert">
-          <h4 class="alert-heading"><i class="bi bi-info-circle" aria-hidden="true"></i> No projects yet</h4>
-          <p class="mb-2">You haven't created any projects yet. Start building your portfolio by creating your first project.</p>
-          <a href="/projects/new" class="btn btn-primary btn-sm">Create Your First Project</a>
-        </div>
-      </div>
+    <div class="empty-state">
+      <i class="bi bi-folder-plus empty-state-icon icon-indigo"></i>
+      <h3>No projects yet</h3>
+      <p>You haven't created any projects yet. Start building your portfolio by creating your first project.</p>
+      <a href="/projects/new" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Create Your First Project
+      </a>
     </div>
   <% } else { %>
     <div class="row g-4">

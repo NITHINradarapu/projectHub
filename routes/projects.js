@@ -231,7 +231,7 @@ router.get(
 router.get(
   "/:id/edit",
   isLoggedIn,
-  isOwnerOrMember,
+  isOwner,
   async (req, res) => {
     const { id } = req.params;
     const project = await Project.findById(id);
@@ -247,7 +247,7 @@ router.get(
 router.put(
   "/:id",
   isLoggedIn,
-  isOwnerOrMember,
+  isOwner,
   validateProject,
   async (req, res) => {
     const { id } = req.params;

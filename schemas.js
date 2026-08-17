@@ -12,17 +12,17 @@ module.exports.projectSchema = Joi.object({
         date: Joi.date().required(),
         maxTeamSize: Joi.number().integer().min(1).max(20).optional()
     }).required()
-});
+}).unknown();
 
 // Schema validation for enrollment
 module.exports.enrollmentSchema = Joi.object({
     message: Joi.string().allow('').max(500).trim().optional(),
     skills: Joi.string().allow('').max(500).optional()
-});
+}).unknown();
 
 // Schema validation for user signup
 module.exports.userSchema = Joi.object({
     username: Joi.string().min(3).max(30).alphanum().trim().required(),
     email: Joi.string().email().lowercase().trim().required(),
     password: Joi.string().min(6).max(50).required()
-});
+}).unknown();
