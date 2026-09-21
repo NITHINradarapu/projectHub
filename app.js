@@ -197,6 +197,9 @@ app.use('/my-enrollments', myEnrollmentsRoutes);
 app.use('/projects', projectRoutes);
 app.use('/', userRoutes);
 
+// Silently handle favicon requests (browsers request this automatically)
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
 // 404 Handler - Catch all unmatched routes
 app.use((req, res, next) => {
     next(new ExpressError('Page Not Found', 404));
