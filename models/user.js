@@ -21,10 +21,16 @@ const UserSchema = new Schema(
 
 UserSchema.plugin(passportLocalMongoose);
 
+// Capture isNew before save completes — this.isNew is always false in post-save hooks
+UserSchema.pre("save", function (next) {
+  this._wasNew = this.isNew;
+  next();
+});
+
 // Bug fix: use atomic $inc to update totalUsers — eliminates race conditions
 // under concurrent signups. upsert: true ensures the doc is created if missing.
 UserSchema.post("save", async function (doc, next) {
-  if (!this.isNew) return next(); // Only count on new user creation, not profile updates
+  if (!this._wasNew) return next(); // Only count on new user creation, not profile updates
 
   try {
     const LifetimeStats = mongoose.model("LifetimeStats");

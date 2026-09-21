@@ -81,11 +81,15 @@ projectSchema.index(
   },
 );
 
-// Bug fix: guard with this.isNew so this hook only runs on project CREATION,
-// not on every project.save() call (e.g. when accepting a team member).
+// Capture isNew before save completes — this.isNew is always false in post-save hooks
+projectSchema.pre("save", function (next) {
+  this._wasNew = this.isNew;
+  next();
+});
+
 // Bug fix: use atomic $inc + $addToSet to prevent race conditions under concurrent writes.
 projectSchema.post("save", async function (doc, next) {
-  if (!this.isNew) return next(); // Only track stats for newly created projects
+  if (!this._wasNew) return next(); // Only track stats for newly created projects
 
   try {
     const LifetimeStats = mongoose.model("LifetimeStats");

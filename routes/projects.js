@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const mongoose = require("mongoose");
 const Project = require("../models/project");
 const ExpressError = require("../utils/ExpressError");
 const { projectSchema } = require("../schemas");
@@ -192,17 +193,18 @@ router.post(
   }),
 );
 
-// Nest enrollment routes - handles /projects/:id/enroll, /projects/:id/enrollment-requests, etc.
-router.use("/:id", enrollmentRoutes);
-
-// Nest discussion routes - handles /projects/:id/discussion
-router.use("/:id/discussion", discussionRoutes);
-
 // SHOW - Display individual project
 router.get(
   "/:id",
   wrapAsync(async (req, res) => {
     const { id } = req.params;
+
+    // Validate MongoDB ObjectId to avoid CastError on invalid IDs
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      req.flash("error", "Invalid project ID!");
+      return res.redirect("/projects");
+    }
+
     const project = await Project.findById(id)
       .populate("owner")
       .populate("teamMembers.user");
@@ -227,6 +229,12 @@ router.get(
     res.render("listings/show.ejs", { project, enrollmentRequest, isTeamFull });
   }),
 );
+
+// Nest enrollment routes - handles /projects/:id/enroll, /projects/:id/enrollment-requests, etc.
+router.use("/:id", enrollmentRoutes);
+
+// Nest discussion routes - handles /projects/:id/discussion
+router.use("/:id/discussion", discussionRoutes);
 
 // EDIT - Show form to edit project
 router.get(
