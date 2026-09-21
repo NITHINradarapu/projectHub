@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: var(--navbar-gradient);" role="navigation" aria-label="Main navigation">
     <div class="container-fluid">
-        <a class="navbar-brand text-white fw-bold" href="/projects" aria-label="Project Hub Home" style="font-size: 1.2rem;">
+        <a class="navbar-brand text-white fw-bold" href="<%= currentUser ? '/projects' : '/getting-started' %>" aria-label="Project Hub Home" style="font-size: 1.2rem;">
             <i class="bi bi-folder" aria-hidden="true"></i> Project Hub
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -8,13 +8,6 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
-                <% if (!currentUser) { %>
-                    <li class="nav-item">
-                        <a class="nav-link text-white" href="/getting-started" aria-label="Getting Started">
-                            <i class="bi bi-rocket-takeoff" aria-hidden="true"></i> Getting Started
-                        </a>
-                    </li>
-                <% } %>
                 <li class="nav-item">
                     <a class="nav-link text-white" href="/projects" aria-label="View all projects">
                         <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> All Projects
@@ -37,12 +30,12 @@
                             <i class="bi bi-bookmark-check" aria-hidden="true"></i> My Enrollments
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/projects/new" aria-label="Add new project">
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i> Add Project
+                        </a>
+                    </li>
                 <% } %>
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/projects/new" aria-label="Add new project">
-                        <i class="bi bi-plus-circle" aria-hidden="true"></i> Add Project
-                    </a>
-                </li>
                 
                 <% if (!currentUser) { %>
                     <li class="nav-item">
