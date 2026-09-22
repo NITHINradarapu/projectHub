@@ -33,6 +33,11 @@ router.get('/getting-started', wrapAsync(async (req, res) => {
     res.render('users/getting-started.ejs', { stats });
 }));
 
+// About the Project Page
+router.get('/about', (req, res) => {
+    res.render('users/about.ejs');
+});
+
 // Signup - Show form
 router.get('/signup', (req, res) => {
     res.render('users/signup.ejs');
