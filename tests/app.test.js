@@ -24,6 +24,16 @@ describe('Integration Tests', () => {
     });
   });
 
+  describe('GET /about', () => {
+    it('should render the About Project page with 200 status and architecture highlights', async () => {
+      const res = await request(app).get('/about');
+      expect(res.statusCode).toBe(200);
+      expect(res.text).toContain('Project Hub Architecture');
+      expect(res.text).toContain('Key Engineering Challenges');
+      expect(res.text).toContain('Recruiter 60-Second Evaluation Guide');
+    });
+  });
+
   // ───────── Auth Routes ─────────
   describe('Auth routes', () => {
     it('GET /signup should render the signup form (200)', async () => {

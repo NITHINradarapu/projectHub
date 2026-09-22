@@ -1,0 +1,398 @@
+<% layout("/layouts/boilerplate") %>
+
+<!-- ===================== ABOUT HERO ===================== -->
+<section class="about-hero">
+  <div class="container text-center">
+    <div class="d-inline-flex align-items-center gap-2 about-badge mb-3">
+      <span class="badge-dot"></span>
+      <span>CAPSTONE & PRODUCTION SHOWCASE — ARCHITECTURE & ENGINEERING</span>
+    </div>
+    
+    <h1 class="about-hero-title">
+      Behind the Build:<br>
+      <span class="gs-gradient-text">Project Hub Architecture</span>
+    </h1>
+
+    <p class="about-hero-subtitle">
+      A technical breakdown of how Project Hub was engineered — from concurrent race condition handling and N+1 query optimization to database indexing and security architectures.
+    </p>
+
+    <!-- Quick Navigation Pills -->
+    <div class="about-quick-nav d-flex flex-wrap justify-content-center gap-2 mt-4">
+      <a href="#problem" class="btn btn-sm about-nav-pill"><i class="bi bi-lightbulb"></i> Problem Statement</a>
+      <a href="#architecture" class="btn btn-sm about-nav-pill"><i class="bi bi-layers"></i> Architecture & Tech</a>
+      <a href="#database" class="btn btn-sm about-nav-pill"><i class="bi bi-database"></i> Database Design</a>
+      <a href="#challenges" class="btn btn-sm about-nav-pill"><i class="bi bi-trophy"></i> Challenges Solved</a>
+      <a href="#recruiter-guide" class="btn btn-sm about-nav-pill"><i class="bi bi-person-badge"></i> Recruiter Guide</a>
+      <a href="#author" class="btn btn-sm about-nav-pill"><i class="bi bi-code-slash"></i> Developer Profile</a>
+    </div>
+  </div>
+</section>
+
+<div class="container my-5">
+  <div class="row g-4 justify-content-center">
+    
+    <!-- Left / Main Technical Content -->
+    <div class="col-lg-10">
+
+      <!-- ================= 1. PROBLEM STATEMENT ================= -->
+      <section id="problem" class="about-card mb-5" data-animate>
+        <div class="about-card-header">
+          <div class="about-card-icon"><i class="bi bi-lightbulb-fill text-warning"></i></div>
+          <div>
+            <h3 class="mb-0">1. Problem Statement & Motivation</h3>
+            <span class="text-muted small">Why Project Hub was built</span>
+          </div>
+        </div>
+        <div class="about-card-body">
+          <p class="lead" style="font-size: 1.05rem; color: var(--text-secondary);">
+            In academic campuses, hackathons, and developer communities, student collaboration is notoriously fragmented. Pitching projects on Slack, WhatsApp, or Discord leads to buried ideas, lack of role clarity, and chaotic team management.
+          </p>
+          <div class="row g-3 mt-2">
+            <div class="col-md-4">
+              <div class="about-subcard h-100">
+                <i class="bi bi-search text-primary fs-4 mb-2 d-block"></i>
+                <h6 class="fw-bold">Discoverability</h6>
+                <p class="small text-muted mb-0">Full-text search, weighted relevance, and multi-filter discovery by tech stack and team openings.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="about-subcard h-100">
+                <i class="bi bi-person-check text-success fs-4 mb-2 d-block"></i>
+                <h6 class="fw-bold">Structured Enrollment</h6>
+                <p class="small text-muted mb-0">Formal application workflow with skills showcase, capacity limits, and one-click approvals.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="about-subcard h-100">
+                <i class="bi bi-chat-square-text text-info fs-4 mb-2 d-block"></i>
+                <h6 class="fw-bold">Private Collaboration</h6>
+                <p class="small text-muted mb-0">Role-gated discussion channels ensuring only confirmed teammates can access project communications.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. SYSTEM ARCHITECTURE & TECH STACK ================= -->
+      <section id="architecture" class="about-card mb-5" data-animate>
+        <div class="about-card-header">
+          <div class="about-card-icon"><i class="bi bi-layers-fill text-primary"></i></div>
+          <div>
+            <h3 class="mb-0">2. System Architecture & Tech Stack</h3>
+            <span class="text-muted small">Full-stack MVC pattern with defense-in-depth security</span>
+          </div>
+        </div>
+        <div class="about-card-body">
+          <p style="color: var(--text-secondary);">
+            Project Hub is built following the traditional <strong>Model-View-Controller (MVC)</strong> architectural pattern, prioritizing clean separation of concerns, defensive programming, and scalability.
+          </p>
+
+          <!-- Tech Stack Grid -->
+          <div class="row g-3 my-3">
+            <div class="col-md-6 col-lg-3">
+              <div class="tech-box">
+                <div class="tech-box-title"><i class="bi bi-server"></i> Backend</div>
+                <div class="tech-tags">
+                  <span class="tech-tag">Node.js v18+</span>
+                  <span class="tech-tag">Express 5</span>
+                  <span class="tech-tag">Joi Validation</span>
+                  <span class="tech-tag">wrapAsync</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <div class="tech-box">
+                <div class="tech-box-title"><i class="bi bi-database"></i> Database</div>
+                <div class="tech-tags">
+                  <span class="tech-tag">MongoDB NoSQL</span>
+                  <span class="tech-tag">Mongoose ODM</span>
+                  <span class="tech-tag">connect-mongo</span>
+                  <span class="tech-tag">Text Indexing</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <div class="tech-box">
+                <div class="tech-box-title"><i class="bi bi-shield-lock"></i> Security</div>
+                <div class="tech-tags">
+                  <span class="tech-tag">Passport (PBKDF2)</span>
+                  <span class="tech-tag">Custom CSRF</span>
+                  <span class="tech-tag">Helmet CSP</span>
+                  <span class="tech-tag">Rate Limit</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <div class="tech-box">
+                <div class="tech-box-title"><i class="bi bi-palette"></i> Frontend & QA</div>
+                <div class="tech-tags">
+                  <span class="tech-tag">EJS + ejs-mate</span>
+                  <span class="tech-tag">Vanilla CSS System</span>
+                  <span class="tech-tag">Jest + Supertest</span>
+                  <span class="tech-tag">Bootstrap 5</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Architecture Highlights -->
+          <div class="about-code-highlight mt-4">
+            <h6 class="fw-bold mb-2"><i class="bi bi-diagram-3"></i> Core Architectural Decisions:</h6>
+            <ul class="mb-0 small" style="color: var(--text-secondary); line-height: 1.8;">
+              <li><strong>Nested Routers (`mergeParams: true`):</strong> Sub-resources like <code>/projects/:id/enrollment-requests</code> and <code>/projects/:id/discussion</code> inherit parent route parameters seamlessly.</li>
+              <li><strong>Schema Validation Gateway:</strong> Strict input sanitation on all mutations via Joi schemas before hitting controller logic.</li>
+              <li><strong>Session-Backed State:</strong> Resilient session persistence in MongoDB through <code>connect-mongo</code> with 7-day rolling TTL.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. DATABASE DESIGN ================= -->
+      <section id="database" class="about-card mb-5" data-animate>
+        <div class="about-card-header">
+          <div class="about-card-icon"><i class="bi bi-diagram-2-fill text-success"></i></div>
+          <div>
+            <h3 class="mb-0">3. Database Schema & Strategic Indexes</h3>
+            <span class="text-muted small">5 normalized collections optimized for query performance and data integrity</span>
+          </div>
+        </div>
+        <div class="about-card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="db-entity-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold"><i class="bi bi-table"></i> Project</span>
+                  <span class="badge bg-secondary">Collection</span>
+                </div>
+                <p class="small text-muted mb-2">Stores project details, owner reference, capacity constraints, and accepted team members.</p>
+                <div class="db-index-badge">
+                  <i class="bi bi-lightning-charge-fill text-warning"></i> <strong>Text Index:</strong> <code>{ title: 10, techStack: 5, description: 1 }</code> for weighted natural search.
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="db-entity-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold"><i class="bi bi-table"></i> EnrollmentRequest</span>
+                  <span class="badge bg-secondary">Collection</span>
+                </div>
+                <p class="small text-muted mb-2">Tracks student applications, applicant pitches, skills array, and current status.</p>
+                <div class="db-index-badge">
+                  <i class="bi bi-shield-check text-success"></i> <strong>Compound Unique Index:</strong> <code>{ project: 1, user: 1 }</code> preventing duplicate applications.
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="db-entity-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold"><i class="bi bi-table"></i> Message</span>
+                  <span class="badge bg-secondary">Collection</span>
+                </div>
+                <p class="small text-muted mb-2">Internal team discussion messages scoped by project ID and author.</p>
+                <div class="db-index-badge">
+                  <i class="bi bi-sort-numeric-down text-info"></i> <strong>Compound Chronology Index:</strong> <code>{ project: 1, createdAt: 1 }</code> for rapid channel loading.
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="db-entity-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold"><i class="bi bi-table"></i> LifetimeStats</span>
+                  <span class="badge bg-secondary">Singleton</span>
+                </div>
+                <p class="small text-muted mb-2">Cached global aggregates for landing page stats (users, projects, tech stacks).</p>
+                <div class="db-index-badge">
+                  <i class="bi bi-arrow-repeat text-primary"></i> <strong>Atomic Updates:</strong> Mutated via <code>$inc</code> and <code>$addToSet</code> hooks on model lifecycle.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. ENGINEERING CHALLENGES SOLVED ================= -->
+      <section id="challenges" class="about-card mb-5" data-animate>
+        <div class="about-card-header">
+          <div class="about-card-icon"><i class="bi bi-cpu-fill text-danger"></i></div>
+          <div>
+            <h3 class="mb-0">4. Key Engineering Challenges & Solutions</h3>
+            <span class="text-muted small">Deep-dive into real technical hurdles resolved during development</span>
+          </div>
+        </div>
+        <div class="about-card-body">
+          <div class="accordion custom-accordion" id="challengesAccordion">
+            
+            <!-- Challenge 1 -->
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                  <span class="challenge-num">01</span>
+                  <strong>Mitigating N+1 Query Bottlenecks on Owner Dashboard</strong>
+                </button>
+              </h2>
+              <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#challengesAccordion">
+                <div class="accordion-body">
+                  <p class="mb-2"><strong>The Problem:</strong> The owner dashboard (<code>/projects/user/my-projects</code>) displays all projects created by the user along with a badge showing pending applications for <em>each</em> project. Querying projects first and then looping over each ID to execute <code>countDocuments()</code> produced an N+1 database roundtrip penalty.</p>
+                  <p class="mb-2"><strong>The Solution:</strong> Implemented a single MongoDB Aggregation Pipeline utilizing <code>$match</code> on project IDs followed by <code>$group</code> on <code>$project</code>. This collapsed N queries down to <strong>1 single, lightning-fast database roundtrip</strong>.</p>
+                  <div class="about-snippet">
+                    <code>EnrollmentRequest.aggregate([{ $match: { project: { $in: projectIds }, status: 'pending' } }, { $group: { _id: '$project', count: { $sum: 1 } } }])</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Challenge 2 -->
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                  <span class="challenge-num">02</span>
+                  <strong>Preventing Race Conditions in Global Platform Statistics</strong>
+                </button>
+              </h2>
+              <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#challengesAccordion">
+                <div class="accordion-body">
+                  <p class="mb-2"><strong>The Problem:</strong> Under concurrent user registrations or project creations, traditional "fetch, modify, and save" operations caused stale read overwrites and incorrect global stats counters.</p>
+                  <p class="mb-0"><strong>The Solution:</strong> Switched to atomic MongoDB operations via <code>findOneAndUpdate</code> with <code>$inc</code> (for numeric totals) and <code>$addToSet</code> (for collecting unique tech stacks) inside Mongoose lifecycle hooks. This guarantees atomic increments directly in the database engine.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Challenge 3 -->
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                  <span class="challenge-num">03</span>
+                  <strong>Defending Against Open Redirect Vulnerabilities</strong>
+                </button>
+              </h2>
+              <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#challengesAccordion">
+                <div class="accordion-body">
+                  <p class="mb-2"><strong>The Problem:</strong> Applications redirect users to their previous destination post-login via a session variable (<code>redirectUrl</code>). Without validation, attackers can inject absolute URLs (e.g. <code>https://evil.com</code>) to hijack authenticated redirects.</p>
+                  <p class="mb-0"><strong>The Solution:</strong> Built strict sanitization in the <code>saveRedirectUrl</code> middleware. Target paths must start with a single forward slash <code>/</code> and never start with double slashes <code>//</code> or protocol prefixes, keeping all redirects safe and local.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Challenge 4 -->
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingFour">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                  <span class="challenge-num">04</span>
+                  <strong>CSRF Protection Compatibility with Automated Testing</strong>
+                </button>
+              </h2>
+              <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#challengesAccordion">
+                <div class="accordion-body">
+                  <p class="mb-2"><strong>The Problem:</strong> Implementing custom cryptographically secure CSRF protection blocked automated Jest/Supertest integration suites because test POST requests lacked matching session-bound tokens.</p>
+                  <p class="mb-0"><strong>The Solution:</strong> Configured a stateful test agent (<code>request.agent(app)</code>) that performs an initial handshake request, regex-extracts the session-linked CSRF token from the DOM, and transparently passes it across all automated testing assertions.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. RECRUITER FAST-TRACK GUIDE ================= -->
+      <section id="recruiter-guide" class="about-card mb-5" data-animate>
+        <div class="about-card-header">
+          <div class="about-card-icon"><i class="bi bi-person-badge-fill text-info"></i></div>
+          <div>
+            <h3 class="mb-0">5. Recruiter 60-Second Evaluation Guide</h3>
+            <span class="text-muted small">How to test and experience the complete user journey quickly</span>
+          </div>
+        </div>
+        <div class="about-card-body">
+          <p style="color: var(--text-secondary);">
+            To make reviewing this project seamless, here is the fastest way to test both the <strong>Project Owner</strong> and <strong>Applicant</strong> workflows:
+          </p>
+          
+          <div class="row g-3 mt-1">
+            <div class="col-md-6">
+              <div class="recruiter-step-box h-100">
+                <div class="step-badge">Role A: Project Creator</div>
+                <ol class="small ps-3 mb-0 mt-2" style="color: var(--text-secondary); line-height: 1.8;">
+                  <li>Click <strong>Sign Up</strong> to create an account in 5 seconds.</li>
+                  <li>Click <strong>Add Project</strong> in the navbar and publish a pitch with tech tags & max team size.</li>
+                  <li>Open <strong>My Projects</strong> to see your live dashboard and monitor pending request counts.</li>
+                  <li>Access the <strong>Team Discussion</strong> tab to post encrypted team messages.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="recruiter-step-box h-100">
+                <div class="step-badge">Role B: Team Applicant</div>
+                <ol class="small ps-3 mb-0 mt-2" style="color: var(--text-secondary); line-height: 1.8;">
+                  <li>Log in or open a private window to browse <strong>All Projects</strong>.</li>
+                  <li>Use the search bar or tech stack filters to find a project.</li>
+                  <li>Click <strong>View Details & Apply</strong> &rarr; fill out the application with up to 10 skills.</li>
+                  <li>Check <strong>My Enrollments</strong> to track real-time application status (Pending / Accepted / Rejected).</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 6. DEVELOPER PROFILE & CONNECT ================= -->
+      <section id="author" class="about-card" data-animate>
+        <div class="about-card-header">
+          <div class="about-card-icon"><i class="bi bi-code-square text-primary"></i></div>
+          <div>
+            <h3 class="mb-0">6. About the Developer</h3>
+            <span class="text-muted small">Final year undergraduate & full-stack software engineer</span>
+          </div>
+        </div>
+        <div class="about-card-body">
+          <div class="row align-items-center g-4">
+            <div class="col-md-8">
+              <h4 class="fw-bold mb-1">Radarapu Nithin</h4>
+              <p class="text-muted mb-3"><i class="bi bi-mortarboard me-1"></i> Final Year Computer Science Student | Full-Stack Web Developer</p>
+              <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Passionate about building scalable web applications, robust database architectures, and intuitive user experiences. Open to Software Engineering, Backend, and Full-Stack opportunities.
+              </p>
+              <div class="d-flex flex-wrap gap-2 pt-1">
+                <a href="https://github.com/NITHINradarapu" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm px-3">
+                  <i class="bi bi-github me-1"></i> GitHub Profile
+                </a>
+                <a href="https://projecthub-n9qq.onrender.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm px-3">
+                  <i class="bi bi-globe me-1"></i> Live Production Site
+                </a>
+                <a href="/projects" class="btn btn-primary btn-sm px-3">
+                  <i class="bi bi-grid-3x3-gap-fill me-1"></i> Explore App
+                </a>
+              </div>
+            </div>
+            <div class="col-md-4 text-center">
+              <div class="dev-stat-badge p-3 rounded">
+                <div class="fs-2 text-primary"><i class="bi bi-check2-circle"></i></div>
+                <div class="fw-bold mt-1">Ready for Production</div>
+                <div class="text-muted small">Passing Jest integration tests, CSRF validated, Helmet CSP enabled.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scroll reveal observer
+  const aboutObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('gs-visible');
+        aboutObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('[data-animate]').forEach(el => aboutObserver.observe(el));
+</script>
