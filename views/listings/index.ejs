@@ -242,9 +242,9 @@
                   <a href="/projects/<%= project._id %>" class="text-decoration-none text-dark"><%= project.title %></a>
                 </h3>
                 <% if (project.isTeamFull) { %>
-                  <span class="status-badge badge-full">✦ Full</span>
+                  <span class="status-badge badge-full"><span aria-hidden="true">✦ </span>Full</span>
                 <% } else { %>
-                  <span class="status-badge badge-open">✦ Open <%= project.currentTeamSize %>/<%= project.maxTeamSize %></span>
+                  <span class="status-badge badge-open"><span aria-hidden="true">✦ </span><%= project.currentTeamSize %>/<%= project.maxTeamSize %></span>
                 <% } %>
               </div>
               <p class="card-text text-truncate-3"><%= project.description %></p>

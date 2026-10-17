@@ -20,9 +20,9 @@
               const teamFullBadge = currentTeamSize >= project.maxTeamSize;
             %>
             <% if (teamFullBadge) { %>
-              <span class="status-badge badge-full">Team Full</span>
+              <span class="status-badge badge-full"><span aria-hidden="true">✦ </span>Team Full</span>
             <% } else { %>
-              <span class="status-badge badge-open"><%= currentTeamSize %>/<%= project.maxTeamSize %> Members</span>
+              <span class="status-badge badge-open"><span aria-hidden="true">✦ </span><%= currentTeamSize %>/<%= project.maxTeamSize %> Members</span>
             <% } %>
           </div>
           <hr class="card-divider">
@@ -126,7 +126,7 @@
                   </button>
                 <% } else if (!enrollmentRequest) { %>
                   <!-- Show Enroll Button if not enrolled -->
-                  <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#enrollModal">
+                  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#enrollModal">
                     <i class="bi bi-person-plus" aria-hidden="true"></i> Enroll in Project
                   </button>
                 <% } else { %>
