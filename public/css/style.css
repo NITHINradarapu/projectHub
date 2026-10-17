@@ -16,7 +16,7 @@
   /* Inks & Paper Surfaces */
   --text-primary: #1c1a17;       /* Antique Deep Charcoal Ink */
   --text-secondary: #5a544b;     /* Vintage Sepia Charcoal */
-  --text-muted: #877f72;         /* Warm Gray Ink */
+  --text-muted: #6b6259;         /* Warm Gray Ink — raised to WCAG AA (#877f72 failed at small sizes) */
   --background: #fbf8f2;         /* Oatmeal / Cream Paper */
   --card-background: #ffffff;    /* Natural Ivory Paper */
   --surface-subtle: #f4ede1;     /* Warm Parchment */
@@ -105,18 +105,24 @@ h1 {
 }
 h2 {
   font-size: 1.95rem;
+  font-weight: 600;
 }
 h3 {
   font-size: 1.5rem;
+  font-weight: 600;
 }
 h4 {
   font-size: 1.25rem;
+  font-weight: 500; /* lighter than h3 — maintains hierarchy without relying only on size */
 }
 h5 {
   font-size: 1.1rem;
+  font-weight: 500;
 }
 h6 {
-  font-size: 0.95rem;
+  font-size: 1rem;  /* was 0.95rem — too close to body; now slightly larger for clear distinction */
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
 p {
@@ -339,7 +345,7 @@ h6 i.bi:not(:last-child),
 
 .card-meta {
   font-family: var(--font-mono);
-  font-size: 0.775rem;
+  font-size: 0.8rem;  /* raised from 0.775rem — WCAG AA requires min ~14px at normal weight */
   color: var(--text-muted);
 }
 
@@ -1059,7 +1065,13 @@ footer {
   border-top: 1px solid #36312a;
   color: #a89f91;
   font-size: 0.875rem;
-  padding: 2rem 0;
+  padding: 2.5rem 0;
+  text-align: center;
+}
+
+footer p {
+  color: #a89f91;  /* override the global p color-secondary rule */
+  margin-bottom: 0;
 }
 
 footer a {
@@ -1164,13 +1176,8 @@ footer a:hover {
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
   text-align: center;
-  transition: all 0.2s ease;
-}
-
-.gs-stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-darker);
+  /* no hover transform — stat cards are purely informational, not clickable.
+     A lift animation would imply interactivity and mislead the user. */
 }
 
 .gs-stat-icon {
@@ -1236,8 +1243,8 @@ footer a:hover {
 }
 
 .gs-feature-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-3px); /* reduced from -5px — -5px feels unstable/dramatic for informational cards */
+  box-shadow: var(--shadow-md);
   border-color: var(--primary-color);
 }
 
@@ -1288,9 +1295,10 @@ footer a:hover {
 }
 
 .gs-step-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--secondary-color);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border-darker);
+  /* removed translateY — step cards are non-interactive read-only steps.
+     A subtle shadow shift acknowledges focus without implying clickability. */
 }
 
 .gs-step-number {
@@ -1447,12 +1455,14 @@ footer a:hover {
 }
 
 .auth-label {
-  font-family: var(--font-mono);
-  font-weight: 700;
+  font-family: var(--font-body); /* changed from mono — form labels need body font for trust/legibility.
+     Monospace on auth inputs felt like a code editor, not a login form.
+     We keep the uppercase + tracking for the compact label style */
+  font-weight: 600;
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 0.8rem;  /* raised from 0.75rem for readability */
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .auth-input-group .input-group-text {
@@ -1678,6 +1688,108 @@ footer a:hover {
   background: var(--surface-subtle);
   border-top: 1px solid var(--border-color);
   padding: 1rem 1.5rem;
+}
+
+/* ======================
+   MICRO-ANIMATIONS & ENTRANCE
+   These animate meaning — not decoration:
+   - Card grid entrance: communicates content loaded as a response to page
+   - Flash messages: slide-in signals the message is a system response
+   - Stat numbers: count-up communicates live data
+   ====================== */
+
+/* --- Flash message slide-in --- */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.alert {
+  animation: slideDown 0.3s ease forwards;
+}
+
+/* --- Project card grid staggered entrance --- */
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.project-card {
+  animation: cardEntrance 0.4s ease both;
+}
+
+/* Stagger each card — gives a cascade feel that reads naturally L→R */
+.row.g-4 > *:nth-child(1) .project-card { animation-delay: 0.05s; }
+.row.g-4 > *:nth-child(2) .project-card { animation-delay: 0.10s; }
+.row.g-4 > *:nth-child(3) .project-card { animation-delay: 0.15s; }
+.row.g-4 > *:nth-child(4) .project-card { animation-delay: 0.20s; }
+.row.g-4 > *:nth-child(5) .project-card { animation-delay: 0.25s; }
+.row.g-4 > *:nth-child(6) .project-card { animation-delay: 0.30s; }
+.row.g-4 > *:nth-child(n+7) .project-card { animation-delay: 0.35s; }
+
+/* --- Stat number count-up entrance --- */
+@keyframes statReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.gs-stat-number {
+  animation: statReveal 0.5s ease both;
+}
+
+.gs-stats .col-md-4:nth-child(1) .gs-stat-number { animation-delay: 0.1s; }
+.gs-stats .col-md-4:nth-child(2) .gs-stat-number { animation-delay: 0.2s; }
+.gs-stats .col-md-4:nth-child(3) .gs-stat-number { animation-delay: 0.3s; }
+
+/* --- Active filter tag scale-in --- */
+@keyframes filterTagIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.active-filter-tag {
+  animation: filterTagIn 0.2s ease both;
+}
+
+/* --- Respect reduced motion — critical for accessibility --- */
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .alert,
+  .gs-stat-number,
+  .active-filter-tag {
+    animation: none !important;
+  }
+
+  .project-card:hover,
+  .gs-feature-card:hover,
+  .btn-primary:hover,
+  .btn-outline-primary:hover {
+    transform: none !important;
+  }
 }
 
 /* ======================
