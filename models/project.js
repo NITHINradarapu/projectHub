@@ -82,14 +82,15 @@ projectSchema.index(
 );
 
 // Capture isNew before save completes — this.isNew is always false in post-save hooks
-projectSchema.pre("save", function (next) {
+// Using async hook style for Mongoose 9 compatibility (no next() callback needed)
+projectSchema.pre("save", async function () {
   this._wasNew = this.isNew;
-  next();
 });
 
 // Bug fix: use atomic $inc + $addToSet to prevent race conditions under concurrent writes.
-projectSchema.post("save", async function (doc, next) {
-  if (!this._wasNew) return next(); // Only track stats for newly created projects
+// Using async hook style for Mongoose 9 compatibility (no next() callback needed)
+projectSchema.post("save", async function (doc) {
+  if (!this._wasNew) return; // Only track stats for newly created projects
 
   try {
     const LifetimeStats = mongoose.model("LifetimeStats");
@@ -115,11 +116,11 @@ projectSchema.post("save", async function (doc, next) {
   } catch (err) {
     console.error("Error updating LifetimeStats (Project):", err.message);
   }
-  next();
 });
 
 // Post findOneAndDelete hook to synchronize statistics when a project is deleted
-projectSchema.post("findOneAndDelete", async function (doc, next) {
+// Using async hook style for Mongoose 9 compatibility (no next() callback needed)
+projectSchema.post("findOneAndDelete", async function (doc) {
   if (doc) {
     try {
       const LifetimeStats = mongoose.model("LifetimeStats");
@@ -148,7 +149,6 @@ projectSchema.post("findOneAndDelete", async function (doc, next) {
       console.error("Error updating LifetimeStats (Project Delete):", err.message);
     }
   }
-  next();
 });
 
 const Project = mongoose.model("Project", projectSchema);

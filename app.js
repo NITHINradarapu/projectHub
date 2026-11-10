@@ -113,6 +113,8 @@ const authLimiter = rateLimit({
     message: "Too many attempts from this IP, please try again after 15 minutes",
     standardHeaders: true,
     legacyHeaders: false,
+    // The integration tests log in far more than 20 times from one IP
+    skip: () => process.env.NODE_ENV === 'test',
 });
 app.use("/login", authLimiter);
 app.use("/signup", authLimiter);
@@ -133,6 +135,9 @@ const store = MongoStore.create({
 store.on('error', (err) => {
     console.error('Session store error:', err.message);
 });
+
+// Exposed so tests can close the store's connection on teardown
+app.set("sessionStore", store);
 
 app.set("trust proxy", 1);
 
