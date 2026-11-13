@@ -1313,3 +1313,230 @@ describe('Enrollment requests pagination', () => {
   });
 });
 
+
+// ════════════════════════════════════════════════════════════════
+// 15. REGRESSIONS — inputs that used to produce a 500
+// ════════════════════════════════════════════════════════════════
+
+describe('Regression: bad input is handled gracefully (no 500s)', () => {
+  let ownerAgent, ownerUser, applicantAgent, applicantUser, projectId;
+
+  beforeAll(async () => {
+    ({ agent: ownerAgent, user: ownerUser } = await registerAndLogin('regowner'));
+    ({ agent: applicantAgent, user: applicantUser } = await registerAndLogin('regapplicant'));
+    projectId = await createProjectInDB(ownerUser._id, { title: 'Test Regression Project', maxTeamSize: 3 });
+  });
+
+  it('parseTechStack accepts arrays, drops non-strings and de-duplicates', () => {
+    expect(parseTechStack(['Node', ' Express ', 'node', '', 42])).toEqual(['Node', 'Express']);
+    expect(parseTechStack('[{"value":"React"},{"nope":1},"Vue"]')).toEqual(['React', 'Vue']);
+    expect(parseTechStack(' , ,')).toEqual([]);
+  });
+
+  it('creating a project with an empty tech stack ("," only) → 302, nothing saved', async () => {
+    const csrf = await getPageCsrf(ownerAgent, '/projects/new');
+    const res = await ownerAgent.post('/projects').type('form').send({
+      _csrf: csrf,
+      'project[title]': 'Test Empty Tech Stack',
+      'project[description]': 'A sufficiently long description for this test.',
+      'project[techStack]': ' , ',
+      'project[date]': '2024-01-01',
+    });
+    expect(res.statusCode).toBe(302);
+    expect(await Project.findOne({ title: 'Test Empty Tech Stack' })).toBeNull();
+  });
+
+  it('creating a project with techStack sent as repeated fields (array) works', async () => {
+    const csrf = await getPageCsrf(ownerAgent, '/projects/new');
+    const res = await ownerAgent
+      .post('/projects')
+      .type('form')
+      .send(
+        `_csrf=${csrf}&project[title]=Test+Array+Tech+Stack` +
+          '&project[description]=A+sufficiently+long+description+here.' +
+          '&project[techStack]=Node&project[techStack]=Express&project[date]=2024-01-01',
+      );
+    expect(res.statusCode).toBe(302);
+    const saved = await Project.findOne({ title: 'Test Array Tech Stack' });
+    expect(saved.techStack).toEqual(['Node', 'Express']);
+  });
+
+  it('enrolling with more than 10 skills → 302, no request created', async () => {
+    const csrf = await getPageCsrf(applicantAgent, `/projects/${projectId}`);
+    const skills = Array.from({ length: 11 }, (_, i) => `skill${i}`).join(',');
+    const res = await applicantAgent
+      .post(`/projects/${projectId}/enroll`)
+      .type('form')
+      .send({ _csrf: csrf, message: 'hi', skills });
+    expect(res.statusCode).toBe(302);
+    expect(await EnrollmentRequest.findOne({ project: projectId, user: applicantUser._id })).toBeNull();
+  });
+
+  it('malformed ids on nested routes → 302, not 500', async () => {
+    const csrf = await getPageCsrf(ownerAgent, '/projects/new');
+    const requests = [
+      () => ownerAgent.post('/projects/not-an-id/enroll'),
+      () => ownerAgent.post(`/projects/${projectId}/enrollment/not-an-id/accept`),
+      () => ownerAgent.post(`/projects/${projectId}/enrollment/not-an-id/reject`),
+      () => ownerAgent.delete(`/projects/${projectId}/team-members/not-an-id`),
+      () => ownerAgent.delete(`/projects/${projectId}/discussion/not-an-id`),
+    ];
+    for (const makeRequest of requests) {
+      const res = await makeRequest().type('form').send({ _csrf: csrf });
+      expect(res.statusCode).toBe(302);
+    }
+  });
+
+  it('removed member can apply again; max team size cannot drop below current team', async () => {
+    // Apply and get accepted
+    let csrf = await getPageCsrf(applicantAgent, `/projects/${projectId}`);
+    await applicantAgent.post(`/projects/${projectId}/enroll`).type('form').send({ _csrf: csrf, message: 'first', skills: 'js' });
+    const first = await EnrollmentRequest.findOne({ project: projectId, user: applicantUser._id });
+    expect(first).not.toBeNull();
+
+    const ownerCsrf = await getPageCsrf(ownerAgent, '/projects/new');
+    await ownerAgent.post(`/projects/${projectId}/enrollment/${first._id}/accept`).type('form').send({ _csrf: ownerCsrf });
+    expect((await Project.findById(projectId)).teamMembers).toHaveLength(1);
+
+    // Team is now owner + 1 member: shrinking maxTeamSize to 1 must be refused
+    const shrink = await ownerAgent.put(`/projects/${projectId}`).type('form').send({
+      _csrf: ownerCsrf,
+      'project[title]': 'Test Regression Project',
+      'project[description]': 'A sufficiently long description for a test project.',
+      'project[techStack]': 'Node.js, Express',
+      'project[date]': '2024-01-01',
+      'project[maxTeamSize]': 1,
+    });
+    expect(shrink.statusCode).toBe(302);
+    expect((await Project.findById(projectId)).maxTeamSize).toBe(3);
+
+    // Remove the member → their old request is cleared, so they can re-apply
+    await ownerAgent.delete(`/projects/${projectId}/team-members/${applicantUser._id}`).type('form').send({ _csrf: ownerCsrf });
+    expect((await Project.findById(projectId)).teamMembers).toHaveLength(0);
+    expect(await EnrollmentRequest.findOne({ project: projectId, user: applicantUser._id })).toBeNull();
+
+    csrf = await getPageCsrf(applicantAgent, `/projects/${projectId}`);
+    await applicantAgent.post(`/projects/${projectId}/enroll`).type('form').send({ _csrf: csrf, message: 'again', skills: 'js' });
+    const second = await EnrollmentRequest.findOne({ project: projectId, user: applicantUser._id });
+    expect(second).not.toBeNull();
+    expect(second.status).toBe('pending');
+  });
+});
+
+describe('Regression: query params and reviewed requests', () => {
+  let ownerAgent, ownerUser, applicantAgent, applicantUser, projectId;
+
+  beforeAll(async () => {
+    ({ agent: ownerAgent, user: ownerUser } = await registerAndLogin('rev_owner'));
+    ({ agent: applicantAgent, user: applicantUser } = await registerAndLogin('rev_applicant'));
+    projectId = await createProjectInDB(ownerUser._id, { title: 'Test Review Project', maxTeamSize: 4 });
+  });
+
+  it('repeated query params (?search=a&search=b) do not crash the listing', async () => {
+    const res = await request(app).get('/projects?search=a&search=b&tech=x&tech=y&filter=open&filter=full&sort=oldest&sort=newest');
+    expect(res.statusCode).toBe(200);
+  });
+
+  it('a rejected request cannot be accepted afterwards', async () => {
+    const csrf = await getPageCsrf(applicantAgent, `/projects/${projectId}`);
+    await applicantAgent.post(`/projects/${projectId}/enroll`).type('form').send({ _csrf: csrf, message: 'hi', skills: 'js' });
+    const enrollment = await EnrollmentRequest.findOne({ project: projectId, user: applicantUser._id });
+
+    const ownerCsrf = await getPageCsrf(ownerAgent, '/projects/new');
+    await ownerAgent.post(`/projects/${projectId}/enrollment/${enrollment._id}/reject`).type('form').send({ _csrf: ownerCsrf });
+    await ownerAgent.post(`/projects/${projectId}/enrollment/${enrollment._id}/accept`).type('form').send({ _csrf: ownerCsrf });
+
+    expect((await EnrollmentRequest.findById(enrollment._id)).status).toBe('rejected');
+    expect((await Project.findById(projectId)).teamMembers).toHaveLength(0);
+  });
+});
+
+describe('Regression: review fixes', () => {
+  it('signup with an existing email shows a friendly message, not a raw E11000 error', async () => {
+    const { email } = await registerAndLogin('dupemail');
+    const { agent, csrfToken } = await makeAgent();
+    const signupCsrf = (await getPageCsrf(agent, '/signup')) || csrfToken;
+    await agent.post('/signup').type('form').send({
+      _csrf: signupCsrf,
+      username: `testuserdup${Date.now()}`,
+      email,
+      password: 'Password123',
+    });
+    const page = await agent.get('/signup');
+    expect(page.text).not.toMatch(/E11000/);
+    expect(page.text).toMatch(/An account with that email already exists/);
+  });
+
+  it('logging in after a logged-out form submission returns to the page, not a 404', async () => {
+    const { user: owner } = await registerAndLogin('redir_owner');
+    const { username, password, agent: tmp } = await registerAndLogin('redir_applicant');
+    await tmp.get('/logout');
+    const projectId = await createProjectInDB(owner._id, { title: 'Test Redirect Project' });
+
+    const { agent, csrfToken } = await makeAgent();
+    const enroll = await agent
+      .post(`/projects/${projectId}/enroll`)
+      .set('Host', 'projecthub.test')
+      .set('Referer', `http://projecthub.test/projects/${projectId}`)
+      .type('form')
+      .send({ _csrf: csrfToken, message: 'hi' });
+    expect(enroll.headers.location).toBe('/login');
+
+    const loginCsrf = await getPageCsrf(agent, '/login');
+    const login = await agent.post('/login').type('form').send({ _csrf: loginCsrf, username, password });
+    expect(login.headers.location).toBe(`/projects/${projectId}`);
+  });
+
+  it('a logged-out POST with a foreign Referer falls back to /projects after login', async () => {
+    const { username, password, agent: tmp } = await registerAndLogin('redir_foreign');
+    await tmp.get('/logout');
+    const fakeId = new mongoose.Types.ObjectId().toString();
+
+    const { agent, csrfToken } = await makeAgent();
+    await agent
+      .post(`/projects/${fakeId}/enroll`)
+      .set('Referer', 'https://evil.example.com/phish')
+      .type('form')
+      .send({ _csrf: csrfToken });
+
+    const loginCsrf = await getPageCsrf(agent, '/login');
+    const login = await agent.post('/login').type('form').send({ _csrf: loginCsrf, username, password });
+    expect(login.headers.location).toBe('/projects');
+  });
+
+  it('technologies added by editing a project are recorded in LifetimeStats', async () => {
+    const { agent, csrfToken, user } = await registerAndLogin('stats_edit');
+    const projectId = await createProjectInDB(user._id, { title: 'Test Stats Edit Project' });
+    const newTech = `EditOnlyTech${Date.now()}`;
+
+    await agent.put(`/projects/${projectId}`).type('form').send({
+      _csrf: csrfToken,
+      'project[title]': 'Test Stats Edit Project',
+      'project[description]': 'A sufficiently long description for a test project.',
+      'project[techStack]': `Node.js, ${newTech}`,
+      'project[date]': '2024-01-01',
+    });
+
+    expect((await Project.findById(projectId)).techStack).toContain(newTech);
+    const stats = await LifetimeStats.findOne({});
+    expect(stats.allTechStacks).toContain(newTech);
+    expect(stats.totalTechStacks).toBe(stats.allTechStacks.length);
+  });
+
+  it('removing a non-member does not delete their rejected request', async () => {
+    const { agent: ownerAgent, csrfToken, user: owner } = await registerAndLogin('rm_owner');
+    const { user: applicant } = await registerAndLogin('rm_applicant');
+    const projectId = await createProjectInDB(owner._id, { title: 'Test Remove Guard Project' });
+    await EnrollmentRequest.create({ project: projectId, user: applicant._id, status: 'rejected' });
+
+    const res = await ownerAgent
+      .delete(`/projects/${projectId}/team-members/${applicant._id}`)
+      .type('form')
+      .send({ _csrf: csrfToken });
+    expect(res.statusCode).toBe(302);
+
+    const request_ = await EnrollmentRequest.findOne({ project: projectId, user: applicant._id });
+    expect(request_).not.toBeNull();
+    expect(request_.status).toBe('rejected');
+  });
+});

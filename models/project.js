@@ -87,34 +87,46 @@ projectSchema.pre("save", async function () {
   this._wasNew = this.isNew;
 });
 
+// Atomically add a project's tech stack to the stats (plus any extra $inc),
+// then sync the totalTechStacks count.
+async function recordTechStack(techStack, inc) {
+  const LifetimeStats = mongoose.model("LifetimeStats");
+  const update = { $addToSet: { allTechStacks: { $each: techStack || [] } } };
+  if (inc) update.$inc = inc;
+  await LifetimeStats.findOneAndUpdate({}, update, { upsert: true });
+
+  const stats = await LifetimeStats.findOne({});
+  if (stats) {
+    await LifetimeStats.updateOne(
+      {},
+      { $set: { totalTechStacks: stats.allTechStacks.length } },
+    );
+  }
+}
+
 // Bug fix: use atomic $inc + $addToSet to prevent race conditions under concurrent writes.
 // Using async hook style for Mongoose 9 compatibility (no next() callback needed)
 projectSchema.post("save", async function (doc) {
   if (!this._wasNew) return; // Only track stats for newly created projects
 
   try {
-    const LifetimeStats = mongoose.model("LifetimeStats");
-
-    // Atomically increment totalProjects and add any new tech stacks
-    await LifetimeStats.findOneAndUpdate(
-      {},
-      {
-        $inc: { totalProjects: 1 },
-        $addToSet: { allTechStacks: { $each: doc.techStack } },
-      },
-      { upsert: true, new: true },
-    );
-
-    // Sync totalTechStacks count after the atomic update
-    const stats = await LifetimeStats.findOne({});
-    if (stats) {
-      await LifetimeStats.updateOne(
-        {},
-        { $set: { totalTechStacks: stats.allTechStacks.length } },
-      );
-    }
+    await recordTechStack(doc.techStack, { totalProjects: 1 });
   } catch (err) {
     console.error("Error updating LifetimeStats (Project):", err.message);
+  }
+});
+
+// Edits go through findByIdAndUpdate, which skips save hooks; pick up any
+// technologies the edit introduced.
+projectSchema.post("findOneAndUpdate", async function (doc) {
+  if (!doc) return;
+  // Skip updates that don't touch the tech stack (e.g. accepting a team member)
+  const update = this.getUpdate() || {};
+  if (!("techStack" in update) && !(update.$set && "techStack" in update.$set)) return;
+  try {
+    await recordTechStack(doc.techStack);
+  } catch (err) {
+    console.error("Error updating LifetimeStats (Project Update):", err.message);
   }
 });
 

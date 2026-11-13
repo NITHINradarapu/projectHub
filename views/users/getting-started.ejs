@@ -1,174 +1,224 @@
 <% layout("/layouts/boilerplate") %>
 
 <!-- ===================== HERO ===================== -->
-<section class="gs-hero">
-  <div class="container text-center">
+<section class="gs-hero py-5">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="d-inline-flex align-items-center gap-2 mb-3 px-2 py-1 border rounded-1 bg-surface-subtle text-muted font-mono small">
+          <span class="status-dot dot-active"></span>
+          <span>CAMPUS ENGINEERING DIRECTORY</span>
+        </div>
 
-    <span class="gs-hero-badge">
-      ✦ ISSUE NO. 01 — FOR STUDENT DEVELOPERS
-    </span>
+        <h1 class="display-5 fw-semibold mb-3 gs-hero-title">
+          Build software with real teammates
+        </h1>
 
-    <h1 class="gs-hero-title">
-      Build Real Projects<br>
-      <span class="gs-gradient-text">With Real Teammates</span>
-    </h1>
+        <p class="lead text-secondary mb-4 gs-hero-subtitle" style="font-size: 1.1rem; line-height: 1.6;">
+          Project Hub connects student developers to pitch architectures, assemble balanced teams by skill, and collaborate in dedicated project spaces.
+        </p>
 
-    <p class="gs-hero-subtitle">
-      Project Hub connects student developers to collaborate, learn modern tech
-      stacks, and build portfolio-worthy apps together.
-    </p>
+        <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
+          <a href="/projects" class="btn btn-primary px-4 py-2">
+            <i class="bi bi-grid me-2" aria-hidden="true"></i>Explore Projects
+          </a>
+          <% if (!currentUser) { %>
+            <a href="/signup" class="btn btn-outline-secondary px-4 py-2">
+              Create Account
+            </a>
+          <% } else { %>
+            <a href="/projects/new" class="btn btn-outline-secondary px-4 py-2">
+              <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New Project
+            </a>
+          <% } %>
+        </div>
 
-    <div class="gs-hero-buttons">
-      <a href="/projects" class="btn btn-primary btn-lg px-4 py-3">
-        <i class="bi bi-grid-3x3-gap-fill"></i> Explore Projects
-      </a>
-      <a href="/signup" class="btn btn-outline-primary btn-lg px-4 py-3">
-        <i class="bi bi-person-plus"></i> Join Free
-      </a>
+        <div class="d-flex align-items-center gap-4 text-muted font-mono small pt-2 border-top">
+          <span>Open platform</span>
+          <span>&bull;</span>
+          <span>Capacity guarded</span>
+          <span>&bull;</span>
+          <span>Private channels</span>
+        </div>
+      </div>
+
+      <!-- Hero Moment: Authentic Coded Product Preview -->
+      <div class="col-lg-6">
+        <div class="hero-preview-frame shadow-sm border rounded-2 p-3 bg-surface">
+          <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom small font-mono text-muted">
+            <span class="d-flex align-items-center gap-2">
+              <span class="window-dot red"></span>
+              <span class="window-dot yellow"></span>
+              <span class="window-dot green"></span>
+              <span class="ms-1">projecthub.preview</span>
+            </span>
+            <span class="badge-recruiting"><i class="bi bi-dot"></i> recruiting</span>
+          </div>
+
+          <div class="p-3 bg-card border rounded-2 mb-3">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <span class="badge bg-surface-subtle text-muted font-mono mb-1" style="font-size: 0.75rem;">ARCHITECTURE &bull; DISTRIBUTED</span>
+                <h4 class="h6 fw-semibold mb-1 text-primary">Distributed Key-Value Store</h4>
+              </div>
+              <span class="capacity-pill font-mono">3 / 5 spots</span>
+            </div>
+            <p class="text-secondary small mb-3">
+              Raft-consensus distributed cache with WAL replication, configurable heartbeat intervals, and gRPC endpoints.
+            </p>
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              <span class="tech-tag">Go</span>
+              <span class="tech-tag">gRPC</span>
+              <span class="tech-tag">Raft</span>
+              <span class="tech-tag">Docker</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top text-muted small font-mono">
+              <span class="d-flex align-items-center gap-2">
+                <span class="avatar-chip">RN</span>
+                <span>nithin (lead)</span>
+              </span>
+              <span>2 open roles</span>
+            </div>
+          </div>
+
+          <div class="preview-mini-feed border rounded-2 p-2 bg-surface-subtle">
+            <div class="d-flex align-items-center justify-content-between text-muted small font-mono px-2 py-1">
+              <span><i class="bi bi-chat-left-text me-1"></i> team discussion</span>
+              <span class="text-success"><i class="bi bi-shield-check me-1"></i>members only</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 px-2 py-1 text-secondary small">
+              <span class="badge bg-secondary font-mono" style="font-size: 0.7rem;">dev-1</span>
+              <span>Benchmarked WAL write latency down to 1.8ms on SSD</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <p class="gs-trust-text">
-      <span>✦ Free &amp; Open</span>
-      <span>✦ Student Crafted</span>
-      <span>✦ No Experience Required</span>
-    </p>
-
   </div>
 </section>
 
-<!-- ==================== STATS / LEDGER ==================== -->
-<section class="gs-stats" data-animate>
+<!-- ==================== PLATFORM METRICS ==================== -->
+<section class="gs-stats py-4 border-top border-bottom bg-surface-subtle">
   <div class="container">
-    <div class="row text-center g-4">
-
+    <div class="row g-4 text-center">
       <div class="col-md-4">
-        <div class="gs-stat-card">
-          <div class="gs-stat-icon">👩‍💻</div>
-          <div class="gs-stat-number"><%= stats.totalUsers %>+</div>
-          <div class="gs-stat-label">Students Enrolled</div>
+        <div class="metric-card p-3">
+          <div class="metric-number font-mono fw-semibold text-primary"><%= stats.totalUsers %>+</div>
+          <div class="metric-label text-muted small text-uppercase tracking-wider mt-1">Developers Enrolled</div>
         </div>
       </div>
-
       <div class="col-md-4">
-        <div class="gs-stat-card">
-          <div class="gs-stat-icon">📁</div>
-          <div class="gs-stat-number"><%= stats.totalProjects %>+</div>
-          <div class="gs-stat-label">Projects Published</div>
+        <div class="metric-card p-3">
+          <div class="metric-number font-mono fw-semibold text-primary"><%= stats.totalProjects %>+</div>
+          <div class="metric-label text-muted small text-uppercase tracking-wider mt-1">Projects Published</div>
         </div>
       </div>
-
       <div class="col-md-4">
-        <div class="gs-stat-card">
-          <div class="gs-stat-icon">⚡</div>
-          <div class="gs-stat-number"><%= stats.totalTechStacks %>+</div>
-          <div class="gs-stat-label">Tech Stacks In Use</div>
+        <div class="metric-card p-3">
+          <div class="metric-number font-mono fw-semibold text-primary"><%= stats.totalTechStacks %>+</div>
+          <div class="metric-label text-muted small text-uppercase tracking-wider mt-1">Unique Technologies</div>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- =================== FEATURES =================== -->
-<section class="gs-features" data-animate>
+<!-- =================== CORE CAPABILITIES =================== -->
+<section class="gs-features py-5">
   <div class="container">
-    <h2 class="gs-section-title">Why Developers Choose Project Hub</h2>
-    <p class="gs-section-subtitle">Everything needed to move from an early idea to a shipped, production-ready product with a dedicated team.</p>
+    <div class="text-center mb-5 max-w-700 mx-auto">
+      <h2 class="h3 fw-semibold mb-2">Designed for engineering collaboration</h2>
+      <p class="text-secondary small">Everything required to pitch an idea, balance team roles, and build without coordination chaos.</p>
+    </div>
 
     <div class="row g-4">
-
       <div class="col-md-4">
-        <div class="gs-feature-card">
-          <div class="gs-feature-icon"><i class="bi bi-people-fill"></i></div>
-          <h4>Find Teammates</h4>
-          <p>Connect with fellow student developers whose skills and ambitions align with your project goals.</p>
+        <div class="feature-block h-100 p-4 border rounded-2 bg-card">
+          <div class="feature-icon mb-3 text-primary"><i class="bi bi-search fs-4"></i></div>
+          <h3 class="h6 fw-semibold mb-2">Weighted Project Discovery</h3>
+          <p class="text-secondary small mb-0">
+            Search listings via natural language text indexes scored by title, description, and exact technology tags.
+          </p>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="gs-feature-card">
-          <div class="gs-feature-icon"><i class="bi bi-code-slash"></i></div>
-          <h4>Learn Modern Tech</h4>
-          <p>Gain hands-on experience building with React, Node.js, databases, and production cloud tools.</p>
+        <div class="feature-block h-100 p-4 border rounded-2 bg-card">
+          <div class="feature-icon mb-3 text-primary"><i class="bi bi-shield-check fs-4"></i></div>
+          <h3 class="h6 fw-semibold mb-2">Capacity-Guarded Teams</h3>
+          <p class="text-secondary small mb-0">
+            Atomic database guards enforce team limits during acceptance, preventing over-enrollment under concurrent traffic.
+          </p>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="gs-feature-card">
-          <div class="gs-feature-icon"><i class="bi bi-trophy-fill"></i></div>
-          <h4>Standout Portfolio</h4>
-          <p>Create meaningful, collaborative applications that genuinely impress recruiters and hiring teams.</p>
+        <div class="feature-block h-100 p-4 border rounded-2 bg-card">
+          <div class="feature-icon mb-3 text-primary"><i class="bi bi-chat-square-text fs-4"></i></div>
+          <h3 class="h6 fw-semibold mb-2">Isolated Workspaces</h3>
+          <p class="text-secondary small mb-0">
+            Chronological, role-gated discussion feeds ensure only confirmed team members and owners can coordinate project code.
+          </p>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- ================= HOW IT WORKS ================= -->
-<section class="gs-how" data-animate>
+<!-- ================= WORKFLOW ================= -->
+<section class="gs-how py-5 bg-surface-subtle border-top border-bottom">
   <div class="container">
-    <h2 class="gs-section-title">How It Works</h2>
-    <p class="gs-section-subtitle">Three straightforward steps from concept to your collaborative dream team.</p>
+    <div class="text-center mb-5 max-w-700 mx-auto">
+      <h2 class="h3 fw-semibold mb-2">How it works</h2>
+      <p class="text-secondary small">Three structured steps from initial proposal to active team coordination.</p>
+    </div>
 
-    <div class="row text-center g-4">
-
+    <div class="row g-4">
       <div class="col-md-4">
-        <div class="gs-step-card">
-          <div class="gs-step-number">I.</div>
-          <h5>Post Your Project</h5>
-          <p>Describe your idea, required technologies, desired team size, and goals.</p>
+        <div class="step-card h-100 p-4 border rounded-2 bg-card">
+          <span class="step-num font-mono text-muted mb-3 d-inline-block">01</span>
+          <h3 class="h6 fw-semibold mb-2">Pitch Architecture</h3>
+          <p class="text-secondary small mb-0">Publish your problem statement, target stack, date, and team capacity constraints.</p>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="gs-step-card">
-          <div class="gs-step-number">II.</div>
-          <h5>Review Applicants</h5>
-          <p>Students request to join. Review their profile and message, then accept members.</p>
+        <div class="step-card h-100 p-4 border rounded-2 bg-card">
+          <span class="step-num font-mono text-muted mb-3 d-inline-block">02</span>
+          <h3 class="h6 fw-semibold mb-2">Review Applications</h3>
+          <p class="text-secondary small mb-0">Evaluate student pitches and skills in an organized owner review ledger before accepting members.</p>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="gs-step-card">
-          <div class="gs-step-number">III.</div>
-          <h5>Build Together</h5>
-          <p>Collaborate with your team in discussions and ship a real-world application.</p>
+        <div class="step-card h-100 p-4 border rounded-2 bg-card">
+          <span class="step-num font-mono text-muted mb-3 d-inline-block">03</span>
+          <h3 class="h6 fw-semibold mb-2">Coordinate & Ship</h3>
+          <p class="text-secondary small mb-0">Align on tasks, architectural choices, and repository milestones inside the private discussion board.</p>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- =================== FINAL CTA =================== -->
-<section class="gs-cta text-center" data-animate>
+<!-- ================= CALL TO ACTION ================= -->
+<section class="gs-cta py-5 text-center">
   <div class="container">
-    <div class="gs-cta-inner">
-      <h2 class="fw-bold mb-3">Ready to Start Building?</h2>
-      <p class="mb-4">
-        Join <%= stats.totalUsers %>+ student developers already collaborating and publishing real projects.
+    <div class="max-w-600 mx-auto py-4">
+      <h2 class="h3 fw-semibold mb-2">Start building with fellow students</h2>
+      <p class="text-secondary small mb-4">
+        Explore active projects or pitch your own idea to assemble an engineering team today.
       </p>
-      <a href="/signup" class="btn btn-primary btn-lg px-5 py-3">
-        Join Project Hub &rarr;
-      </a>
-      <div class="mt-3">
-        <a href="/projects" class="gs-cta-link">Browse the project index first</a>
+      <div class="d-flex justify-content-center gap-3">
+        <a href="/projects" class="btn btn-primary px-4 py-2">
+          Explore Projects
+        </a>
+        <% if (!currentUser) { %>
+          <a href="/signup" class="btn btn-outline-secondary px-4 py-2">
+            Create Account
+          </a>
+        <% } %>
       </div>
     </div>
   </div>
 </section>
-
-<script>
-  // Scroll-reveal: add .gs-visible when section enters the viewport
-  const gsObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('gs-visible');
-        gsObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  document.querySelectorAll('[data-animate]').forEach(el => gsObserver.observe(el));
-</script>

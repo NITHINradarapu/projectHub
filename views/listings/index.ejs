@@ -1,23 +1,23 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="container">
+<div class="container py-4">
   <!-- ===== Header ===== -->
-  <div class="page-header">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-      <h1><i class="bi bi-grid-3x3-gap"></i> All Projects</h1>
-      <% if (currentUser) { %>
-        <a href="/projects/new" class="btn btn-primary" aria-label="Create a new project">
-          <i class="bi bi-plus-circle" aria-hidden="true"></i> Add New Project
-        </a>
-      <% } %>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-semibold mb-1 text-primary">Project Directory</h1>
+      <p class="text-secondary small mb-0">Discover campus projects, review required skills, and join teams.</p>
     </div>
+    <% if (currentUser) { %>
+      <a href="/projects/new" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" aria-label="Create a new project">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <span>New Project</span>
+      </a>
+    <% } %>
   </div>
 
-  <!-- ===== Search & Filter Bar ===== -->
-  <div class="search-filter-bar mb-4">
-    <!-- Search Input -->
-    <form action="/projects" method="GET" class="search-form" id="searchForm">
-      <!-- Preserve active filters when searching -->
+  <!-- ===== Search & Filter Console ===== -->
+  <div class="filter-console border rounded-2 p-3 mb-4 bg-surface shadow-sm">
+    <form action="/projects" method="GET" class="search-form mb-3" id="searchForm">
       <% if (currentFilter !== 'all') { %>
         <input type="hidden" name="filter" value="<%= currentFilter %>">
       <% } %>
@@ -28,121 +28,109 @@
         <input type="hidden" name="sort" value="<%= currentSort %>">
       <% } %>
       
-      <div class="search-input-wrapper">
-        <i class="bi bi-search search-icon" aria-hidden="true"></i>
+      <div class="input-group">
+        <span class="input-group-text bg-card border-end-0 text-muted">
+          <i class="bi bi-search" aria-hidden="true"></i>
+        </span>
         <input 
           type="text" 
           name="search" 
-          class="form-control search-input" 
-          placeholder="Search projects by title, description, or tech..." 
+          class="form-control border-start-0 ps-1" 
+          placeholder="Search projects by keyword, technology, or title..." 
           value="<%= searchQuery %>"
           aria-label="Search projects"
           autocomplete="off"
         >
         <% if (searchQuery) { %>
-          <a href="/projects<%= currentFilter !== 'all' ? '?filter=' + currentFilter : '' %><%= currentTech ? (currentFilter !== 'all' ? '&' : '?') + 'tech=' + currentTech : '' %>" class="search-clear" aria-label="Clear search">
-            <i class="bi bi-x-circle"></i>
+          <a href="/projects<%= currentFilter !== 'all' ? '?filter=' + currentFilter : '' %><%= currentTech ? (currentFilter !== 'all' ? '&' : '?') + 'tech=' + encodeURIComponent(currentTech) : '' %>" class="btn btn-outline-secondary border-start-0" aria-label="Clear search">
+            <i class="bi bi-x-lg"></i>
           </a>
         <% } %>
+        <button class="btn btn-primary" type="submit">Search</button>
       </div>
     </form>
 
-    <!-- Mobile Filter Toggle -->
-    <button class="filter-toggle-btn" type="button" id="filterToggle" aria-expanded="false" aria-controls="filterCollapse">
-      <i class="bi bi-sliders"></i>
-      <span>Filters</span>
-      <% if (currentFilter !== 'all' || currentTech) { %>
-        <span class="filter-count-badge"><%= (currentFilter !== 'all' ? 1 : 0) + (currentTech ? 1 : 0) %></span>
-      <% } %>
-      <i class="bi bi-chevron-down filter-toggle-chevron"></i>
-    </button>
-
-    <!-- Collapsible Filter Section -->
-    <div class="filter-collapse" id="filterCollapse">
-
     <!-- Filter Controls Row -->
-    <div class="filter-controls">
-      <!-- Status Filter Buttons -->
-      <div class="filter-group">
-        <span class="filter-label"><i class="bi bi-funnel"></i> Status</span>
-        <div class="filter-pills">
-          <%
-            function buildUrl(params) {
-              const base = {
-                filter: currentFilter,
-                tech: currentTech
-              };
-              if (searchQuery) base.search = searchQuery;
-              if (currentSort && currentSort !== 'newest' && currentSort !== 'relevance') base.sort = currentSort;
-              if (typeof currentPage !== 'undefined' && currentPage > 1) base.page = currentPage;
-              
-              if (params.filter !== undefined || params.tech !== undefined || params.search !== undefined || params.sort !== undefined) {
-                delete base.page;
-              }
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <%
+        function buildUrl(params) {
+          const base = {
+            filter: currentFilter,
+            tech: currentTech
+          };
+          if (searchQuery) base.search = searchQuery;
+          if (currentSort && currentSort !== 'newest' && currentSort !== 'relevance') base.sort = currentSort;
+          if (typeof currentPage !== 'undefined' && currentPage > 1) base.page = currentPage;
+          
+          if (params.filter !== undefined || params.tech !== undefined || params.search !== undefined || params.sort !== undefined) {
+            delete base.page;
+          }
 
-              const merged = { ...base, ...params };
-              if (merged.filter === 'all') delete merged.filter;
-              if (!merged.tech) delete merged.tech;
-              if (merged.page === 1 || !merged.page) delete merged.page;
-              const qs = Object.entries(merged).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
-              return '/projects' + (qs ? '?' + qs : '');
-            }
-          %>
-          <a href="<%= buildUrl({ filter: 'all', tech: currentTech }) %>" 
-             class="filter-pill <%= currentFilter === 'all' ? 'active' : '' %>">
-            <i class="bi bi-grid-3x3-gap"></i> All
-          </a>
-          <a href="<%= buildUrl({ filter: 'open', tech: currentTech }) %>" 
-             class="filter-pill filter-pill-success <%= currentFilter === 'open' ? 'active' : '' %>">
-            <i class="bi bi-door-open"></i> Open
-          </a>
-          <a href="<%= buildUrl({ filter: 'full', tech: currentTech }) %>" 
-             class="filter-pill filter-pill-muted <%= currentFilter === 'full' ? 'active' : '' %>">
-            <i class="bi bi-people-fill"></i> Full
-          </a>
-        </div>
+          const merged = { ...base, ...params };
+          if (merged.filter === 'all') delete merged.filter;
+          if (!merged.tech) delete merged.tech;
+          if (merged.page === 1 || !merged.page) delete merged.page;
+          const qs = Object.entries(merged).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+          return '/projects' + (qs ? '?' + qs : '');
+        }
+      %>
+
+      <!-- Segmented Status Control -->
+      <div class="btn-group btn-group-sm" role="group" aria-label="Filter by team status">
+        <a href="<%= buildUrl({ filter: 'all', tech: currentTech }) %>" 
+           class="btn <%= currentFilter === 'all' ? 'btn-secondary text-white' : 'btn-outline-secondary' %>">
+          All
+        </a>
+        <a href="<%= buildUrl({ filter: 'open', tech: currentTech }) %>" 
+           class="btn <%= currentFilter === 'open' ? 'btn-secondary text-white' : 'btn-outline-secondary' %>">
+          Recruiting
+        </a>
+        <a href="<%= buildUrl({ filter: 'full', tech: currentTech }) %>" 
+           class="btn <%= currentFilter === 'full' ? 'btn-secondary text-white' : 'btn-outline-secondary' %>">
+          Team Full
+        </a>
       </div>
 
       <!-- Sort Dropdown -->
-      <div class="filter-group">
-        <span class="filter-label"><i class="bi bi-arrow-down-up"></i> Sort</span>
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small font-mono">Sort:</span>
         <div class="dropdown">
-          <button class="btn btn-sm btn-outline-secondary dropdown-toggle sort-dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle font-mono" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             <% if (currentSort === 'relevance') { %>
-              <i class="bi bi-stars"></i> Relevance
+              Relevance
             <% } else if (currentSort === 'oldest') { %>
-              <i class="bi bi-sort-up"></i> Oldest First
+              Oldest
             <% } else if (currentSort === 'team-size') { %>
-              <i class="bi bi-people"></i> Team Size
+              Team Size
             <% } else { %>
-              <i class="bi bi-sort-down"></i> Newest First
+              Newest
             <% } %>
           </button>
-          <ul class="dropdown-menu">
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
             <% if (searchQuery) { %>
               <li>
-                <a class="dropdown-item <%= currentSort === 'relevance' ? 'active' : '' %>" 
+                <a class="dropdown-item small <%= currentSort === 'relevance' ? 'active' : '' %>" 
                    href="<%= buildUrl({ sort: 'relevance', filter: currentFilter, tech: currentTech }) %>">
-                  <i class="bi bi-stars"></i> Relevance
+                  Relevance
                 </a>
               </li>
             <% } %>
             <li>
-              <a class="dropdown-item <%= currentSort === 'newest' ? 'active' : '' %>" 
+              <a class="dropdown-item small <%= currentSort === 'newest' ? 'active' : '' %>" 
                  href="<%= buildUrl({ sort: 'newest', filter: currentFilter, tech: currentTech }) %>">
-                <i class="bi bi-sort-down"></i> Newest First
+                Newest
               </a>
             </li>
             <li>
-              <a class="dropdown-item <%= currentSort === 'oldest' ? 'active' : '' %>" 
+              <a class="dropdown-item small <%= currentSort === 'oldest' ? 'active' : '' %>" 
                  href="<%= buildUrl({ sort: 'oldest', filter: currentFilter, tech: currentTech }) %>">
-                <i class="bi bi-sort-up"></i> Oldest First
+                Oldest
               </a>
             </li>
             <li>
-              <a class="dropdown-item <%= currentSort === 'team-size' ? 'active' : '' %>" 
+              <a class="dropdown-item small <%= currentSort === 'team-size' ? 'active' : '' %>" 
                  href="<%= buildUrl({ sort: 'team-size', filter: currentFilter, tech: currentTech }) %>">
-                <i class="bi bi-people"></i> Team Size
+                Team Size
               </a>
             </li>
           </ul>
@@ -150,18 +138,18 @@
       </div>
     </div>
 
-    <!-- Tech Stack Filter Pills -->
+    <!-- Tech Stack Filter Pills Rack -->
     <% if (techOptions && techOptions.length > 0) { %>
-      <div class="tech-filter-section">
-        <span class="filter-label"><i class="bi bi-code-slash"></i> Tech Stack</span>
-        <div class="tech-filter-pills">
+      <div class="tech-filter-rack mt-3 pt-3 border-top">
+        <div class="d-flex align-items-center flex-wrap gap-1">
+          <span class="text-muted small font-mono me-2">Tech:</span>
           <a href="<%= buildUrl({ filter: currentFilter, tech: '' }) %>" 
-             class="tech-filter-pill <%= !currentTech ? 'active' : '' %>">
-            All Tech
+             class="tech-filter-tag <%= !currentTech ? 'active' : '' %>">
+            all
           </a>
           <% techOptions.forEach(t => { %>
             <a href="<%= buildUrl({ filter: currentFilter, tech: t }) %>" 
-               class="tech-filter-pill <%= currentTech === t ? 'active' : '' %>">
+               class="tech-filter-tag <%= currentTech === t ? 'active' : '' %>">
               <%= t %>
             </a>
           <% }) %>
@@ -169,126 +157,104 @@
       </div>
     <% } %>
 
-    <!-- Active Filters Summary + Result Count -->
-    <div class="search-summary">
-      <span class="result-count">
-        <strong><%= totalResults %></strong> project<%= totalResults !== 1 ? 's' : '' %> found
-      </span>
+    <!-- Active Filters & Result Count -->
+    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 text-muted small font-mono">
+      <span><%= totalResults %> project<%= totalResults !== 1 ? 's' : '' %> listed</span>
       <% if (searchQuery || currentTech || currentFilter !== 'all') { %>
-        <div class="active-filters">
+        <div class="d-flex align-items-center gap-2">
           <% if (searchQuery) { %>
-            <span class="active-filter-tag">
-              <i class="bi bi-search"></i> "<%= searchQuery %>"
-              <a href="<%= buildUrl({ filter: currentFilter, tech: currentTech }) %>" class="remove-filter" aria-label="Remove search filter">
-                <i class="bi bi-x"></i>
-              </a>
-            </span>
+            <span class="badge bg-surface-subtle text-muted border">query: <%= searchQuery %></span>
           <% } %>
           <% if (currentTech) { %>
-            <span class="active-filter-tag">
-              <i class="bi bi-code-slash"></i> <%= currentTech %>
-              <a href="<%= buildUrl({ filter: currentFilter, tech: '' }) %>" class="remove-filter" aria-label="Remove tech filter">
-                <i class="bi bi-x"></i>
-              </a>
-            </span>
+            <span class="badge bg-surface-subtle text-muted border">stack: <%= currentTech %></span>
           <% } %>
           <% if (currentFilter !== 'all') { %>
-            <span class="active-filter-tag">
-              <i class="bi bi-funnel"></i> <%= currentFilter === 'open' ? 'Open' : 'Full' %>
-              <a href="<%= buildUrl({ filter: 'all', tech: currentTech }) %>" class="remove-filter" aria-label="Remove status filter">
-                <i class="bi bi-x"></i>
-              </a>
-            </span>
+            <span class="badge bg-surface-subtle text-muted border">status: <%= currentFilter %></span>
           <% } %>
-          <a href="/projects" class="clear-all-filters">Clear all</a>
+          <a href="/projects" class="text-decoration-none text-danger small ms-1">Reset</a>
         </div>
       <% } %>
     </div>
-
-    </div><!-- /.filter-collapse -->
   </div>
 
   <!-- ===== Project Cards ===== -->
   <% if (allProjects.length === 0) { %>
-    <div class="row">
-      <div class="col-12">
-        <div class="no-results-card">
-          <div class="no-results-icon">
-            <i class="bi bi-search"></i>
-          </div>
-          <h3>No projects found</h3>
-          <% if (searchQuery || currentTech) { %>
-            <p>Try adjusting your search or filters to find what you're looking for.</p>
-            <a href="/projects" class="btn btn-primary btn-sm">
-              <i class="bi bi-arrow-counterclockwise"></i> Clear All Filters
-            </a>
-          <% } else { %>
-            <p>Start building your portfolio by creating your first project.</p>
-            <a href="/projects/new" class="btn btn-primary btn-sm">
-              <i class="bi bi-plus-circle"></i> Create Your First Project
-            </a>
-          <% } %>
-        </div>
-      </div>
+    <div class="empty-state border rounded-2 p-5 text-center bg-card">
+      <i class="bi bi-folder-x fs-1 text-muted mb-3 d-block"></i>
+      <h3 class="h5 fw-semibold mb-1">No matching projects</h3>
+      <p class="text-secondary small mb-3">Adjust your search terms or filter constraints to see available listings.</p>
+      <a href="/projects" class="btn btn-outline-secondary btn-sm">Clear All Filters</a>
     </div>
   <% } else { %>
     <div class="row g-4">
       <% for (let project of allProjects) { %>
         <div class="col-12 col-md-6 col-lg-4">
-          <article class="card project-card h-100" role="article" aria-labelledby="project-<%= project._id %>">
-            <div class="card-body d-flex flex-column">
-              <div class="d-flex justify-content-between align-items-start mb-2">
-                <h3 class="card-title h5 mb-0" id="project-<%= project._id %>">
-                  <a href="/projects/<%= project._id %>" class="text-decoration-none text-dark"><%= project.title %></a>
-                </h3>
+          <article class="card project-card h-100 border rounded-2 bg-card shadow-sm" role="article" aria-labelledby="project-<%= project._id %>">
+            <div class="card-body d-flex flex-column p-4">
+              <!-- Header -->
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <h2 class="card-title h6 fw-semibold mb-0" id="project-<%= project._id %>">
+                  <a href="/projects/<%= project._id %>" class="text-decoration-none text-primary card-title-link">
+                    <%= project.title %>
+                  </a>
+                </h2>
                 <% if (project.isTeamFull) { %>
-                  <span class="status-badge badge-full"><span aria-hidden="true">✦ </span>Full</span>
+                  <span class="capacity-pill pill-full font-mono flex-shrink-0" title="Team is full">
+                    <i class="bi bi-circle"></i> full
+                  </span>
                 <% } else { %>
-                  <span class="status-badge badge-open"><span aria-hidden="true">✦ </span><%= project.currentTeamSize %>/<%= project.maxTeamSize %></span>
+                  <span class="capacity-pill pill-recruiting font-mono flex-shrink-0" title="Spots available">
+                    <i class="bi bi-dot"></i> <%= project.currentTeamSize %>/<%= project.maxTeamSize %>
+                  </span>
                 <% } %>
               </div>
-              <p class="card-text text-truncate-3"><%= project.description %></p>
+
+              <!-- Description -->
+              <p class="card-text text-secondary small text-truncate-3 mb-3" style="line-height: 1.5;">
+                <%= project.description %>
+              </p>
               
+              <!-- Tech Stack Tags -->
               <% if (project.techStack && project.techStack.length > 0) { %>
-                <div class="mb-3" role="list" aria-label="Technologies used">
+                <div class="d-flex flex-wrap gap-1 mb-3 mt-auto" role="list" aria-label="Technologies used">
                   <% project.techStack.forEach(tech => { %>
-                    <a href="/projects?tech=<%= encodeURIComponent(tech) %>" class="tech-badge" role="listitem" title="Filter by <%= tech %>"><%= tech %></a>
+                    <a href="/projects?tech=<%= encodeURIComponent(tech) %>" class="tech-tag" role="listitem">
+                      <%= tech %>
+                    </a>
                   <% }) %>
                 </div>
               <% } %>
               
-              <div class="mt-auto">
-                <% if (project.owner) { %>
-                  <p class="card-meta mb-1">
-                    <i class="bi bi-person-circle" aria-hidden="true"></i> 
-                    <strong>Owner:</strong> <%= project.owner.username %>
-                  </p>
-                <% } %>
-                <p class="card-meta mb-0">
-                  <i class="bi bi-calendar" aria-hidden="true"></i> 
-                  <time datetime="<%= project.date.toISOString() %>">
-                    <%= project.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %>
-                  </time>
-                </p>
+              <!-- Footer Meta -->
+              <div class="pt-3 border-top d-flex justify-content-between align-items-center text-muted small font-mono mt-auto">
+                <span class="d-inline-flex align-items-center gap-1">
+                  <i class="bi bi-person text-secondary"></i>
+                  <span><%= project.owner ? project.owner.username : 'unknown' %></span>
+                </span>
+                <time datetime="<%= project.date.toISOString() %>">
+                  <%= project.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                </time>
               </div>
             </div>
-            <div class="card-footer">
-              <div class="d-flex gap-2 flex-wrap">
-                <a href="/projects/<%= project._id %>" class="btn btn-info btn-sm" aria-label="View <%= project.title %>">
-                  <i class="bi bi-eye" aria-hidden="true"></i> View
-                </a>
-                <% if (currentUser && project.owner && project.owner._id.toString() === currentUser._id.toString()) { %>
-                  <a href="/projects/<%= project._id %>/edit" class="btn btn-warning btn-sm" aria-label="Edit <%= project.title %>">
-                    <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+
+            <!-- Card Actions -->
+            <div class="card-footer bg-surface-subtle px-4 py-2 border-top d-flex justify-content-between align-items-center">
+              <a href="/projects/<%= project._id %>" class="btn btn-outline-primary btn-sm px-3" aria-label="View <%= project.title %>">
+                View Project
+              </a>
+              <% if (currentUser && project.owner && project.owner._id.toString() === currentUser._id.toString()) { %>
+                <div class="d-flex gap-2">
+                  <a href="/projects/<%= project._id %>/edit" class="btn btn-outline-secondary btn-sm" aria-label="Edit <%= project.title %>" title="Edit">
+                    <i class="bi bi-pencil"></i>
                   </a>
-                  <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this project?');">
+                  <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete this project? This cannot be undone.');">
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <button class="btn btn-danger btn-sm" type="submit" aria-label="Delete <%= project.title %>">
-                      <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                    <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Delete <%= project.title %>" title="Delete">
+                      <i class="bi bi-trash"></i>
                     </button>
                   </form>
-                <% } %>
-              </div>
+                </div>
+              <% } %>
             </div>
           </article>
         </div>
@@ -297,11 +263,11 @@
 
     <!-- ===== Pagination ===== -->
     <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
-      <nav aria-label="Projects page navigation" class="mt-4">
-        <ul class="pagination justify-content-center">
+      <nav aria-label="Projects page navigation" class="mt-5">
+        <ul class="pagination pagination-sm justify-content-center font-mono">
           <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
             <a class="page-link" href="<%= buildUrl({ page: currentPage - 1 }) %>" aria-label="Previous">
-              <span aria-hidden="true">&laquo; Previous</span>
+              &larr; Prev
             </a>
           </li>
 
@@ -313,7 +279,7 @@
 
           <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
             <a class="page-link" href="<%= buildUrl({ page: currentPage + 1 }) %>" aria-label="Next">
-              <span aria-hidden="true">Next &raquo;</span>
+              Next &rarr;
             </a>
           </li>
         </ul>
@@ -322,24 +288,3 @@
 
   <% } %>
 </div>
-
-<script>
-  // Mobile filter toggle
-  const filterToggle = document.getElementById('filterToggle');
-  const filterCollapse = document.getElementById('filterCollapse');
-  if (filterToggle && filterCollapse) {
-    // Auto-open on mobile if filters are active
-    <% if (currentFilter !== 'all' || currentTech || searchQuery) { %>
-      if (window.innerWidth <= 768) {
-        filterCollapse.classList.add('open');
-        filterToggle.classList.add('open');
-        filterToggle.setAttribute('aria-expanded', 'true');
-      }
-    <% } %>
-    filterToggle.addEventListener('click', () => {
-      const isOpen = filterCollapse.classList.toggle('open');
-      filterToggle.classList.toggle('open', isOpen);
-      filterToggle.setAttribute('aria-expanded', isOpen);
-    });
-  }
-</script>

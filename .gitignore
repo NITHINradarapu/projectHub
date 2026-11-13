@@ -33,3 +33,6 @@ pids/
 # Build files
 dist/
 build/
+
+# Local AI agent skills
+.agents/

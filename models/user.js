@@ -38,7 +38,7 @@ UserSchema.post("save", async function () {
     await LifetimeStats.findOneAndUpdate(
       {},
       { $inc: { totalUsers: 1 } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     );
   } catch (err) {
     console.error("Error updating LifetimeStats (User):", err.message);
