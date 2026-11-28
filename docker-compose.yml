@@ -1,0 +1,48 @@
+services:
+  # ProjectHub Web Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: projecthub-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - SESSION_SECRET=${SESSION_SECRET:-projecthub_secure_session_secret_change_me}
+      # If using local MongoDB container, defaults to service name 'mongo'
+      # Can be overridden by MONGO_URL in .env to use MongoDB Atlas
+      - MONGO_URL=${MONGO_URL:-mongodb://mongo:27017/projectHub}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - projecthub-network
+
+  # MongoDB Container (Out-of-the-box local database)
+  mongo:
+    image: mongo:7.0
+    container_name: projecthub-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - projecthub-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  mongo-data:
+    driver: local
+
+networks:
+  projecthub-network:
+    driver: bridge

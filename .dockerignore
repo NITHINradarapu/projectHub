@@ -1,0 +1,27 @@
+# Dependencies
+node_modules
+npm-debug.log*
+
+# Git
+.git
+.gitignore
+
+# Environment variables & local secrets
+.env
+.env.*
+!.env.example
+
+# IDE & Editor files
+.vscode
+.idea
+*.swp
+*.swo
+
+# Test & Agent artifacts
+tests
+coverage
+.agents
+
+# OS generated files
+.DS_Store
+Thumbs.db

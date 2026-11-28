@@ -16,6 +16,7 @@ Project Hub is a collaborative workspace and discovery platform where students a
 - [API Endpoints Overview](#-api-endpoints-overview)
 - [Challenges Faced & Solutions](#-challenges-faced--solutions)
 - [Installation & Local Setup](#-installation--local-setup)
+- [Running with Docker 🐳](#-running-with-docker-)
 - [Testing Suite](#-testing-suite)
 - [License & Author](#-license--author)
 
@@ -295,6 +296,56 @@ erDiagram
 
 6. **Access the App:**
    Open [http://localhost:3000](http://localhost:3000) in your web browser.
+
+---
+
+## 🐳 Running with Docker
+
+You can run Project Hub completely containerized with Docker & Docker Compose (no local Node.js or MongoDB installation required).
+
+### Option A: Complete Stack (App + Local MongoDB)
+
+Start both the Project Hub application and a MongoDB database container with a single command:
+
+```bash
+docker compose up --build
+```
+
+- Web App: [http://localhost:3000](http://localhost:3000)
+- Database: Automatically created and stored in a persistent Docker volume (`mongo-data`).
+
+To run in the background (detached mode):
+```bash
+docker compose up -d
+```
+
+To stop containers:
+```bash
+docker compose down
+```
+
+### Option B: Development Mode (Hot Reloading)
+
+To develop inside Docker with live file reloading (via Nodemon volume mounts):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+```
+
+### Option C: Build & Run App Only (e.g. Using MongoDB Atlas)
+
+If using Dockerfile directly with an external database:
+
+```bash
+# Build the Docker image
+docker build -t projecthub .
+
+# Run the container
+docker run -p 3000:3000 \
+  -e MONGO_URL="your_mongodb_connection_string" \
+  -e SESSION_SECRET="your_session_secret" \
+  projecthub
+```
 
 ---
 
