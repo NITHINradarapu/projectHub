@@ -12,9 +12,8 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - SESSION_SECRET=${SESSION_SECRET:-projecthub_secure_session_secret_change_me}
-      # If using local MongoDB container, defaults to service name 'mongo'
-      # Can be overridden by MONGO_URL in .env to use MongoDB Atlas
-      - MONGO_URL=${MONGO_URL:-mongodb://mongo:27017/projectHub}
+      # Connects to the local 'mongo' container by default, or an external URL if specified
+      - MONGO_URL=${DOCKER_MONGO_URL:-${MONGO_URL:-mongodb://mongo:27017/projectHub}}
     depends_on:
       mongo:
         condition: service_healthy
