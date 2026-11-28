@@ -1,9 +1,8 @@
 const express = require("express");
 const router = express.Router();
-const mongoose = require("mongoose");
 const Project = require("../models/project");
 const { projectSchema } = require("../schemas");
-const { isLoggedIn, isOwner } = require("../middleware");
+const { isLoggedIn, isOwner, validateIdParam } = require("../middleware");
 const EnrollmentRequest = require("../models/enrollmentRequest");
 const Message = require("../models/message");
 const enrollmentRoutes = require("./enrollments");
@@ -19,14 +18,40 @@ const validateProject = (req, res, next) => {
     req.flash("error", msg);
     return res.redirect(req.get("Referer") || "/projects/new");
   }
+
+  // Normalise the tech stack here so create and update share the same rules,
+  // and bad input becomes a flash message instead of a Mongoose error (500).
+  const techStack = parseTechStack(req.body.project.techStack);
+  let techError = null;
+  if (techStack.length === 0) {
+    techError = "Please add at least one technology to the tech stack";
+  } else if (techStack.length > 20) {
+    techError = "Tech stack can have at most 20 items";
+  } else if (techStack.some((t) => t.length > 50)) {
+    techError = "Each tech stack item must be 50 characters or fewer";
+  }
+  if (techError) {
+    req.flash("error", techError);
+    return res.redirect(req.get("Referer") || "/projects/new");
+  }
+  req.body.project.techStack = techStack;
   next();
 };
+
+// Reject malformed project ids for every /projects/:id route (including the
+// nested enrollment and discussion routers) before any handler runs.
+router.param("id", validateIdParam("project"));
 
 // READ - Index route that shows all projects
 router.get(
   "/",
   wrapAsync(async (req, res) => {
-    const { filter, search, tech, sort } = req.query;
+    // Query params can arrive as arrays (?search=a&search=b); only accept strings
+    const str = (v) => (typeof v === "string" ? v : "");
+    const filter = str(req.query.filter);
+    const search = str(req.query.search);
+    const tech = str(req.query.tech);
+    const sort = str(req.query.sort);
 
     // --- Build MongoDB query ---
     let query = {};
@@ -182,8 +207,7 @@ router.post(
   isLoggedIn,
   validateProject,
   wrapAsync(async (req, res) => {
-    const projectData = req.body.project;
-    projectData.techStack = parseTechStack(projectData.techStack);
+    const projectData = req.body.project; // techStack already parsed by validateProject
     const newProject = new Project(projectData);
     newProject.owner = req.user._id;
     await newProject.save();
@@ -197,12 +221,6 @@ router.get(
   "/:id",
   wrapAsync(async (req, res) => {
     const { id } = req.params;
-
-    // Validate MongoDB ObjectId to avoid CastError on invalid IDs
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      req.flash("error", "Invalid project ID!");
-      return res.redirect("/projects");
-    }
 
     const project = await Project.findById(id)
       .populate("owner")
@@ -265,11 +283,22 @@ router.put(
     delete projectData.owner;
     delete projectData.teamMembers;
 
-    projectData.techStack = parseTechStack(projectData.techStack);
+    // The team can't be shrunk below the people already on it (owner + members)
+    if (projectData.maxTeamSize !== undefined) {
+      const existing = await Project.findById(id).select("teamMembers");
+      const currentTeamSize = existing ? 1 + existing.teamMembers.length : 1;
+      if (Number(projectData.maxTeamSize) < currentTeamSize) {
+        req.flash(
+          "error",
+          `Max team size can't be less than the current team (${currentTeamSize}). Remove members first.`,
+        );
+        return res.redirect(`/projects/${id}/edit`);
+      }
+    }
 
     const updatedProject = await Project.findByIdAndUpdate(id, projectData, {
       runValidators: true,
-      new: true,
+      returnDocument: 'after',
     });
 
     if (!updatedProject) {

@@ -1,65 +1,62 @@
 <% layout("/layouts/minimal") %>
 
-<div class="auth-page">
+<div class="auth-page py-5">
   <div class="container">
     <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+      <div class="col-12 col-md-7 col-lg-5 col-xl-4">
 
-        <div class="auth-brand">
-          <a href="/" class="text-decoration-none d-inline-block" aria-label="Project Hub home">
-            <i class="bi bi-rocket-takeoff" aria-hidden="true"></i>
+        <div class="text-center mb-4">
+          <a href="/" class="d-inline-flex align-items-center justify-content-center p-2 rounded-2 bg-primary text-white mb-3 text-decoration-none shadow-sm" aria-label="Project Hub home" style="width: 44px; height: 44px;">
+            <i class="bi bi-terminal-fill fs-5" aria-hidden="true"></i>
           </a>
-          <h2>Welcome Back</h2>
-          <p>Sign in to continue to Project Hub</p>
+          <h1 class="h4 fw-semibold mb-1 text-primary">Sign in to Project Hub</h1>
+          <p class="text-secondary small mb-0">Collaborative engineering platform for students</p>
         </div>
 
         <!-- Login Card -->
-        <div class="card auth-card">
-          <div class="card-body">
-            <form action="/login" method="POST" class="needs-validation" novalidate>
-              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-              <div class="mb-4">
-                <label for="username" class="form-label auth-label">Username</label>
-                <div class="input-group input-group-lg auth-input-group">
-                  <span class="input-group-text border-end-0 text-muted ps-3">
-                    <i class="bi bi-person"></i>
-                  </span>
-                  <input type="text" class="form-control border-start-0 ps-2" id="username"
-                    name="username" placeholder="Enter your username" required autofocus>
-                  <div class="invalid-feedback">Please enter your username.</div>
-                </div>
-              </div>
+        <div class="card border rounded-2 bg-card p-4 shadow-sm">
+          <form action="/login" method="POST" class="needs-validation" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-              <div class="mb-4">
-                <label for="password" class="form-label auth-label">Password</label>
-                <div class="input-group input-group-lg auth-input-group">
-                  <span class="input-group-text border-end-0 text-muted ps-3">
-                    <i class="bi bi-lock-fill"></i>
-                  </span>
-                  <input type="password" class="form-control border-start-0 ps-2" id="password"
-                    name="password" placeholder="Enter your password" required>
-                  <div class="invalid-feedback">Please enter your password.</div>
-                </div>
+            <div class="mb-3">
+              <label for="username" class="form-label small fw-medium text-secondary">Username</label>
+              <div class="input-group">
+                <span class="input-group-text bg-surface-subtle border-end-0 text-muted">
+                  <i class="bi bi-person"></i>
+                </span>
+                <input type="text" class="form-control border-start-0 ps-1" id="username"
+                  name="username" placeholder="Username" required autofocus>
+                <div class="invalid-feedback font-mono small">Please enter your username.</div>
               </div>
+            </div>
 
-              <div class="d-grid">
-                <button type="submit" class="btn btn-primary btn-lg auth-submit shadow-sm">
-                  Sign In <i class="bi bi-arrow-right ms-2"></i>
-                </button>
+            <div class="mb-4">
+              <label for="password" class="form-label small fw-medium text-secondary">Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-surface-subtle border-end-0 text-muted">
+                  <i class="bi bi-lock"></i>
+                </span>
+                <input type="password" class="form-control border-start-0 ps-1" id="password"
+                  name="password" placeholder="Password" required>
+                <div class="invalid-feedback font-mono small">Please enter your password.</div>
               </div>
-            </form>
-          </div>
-          <div class="card-footer">
-            <p class="mb-0 text-muted small">
-              Don't have an account?
-              <a href="/signup" class="text-decoration-none fw-bold text-primary">Create Account</a>
-            </p>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+              Sign In
+            </button>
+          </form>
+
+          <div class="pt-3 border-top mt-4 text-center">
+            <span class="text-muted small">New to Project Hub?</span>
+            <a href="/signup" class="text-decoration-none fw-medium small ms-1 text-primary">Create an account</a>
           </div>
         </div>
 
         <!-- Footer text -->
-        <div class="auth-footer mt-3 text-center">
-          <a href="/about" class="text-muted small text-decoration-none">About Project Hub</a>
+        <div class="mt-4 text-center font-mono small text-muted">
+          <a href="/projects" class="text-muted text-decoration-none me-3">Browse Projects</a>
+          <a href="/about" class="text-muted text-decoration-none">Architecture</a>
         </div>
 
       </div>

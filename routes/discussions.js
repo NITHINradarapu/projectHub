@@ -2,8 +2,10 @@ const express = require("express");
 const router = express.Router({ mergeParams: true }); // mergeParams to access :id from parent
 const Message = require("../models/message");
 const Project = require("../models/project");
-const { isLoggedIn, isOwnerOrMember } = require("../middleware");
+const { isLoggedIn, isOwnerOrMember, validateIdParam } = require("../middleware");
 const wrapAsync = require("../utils/wrapAsync");
+
+router.param("messageId", validateIdParam("message"));
 
 // GET /projects/:id/discussion - Show discussion page
 const DISCUSSION_LIMIT = 30;
@@ -51,7 +53,7 @@ router.post(
     const { id } = req.params;
     const { content } = req.body;
 
-    if (!content || !content.trim()) {
+    if (typeof content !== "string" || !content.trim()) {
       req.flash("error", "Message cannot be empty!");
       return res.redirect(`/projects/${id}/discussion`);
     }

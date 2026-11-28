@@ -1,0 +1,19 @@
+# Development override configuration
+# Run using: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: projecthub-app-dev
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - SESSION_SECRET=${SESSION_SECRET:-dev_secret_key_12345}
+      - MONGO_URL=${MONGO_URL:-mongodb://mongo:27017/projectHub}
+    # Mount workspace files into container for live reload
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    command: ["npm", "run", "dev"]

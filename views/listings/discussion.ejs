@@ -3,19 +3,16 @@
 <%
   const isOwner = currentUser && project.owner && project.owner.equals(currentUser._id);
   
-  // Helper: get initials from username
   function getInitials(username) {
     return username ? username.slice(0, 2).toUpperCase() : '??';
   }
 
-  // Helper: format time
   function formatTime(date) {
     return new Date(date).toLocaleTimeString('en-US', { 
       hour: 'numeric', minute: '2-digit', hour12: true 
     });
   }
 
-  // Helper: format date header
   function formatDateHeader(date) {
     const d = new Date(date);
     const today = new Date();
@@ -24,117 +21,114 @@
     
     if (d.toDateString() === today.toDateString()) return 'Today';
     if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
-    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   }
 %>
 
-<div class="container mt-4">
-  <div class="row">
-    <div class="col-12 col-lg-10 offset-lg-1 col-xl-8 offset-xl-2">
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-9">
       
       <!-- Header -->
-      <div class="discussion-header">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="border rounded-2 bg-card p-3 shadow-sm mb-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-2 border-bottom">
           <div>
-            <a href="/projects/<%= project._id %>" class="text-decoration-none discussion-back-link">
-              <i class="bi bi-arrow-left"></i> <%= project.title %>
+            <a href="/projects/<%= project._id %>" class="text-decoration-none text-muted small font-mono d-inline-flex align-items-center gap-1 mb-1">
+              <i class="bi bi-arrow-left"></i>
+              <span><%= project.title %></span>
             </a>
-            <h1 class="h3 mt-2 mb-0">
-              <i class="bi bi-chat-dots"></i> Team Discussion
-            </h1>
+            <h1 class="h5 fw-semibold mb-0 text-primary">Team Discussion Space</h1>
           </div>
-          <span class="discussion-msg-count">
-            <i class="bi bi-chat-square-text"></i> <%= messages.length %> message<%= messages.length !== 1 ? 's' : '' %> (page <%= currentPage %> of <%= totalPages %>)
+          <span class="text-muted small font-mono">
+            <%= messages.length %> message<%= messages.length !== 1 ? 's' : '' %> &bull; page <%= currentPage %> of <%= totalPages %>
           </span>
         </div>
         
         <!-- Team members strip -->
-        <div class="discussion-team-strip mt-3">
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            <span class="discussion-team-label">
-              <i class="bi bi-people-fill"></i> In this conversation:
-            </span>
-            <span class="avatar-initials avatar-owner" title="<%= project.owner.username %> (Owner)">
-              <%= getInitials(project.owner.username) %>
-            </span>
+        <div class="d-flex align-items-center gap-2 flex-wrap pt-2 text-muted small font-mono">
+          <span>Active collaborators:</span>
+          <span class="badge bg-surface-subtle border text-primary" title="<%= project.owner ? project.owner.username : 'Lead' %> (Lead)">
+            <%= project.owner ? project.owner.username : 'Owner' %> (lead)
+          </span>
+          <% if (project.teamMembers && project.teamMembers.length > 0) { %>
             <% project.teamMembers.forEach(member => { %>
-              <span class="avatar-initials" title="<%= member.user.username %>">
-                <%= getInitials(member.user.username) %>
+              <span class="badge bg-surface-subtle border text-secondary" title="<%= member.user ? member.user.username : 'Member' %>">
+                <%= member.user ? member.user.username : 'Member' %>
               </span>
             <% }) %>
-          </div>
+          <% } %>
         </div>
       </div>
 
       <!-- Pagination nav -->
       <% if (totalPages > 1) { %>
-        <nav class="d-flex justify-content-center align-items-center gap-2 mb-3" aria-label="Discussion pages">
+        <nav class="d-flex justify-content-center align-items-center gap-2 mb-3 font-mono small" aria-label="Discussion pages">
           <% if (currentPage > 1) { %>
             <a href="/projects/<%= project._id %>/discussion?page=<%= currentPage - 1 %>" class="btn btn-sm btn-outline-secondary">
-              <i class="bi bi-chevron-left"></i> Older
+              &larr; Older
             </a>
           <% } %>
-          <span class="text-muted small">Page <%= currentPage %> of <%= totalPages %></span>
+          <span class="text-muted">Page <%= currentPage %> of <%= totalPages %></span>
           <% if (currentPage < totalPages) { %>
             <a href="/projects/<%= project._id %>/discussion?page=<%= currentPage + 1 %>" class="btn btn-sm btn-outline-secondary">
-              Newer <i class="bi bi-chevron-right"></i>
+              Newer &rarr;
             </a>
           <% } %>
         </nav>
       <% } %>
 
       <!-- Messages area -->
-      <div class="discussion-container" id="discussionContainer">
+      <div class="discussion-feed border rounded-2 bg-card p-3 shadow-sm mb-3" id="discussionContainer" style="min-height: 420px; max-height: 600px; overflow-y: auto;">
         <% if (messages.length === 0) { %>
-          <div class="discussion-empty">
-            <i class="bi bi-chat-square-dots"></i>
-            <h4>No messages yet</h4>
-            <p>Start the conversation! Share ideas, updates, or questions with your team.</p>
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-chat-left-text fs-2 d-block mb-2 text-secondary"></i>
+            <h2 class="h6 fw-semibold text-secondary mb-1">No conversation yet</h2>
+            <p class="small font-mono text-muted mb-0">Post an architectural update, milestone note, or question for your team.</p>
           </div>
         <% } else { %>
           <% 
             let lastDate = null;
             messages.forEach(msg => {
               const msgDate = formatDateHeader(msg.createdAt);
-              const isOwnMessage = currentUser && msg.author._id.equals(currentUser._id);
+              const isOwnMessage = currentUser && msg.author && msg.author._id.equals(currentUser._id);
           %>
             <% if (msgDate !== lastDate) { %>
-              <div class="discussion-date-divider">
-                <span><%= msgDate %></span>
+              <div class="text-center my-3">
+                <span class="badge bg-surface-subtle border text-muted font-mono small px-2 py-1">
+                  <%= msgDate %>
+                </span>
               </div>
               <% lastDate = msgDate; %>
             <% } %>
             
-            <div class="message-row <%= isOwnMessage ? 'message-row-own' : '' %>">
+            <div class="d-flex mb-3 <%= isOwnMessage ? 'justify-content-end' : 'justify-content-start' %>">
               <% if (!isOwnMessage) { %>
-                <span class="avatar-initials avatar-sm <%= msg.author._id.equals(project.owner._id) ? 'avatar-owner' : '' %>" 
-                      title="<%= msg.author.username %>">
-                  <%= getInitials(msg.author.username) %>
+                <span class="avatar-chip font-mono me-2 flex-shrink-0" style="margin-top: 2px;">
+                  <%= getInitials(msg.author ? msg.author.username : '??') %>
                 </span>
               <% } %>
-              <div class="message-bubble <%= isOwnMessage ? 'message-own' : '' %>">
-                <% if (!isOwnMessage) { %>
-                  <div class="message-author">
-                    <%= msg.author.username %>
-                    <% if (msg.author._id.equals(project.owner._id)) { %>
-                      <span class="message-owner-badge">Owner</span>
+              
+              <div class="message-bubble border rounded-2 p-3 <%= isOwnMessage ? 'bg-surface-subtle' : 'bg-surface' %>" style="max-width: 75%;">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
+                  <span class="small fw-semibold text-primary font-mono">
+                    <%= msg.author ? msg.author.username : 'unknown' %>
+                    <% if (project.owner && msg.author && msg.author._id.equals(project.owner._id)) { %>
+                      <span class="badge bg-secondary font-mono" style="font-size: 0.65rem;">lead</span>
+                    <% } %>
+                  </span>
+                  <div class="d-flex align-items-center gap-2 text-muted font-mono" style="font-size: 0.75rem;">
+                    <time datetime="<%= msg.createdAt.toISOString() %>"><%= formatTime(msg.createdAt) %></time>
+                    <% if (isOwnMessage || isOwner) { %>
+                      <form action="/projects/<%= project._id %>/discussion/<%= msg._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete this message?');">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit" class="btn btn-link p-0 text-muted hover-danger" title="Delete message" aria-label="Delete message">
+                          <i class="bi bi-trash" style="font-size: 0.8rem;"></i>
+                        </button>
+                      </form>
                     <% } %>
                   </div>
-                <% } %>
-                <div class="message-content"><%= msg.content %></div>
-                <div class="message-meta">
-                  <span class="message-time"><%= formatTime(msg.createdAt) %></span>
-                  <% if (isOwnMessage || isOwner) { %>
-                    <form action="/projects/<%= project._id %>/discussion/<%= msg._id %>?_method=DELETE" 
-                          method="POST" class="d-inline"
-                          onsubmit="return confirm('Delete this message?');">
-                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                      <button type="submit" class="message-delete-btn" title="Delete message">
-                        <i class="bi bi-trash3"></i>
-                      </button>
-                    </form>
-                  <% } %>
                 </div>
+                <div class="text-secondary small" style="line-height: 1.6; word-break: break-word; white-space: pre-wrap;"><%= msg.content %></div>
               </div>
             </div>
           <% }) %>
@@ -142,25 +136,27 @@
       </div>
 
       <!-- Message input -->
-      <div class="discussion-input-area">
+      <div class="border rounded-2 bg-card p-3 shadow-sm">
         <form action="/projects/<%= project._id %>/discussion" method="POST" class="discussion-form">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="input-group">
             <textarea 
               name="content" 
-              class="form-control discussion-input" 
-              placeholder="Type a message..." 
-              rows="1" 
+              class="form-control" 
+              placeholder="Post a message to your team (Enter to submit, Shift+Enter for new line)..." 
+              rows="2" 
               maxlength="1000" 
               required
               id="messageInput"
+              style="resize: none;"
             ></textarea>
-            <button type="submit" class="btn btn-primary discussion-send-btn" aria-label="Send message">
-              <i class="bi bi-send-fill"></i>
+            <button type="submit" class="btn btn-primary px-4" aria-label="Send message">
+              <i class="bi bi-send me-1"></i> Send
             </button>
           </div>
-          <div class="discussion-input-hint">
-            Press <kbd>Shift + Enter</kbd> for new line &middot; <span id="charCount">0</span>/1000
+          <div class="d-flex justify-content-between align-items-center mt-2 text-muted small font-mono" style="font-size: 0.75rem;">
+            <span>Press <kbd class="bg-surface-subtle text-muted border">Enter</kbd> to send</span>
+            <span><span id="charCount">0</span>/1000 characters</span>
           </div>
         </form>
       </div>
@@ -170,23 +166,18 @@
 </div>
 
 <script>
-  // Auto-scroll to bottom only when on the last page (most recent messages)
   const isLastPage = <%= currentPage === totalPages ? 'true' : 'false' %>;
   const container = document.getElementById('discussionContainer');
   if (container && isLastPage) {
     container.scrollTop = container.scrollHeight;
   }
 
-  // Auto-resize textarea & character counter
   const textarea = document.getElementById('messageInput');
   const charCount = document.getElementById('charCount');
   if (textarea) {
     textarea.addEventListener('input', function() {
-      this.style.height = 'auto';
-      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
       if (charCount) charCount.textContent = this.value.length;
     });
-    // Submit on Enter (without shift)
     textarea.addEventListener('keydown', function(e) {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();

@@ -7,6 +7,16 @@
     "dev": "nodemon app.js",
     "test": "jest --runInBand --detectOpenHandles"
   },
+  "jest": {
+    "testEnvironment": "node",
+    "globalSetup": "./tests/globalSetup.js",
+    "globalTeardown": "./tests/globalTeardown.js",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/tests/globalSetup.js",
+      "/tests/globalTeardown.js"
+    ]
+  },
   "keywords": [],
   "author": "Radarapu Nithin",
   "license": "ISC",

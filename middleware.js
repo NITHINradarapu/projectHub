@@ -1,9 +1,25 @@
 const mongoose = require("mongoose");
-const Project = require("./models/project"); // Bug fix: require at module scope, not inside each function
+const Project = require("./models/project");
+
+// Path + query of the Referer when it points back at this site, else undefined
+function sameOriginPath(req) {
+  const referer = req.get("Referer");
+  if (!referer) return undefined;
+  try {
+    const url = new URL(referer);
+    if (url.host !== req.get("host")) return undefined;
+    return url.pathname + url.search;
+  } catch (e) {
+    return undefined;
+  }
+}
 
 module.exports.isLoggedIn = (req, res, next) => {
   if (!req.isAuthenticated()) {
-    req.session.redirectUrl = req.originalUrl;
+    // Only GET URLs can be revisited after login; for form submissions
+    // (e.g. POST /projects/:id/enroll) send the user back to the page they were on.
+    req.session.redirectUrl =
+      req.method === "GET" ? req.originalUrl : sameOriginPath(req);
     req.flash("error", "You must be logged in to access that page");
     return res.redirect("/login");
   }
@@ -31,12 +47,6 @@ module.exports.isOwner = async (req, res, next) => {
 
     const { id } = req.params;
 
-    // Validate MongoDB ObjectId
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      req.flash("error", "Invalid project ID!");
-      return res.redirect("/projects");
-    }
-
     const project = await Project.findById(id);
     if (!project) {
       req.flash("error", "Project not found!");
@@ -61,12 +71,6 @@ module.exports.isOwnerOrMember = async (req, res, next) => {
 
     const { id } = req.params;
 
-    // Validate MongoDB ObjectId
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      req.flash("error", "Invalid project ID!");
-      return res.redirect("/projects");
-    }
-
     const project = await Project.findById(id);
     if (!project) {
       req.flash("error", "Project not found!");
@@ -89,6 +93,18 @@ module.exports.isOwnerOrMember = async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+};
+
+// router.param() callback factory: rejects malformed ObjectIds before any
+// handler runs, so Mongoose never throws a CastError (which would be a 500).
+module.exports.validateIdParam = (label) => (req, res, next, value, name) => {
+  if (mongoose.Types.ObjectId.isValid(value)) return next();
+  req.flash("error", `Invalid ${label} ID!`);
+  // A bad project id has nowhere better to go than the listing
+  if (name === "id" || !mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.redirect("/projects");
+  }
+  res.redirect(`/projects/${req.params.id}`);
 };
 
 const crypto = require("crypto");

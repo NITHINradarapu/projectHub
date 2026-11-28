@@ -1,109 +1,117 @@
 <% layout("/layouts/boilerplate") %>
 
-  <div class="container mt-4">
-    <div class="row">
-      <div class="col-12 col-lg-8 offset-lg-2">
-        <div class="card detail-card">
-          <div class="card-body">
-            <h1 class="h2 mb-4">Edit Project</h1>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+      <!-- Breadcrumb -->
+      <div class="mb-3">
+        <a href="/projects/<%= project._id %>" class="text-decoration-none text-muted small font-mono d-inline-flex align-items-center gap-1">
+          <i class="bi bi-arrow-left"></i>
+          <span>Back to project</span>
+        </a>
+      </div>
 
-            <!-- Load Tagify css and script -->
-            <link href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css" rel="stylesheet" type="text/css" />
-            <script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify"></script>
-
-            <form action="/projects/<%= project._id %>?_method=PUT" method="POST" class="needs-validation" novalidate
-              aria-label="Edit project form">
-              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-              <div class="mb-4">
-                <label for="title" class="form-label">
-                  Project Title <span class="text-danger" aria-label="required">*</span>
-                </label>
-                <input type="text" class="form-control" id="title" name="project[title]" value="<%= project.title %>"
-                  required minlength="3" maxlength="100" aria-describedby="titleHelp titleError">
-                <div id="titleHelp" class="form-text">Between 3 and 100 characters</div>
-                <div id="titleError" class="invalid-feedback">
-                  Please provide a project title (3-100 characters).
-                </div>
-              </div>
-
-              <div class="mb-4">
-                <label for="description" class="form-label">
-                  Description <span class="text-danger" aria-label="required">*</span>
-                </label>
-                <textarea class="form-control" id="description" name="project[description]" rows="6" required
-                  minlength="10" maxlength="1000"
-                  aria-describedby="descHelp descError"><%= project.description %></textarea>
-                <div id="descHelp" class="form-text">Between 10 and 1000 characters</div>
-                <div id="descError" class="invalid-feedback">
-                  Please provide a description (10-1000 characters).
-                </div>
-              </div>
-
-              <div class="mb-4">
-                <label for="techStack" class="form-label">
-                  Tech Stack <span class="text-danger" aria-label="required">*</span>
-                </label>
-                <input type="text" class="form-control" id="techStack" name="project[techStack]"
-                  value="<%= project.techStack ? project.techStack.join(', ') : '' %>" required
-                  placeholder="e.g., React, Node.js, MongoDB" aria-describedby="techHelp techError">
-                <div id="techHelp" class="form-text">
-                  <i class="bi bi-info-circle" aria-hidden="true"></i>
-                  Separate technologies with commas
-                </div>
-                <div id="techError" class="invalid-feedback">
-                  Please provide at least one technology in the stack.
-                </div>
-              </div>
-
-              <div class="mb-4">
-                <label for="maxTeamSize" class="form-label">
-                  Maximum Team Size
-                </label>
-                <input type="number" class="form-control" id="maxTeamSize" name="project[maxTeamSize]" min="1" max="20"
-                  value="<%= project.maxTeamSize || 5 %>" aria-describedby="maxTeamHelp">
-                <div id="maxTeamHelp" class="form-text">
-                  <i class="bi bi-info-circle" aria-hidden="true"></i>
-                  Maximum number of people who can join (including you).
-                </div>
-              </div>
-
-              <div class="mb-4">
-                <label for="date" class="form-label">
-                  Project Date <span class="text-danger" aria-label="required">*</span>
-                </label>
-                <input type="date" class="form-control" id="date" name="project[date]"
-                  value="<%= project.date.toISOString().split('T')[0] %>" required
-                  aria-describedby="dateHelp dateError">
-                <div id="dateHelp" class="form-text">When was this project created or completed?</div>
-                <div id="dateError" class="invalid-feedback">
-                  Please select a valid date.
-                </div>
-              </div>
-
-              <div class="d-flex gap-2 pt-3 border-top">
-                <button type="submit" class="btn btn-warning">
-                  <i class="bi bi-check-circle" aria-hidden="true"></i> Update Project
-                </button>
-                <a href="/projects/<%= project._id %>" class="btn btn-secondary">
-                  <i class="bi bi-x-circle" aria-hidden="true"></i> Cancel
-                </a>
-              </div>
-            </form>
-          </div>
+      <div class="card border rounded-2 bg-card p-4 shadow-sm">
+        <div class="pb-3 mb-4 border-bottom">
+          <h1 class="h4 fw-semibold mb-1 text-primary">Edit Project</h1>
+          <p class="text-secondary small mb-0">Update architectural parameters, requirements, and capacity.</p>
         </div>
+
+        <!-- Tagify styling -->
+        <link href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css" rel="stylesheet" type="text/css" />
+        <script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify"></script>
+
+        <form action="/projects/<%= project._id %>?_method=PUT" method="POST" class="needs-validation" novalidate aria-label="Edit project form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="mb-4">
+            <label for="title" class="form-label small fw-medium text-secondary">
+              Project Title <span class="text-danger" aria-label="required">*</span>
+            </label>
+            <input type="text" class="form-control" id="title" name="project[title]" value="<%= project.title %>"
+              required minlength="3" maxlength="100" aria-describedby="titleHelp titleError">
+            <div id="titleHelp" class="form-text font-mono small">Descriptive title (3–100 characters)</div>
+            <div id="titleError" class="invalid-feedback">
+              Please provide a valid project title.
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="description" class="form-label small fw-medium text-secondary">
+              Architecture & Problem Statement <span class="text-danger" aria-label="required">*</span>
+            </label>
+            <textarea class="form-control" id="description" name="project[description]" rows="5" required
+              minlength="10" maxlength="1000" aria-describedby="descHelp descError"><%= project.description %></textarea>
+            <div id="descHelp" class="form-text font-mono small">Detailed summary (10–1000 characters)</div>
+            <div id="descError" class="invalid-feedback">
+              Please provide a project description.
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="techStack" class="form-label small fw-medium text-secondary">
+              Required Technologies <span class="text-danger" aria-label="required">*</span>
+            </label>
+            <input type="text" class="form-control" id="techStack" name="project[techStack]"
+              value="<%= project.techStack ? project.techStack.join(', ') : '' %>" required
+              placeholder="e.g., React, Node.js, MongoDB" aria-describedby="techHelp techError">
+            <div id="techHelp" class="form-text font-mono small">
+              Separate technologies with commas or tags
+            </div>
+            <div id="techError" class="invalid-feedback">
+              Specify at least one technology stack item.
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label for="maxTeamSize" class="form-label small fw-medium text-secondary">
+                Max Team Capacity
+              </label>
+              <input type="number" class="form-control font-mono" id="maxTeamSize" name="project[maxTeamSize]" min="1" max="20"
+                value="<%= project.maxTeamSize || 5 %>" aria-describedby="maxTeamHelp">
+              <div id="maxTeamHelp" class="form-text font-mono small">
+                Including yourself (1–20 developers)
+              </div>
+            </div>
+
+            <div class="col-sm-6">
+              <label for="date" class="form-label small fw-medium text-secondary">
+                Initiation Date <span class="text-danger" aria-label="required">*</span>
+              </label>
+              <input type="date" class="form-control font-mono" id="date" name="project[date]"
+                value="<%= project.date.toISOString().split('T')[0] %>" required
+                aria-describedby="dateHelp dateError">
+              <div id="dateHelp" class="form-text font-mono small">Target milestone date</div>
+              <div id="dateError" class="invalid-feedback">
+                Please select a valid date.
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            <a href="/projects/<%= project._id %>" class="btn btn-outline-secondary btn-sm px-3">
+              Cancel
+            </a>
+            <button type="submit" class="btn btn-primary btn-sm px-4">
+              Update Project
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
+</div>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", function() {
-      const techInput = document.querySelector('#techStack');
-      if (techInput) {
-        new Tagify(techInput, {
-          dropdown: {
-            enabled: 0
-          }
-        });
-      }
-    });
-  </script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const techInput = document.querySelector('#techStack');
+    if (techInput) {
+      new Tagify(techInput, {
+        dropdown: {
+          enabled: 0
+        }
+      });
+    }
+  });
+</script>

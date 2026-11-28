@@ -1,101 +1,100 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="container">
+<div class="container py-4">
   <!-- Page Header -->
-  <div class="page-header">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-      <div>
-        <h1><i class="bi bi-people-fill"></i> Enrollment Requests</h1>
-        <p class="page-subtitle">Review and manage enrollment requests for <strong><%= project.title %></strong></p>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-2 border-bottom">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h1 class="h4 fw-semibold mb-0 text-primary">Applicant Review Ledger</h1>
+        <span class="badge bg-surface-subtle border text-muted font-mono"><%= project.title %></span>
       </div>
-      <a href="/projects/<%= project._id %>" class="btn btn-secondary">
-        <i class="bi bi-arrow-left"></i> Back to Project
-      </a>
+      <p class="text-secondary small mb-0">Evaluate student proposals and approve team members.</p>
     </div>
+    <a href="/projects/<%= project._id %>" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2">
+      <i class="bi bi-arrow-left"></i>
+      <span>Back to project</span>
+    </a>
   </div>
 
   <% if (enrollmentRequests.length === 0) { %>
-    <div class="empty-state">
-      <i class="bi bi-person-check empty-state-icon icon-indigo"></i>
-      <h3>No Pending Requests</h3>
-      <p>There are no pending enrollment requests at this time. New requests will appear here when users apply to join your project.</p>
+    <div class="empty-state border rounded-2 p-5 text-center bg-card">
+      <i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i>
+      <h3 class="h5 fw-semibold mb-1">No pending applications</h3>
+      <p class="text-secondary small mb-3">All membership proposals for this project have been reviewed.</p>
+      <a href="/projects/<%= project._id %>" class="btn btn-outline-secondary btn-sm">Return to Project View</a>
     </div>
   <% } else { %>
-    <div class="row g-3">
+    <div class="d-flex flex-column gap-3">
       <% enrollmentRequests.forEach(request => { %>
-        <div class="col-12">
-          <div class="card request-card">
-            <div class="card-body">
-              <div class="row align-items-center">
-                <div class="col-md-8">
-                  <h5 class="card-title mb-2">
-                    <i class="bi bi-person-circle text-primary"></i> 
-                    <%= request.user.username %>
-                  </h5>
-                  <p class="text-muted small mb-2">
-                    <i class="bi bi-envelope"></i> <%= request.user.email %>
-                  </p>
-                  
-                  <% if (request.message) { %>
-                    <div class="mt-3">
-                      <strong class="d-block mb-1">Message:</strong>
-                      <p class="text-muted mb-0" style="white-space: pre-wrap;"><%= request.message %></p>
-                    </div>
-                  <% } %>
-                  
-                  <% if (request.skills && request.skills.length > 0) { %>
-                    <div class="mt-3">
-                      <strong class="d-block mb-2">Skills:</strong>
-                      <div>
-                        <% request.skills.forEach(skill => { %>
-                          <span class="tech-badge"><%= skill.trim() %></span>
-                        <% }) %>
-                      </div>
-                    </div>
-                  <% } %>
-                  
-                  <p class="text-muted small mb-0 mt-3">
-                    <i class="bi bi-clock"></i> 
-                    Requested <%= request.createdAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %>
-                  </p>
+        <article class="card border rounded-2 bg-card p-4 shadow-sm" role="article">
+          <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+              <!-- Applicant identity -->
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="avatar-chip font-mono"><%= request.user ? request.user.username.slice(0, 2).toUpperCase() : 'AP' %></span>
+                <div>
+                  <h2 class="h6 fw-semibold mb-0 text-primary"><%= request.user ? request.user.username : 'Applicant' %></h2>
+                  <span class="text-muted small font-mono"><%= request.user ? request.user.email : '' %></span>
                 </div>
-                
-                <div class="col-md-4 mt-3 mt-md-0">
-                  <div class="d-flex flex-column flex-md-row justify-content-md-end gap-2">
-                    <form action="/projects/<%= project._id %>/enrollment/<%= request._id %>/accept" method="POST">
-                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                      <button type="submit" class="btn btn-success w-100">
-                        <i class="bi bi-check-circle"></i> Accept
-                      </button>
-                    </form>
-                    <form action="/projects/<%= project._id %>/enrollment/<%= request._id %>/reject" method="POST">
-                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                      <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to reject this request?');">
-                        <i class="bi bi-x-circle"></i> Reject
-                      </button>
-                    </form>
-                  </div>
+              </div>
+              
+              <!-- Proposal note -->
+              <% if (request.message) { %>
+                <div class="p-2 rounded bg-surface-subtle border small text-secondary my-2">
+                  <span class="font-mono text-muted d-block" style="font-size: 0.75rem;">Applicant Pitch:</span>
+                  <%= request.message %>
                 </div>
+              <% } %>
+              
+              <!-- Skills tags -->
+              <% if (request.skills && request.skills.length > 0) { %>
+                <div class="d-flex flex-wrap gap-1 my-2">
+                  <% request.skills.forEach(skill => { %>
+                    <span class="tech-tag"><%= skill.trim() %></span>
+                  <% }) %>
+                </div>
+              <% } %>
+              
+              <div class="text-muted small font-mono mt-2">
+                Submitted <%= request.createdAt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+              </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="col-lg-4 text-lg-end">
+              <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                <form action="/projects/<%= project._id %>/enrollment/<%= request._id %>/reject" method="POST" class="d-inline" onsubmit="return confirm('Decline this application?');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-outline-danger btn-sm">
+                    Decline
+                  </button>
+                </form>
+                <form action="/projects/<%= project._id %>/enrollment/<%= request._id %>/accept" method="POST" class="d-inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-primary btn-sm px-3">
+                    <i class="bi bi-check-lg me-1"></i> Accept to Team
+                  </button>
+                </form>
               </div>
             </div>
           </div>
-        </div>
+        </article>
       <% }) %>
     </div>
   <% } %>
 
   <!-- Pagination -->
   <% if (totalPages > 1) { %>
-    <nav class="d-flex justify-content-center align-items-center gap-2 mt-4" aria-label="Enrollment request pages">
+    <nav class="d-flex justify-content-center align-items-center gap-2 mt-4 font-mono small" aria-label="Enrollment request pages">
       <% if (currentPage > 1) { %>
         <a href="/projects/<%= project._id %>/enrollment-requests?page=<%= currentPage - 1 %>" class="btn btn-sm btn-outline-secondary">
-          <i class="bi bi-chevron-left"></i> Previous
+          &larr; Prev
         </a>
       <% } %>
-      <span class="text-muted small">Page <%= currentPage %> of <%= totalPages %></span>
+      <span class="text-muted">Page <%= currentPage %> of <%= totalPages %></span>
       <% if (currentPage < totalPages) { %>
         <a href="/projects/<%= project._id %>/enrollment-requests?page=<%= currentPage + 1 %>" class="btn btn-sm btn-outline-secondary">
-          Next <i class="bi bi-chevron-right"></i>
+          Next &rarr;
         </a>
       <% } %>
     </nav>

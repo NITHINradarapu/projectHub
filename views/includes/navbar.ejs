@@ -1,76 +1,74 @@
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: var(--navbar-gradient);" role="navigation" aria-label="Main navigation">
-    <div class="container-fluid">
-        <a class="navbar-brand text-white fw-bold d-inline-flex align-items-center gap-2" href="<%= currentUser ? '/projects' : '/getting-started' %>" aria-label="Project Hub Home" style="font-size: 1.2rem;">
-            <i class="bi bi-folder" aria-hidden="true"></i>
-            <span>Project Hub</span>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top app-navbar" role="navigation" aria-label="Main navigation">
+    <div class="container-fluid px-3 px-lg-4">
+        <a class="navbar-brand d-inline-flex align-items-center gap-2" href="<%= currentUser ? '/projects' : '/getting-started' %>" aria-label="Project Hub Home">
+            <span class="brand-glyph"><i class="bi bi-terminal-fill" aria-hidden="true"></i></span>
+            <span class="brand-text">Project Hub</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto gap-1">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
                 <li class="nav-item">
-                    <a class="nav-link text-white d-inline-flex align-items-center gap-2" href="/projects" aria-label="View all projects">
-                        <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
-                        <span>All Projects</span>
+                    <a class="nav-link d-inline-flex align-items-center gap-2" href="/projects" aria-label="View all projects">
+                        <i class="bi bi-grid" aria-hidden="true"></i>
+                        <span>Explore</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-white d-inline-flex align-items-center gap-2" href="/about" aria-label="About the project and architecture">
+                    <a class="nav-link d-inline-flex align-items-center gap-2" href="/about" aria-label="About the project and architecture">
                         <i class="bi bi-info-circle" aria-hidden="true"></i>
-                        <span>About Project</span>
+                        <span>Architecture</span>
                     </a>
                 </li>
                 <% if (currentUser) { %>
                     <li class="nav-item">
-                        <a class="nav-link text-white position-relative d-inline-flex align-items-center gap-2" href="/projects/user/my-projects" aria-label="View my projects">
-                            <i class="bi bi-folder-fill" aria-hidden="true"></i>
+                        <a class="nav-link position-relative d-inline-flex align-items-center gap-2" href="/projects/user/my-projects" aria-label="View my projects">
+                            <i class="bi bi-folder2-open" aria-hidden="true"></i>
                             <span>My Projects</span>
                             <% if (pendingRequestsCount > 0) { %>
-                                <span class="badge rounded-pill bg-danger ms-1">
+                                <span class="nav-counter-badge" title="<%= pendingRequestsCount %> pending requests">
                                     <%= pendingRequestsCount %>
-                                    <span class="visually-hidden">pending enrollment requests</span>
+                                    <span class="visually-hidden">pending requests</span>
                                 </span>
                             <% } %>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-white d-inline-flex align-items-center gap-2" href="/my-enrollments" aria-label="View my enrollments">
-                            <i class="bi bi-bookmark-check" aria-hidden="true"></i>
-                            <span>My Enrollments</span>
+                        <a class="nav-link d-inline-flex align-items-center gap-2" href="/my-enrollments" aria-label="View my enrollments">
+                            <i class="bi bi-check2-square" aria-hidden="true"></i>
+                            <span>Applications</span>
                         </a>
                     </li>
                 <% } %>
                 
                 <% if (!currentUser) { %>
-                    <li class="nav-item">
-                        <a class="nav-link text-white d-inline-flex align-items-center gap-2" href="/login" aria-label="Login">
-                            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-                            <span>Login</span>
-                        </a>
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link nav-link-quiet" href="/login" aria-label="Login">Sign In</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-white d-inline-flex align-items-center gap-2" href="/signup" aria-label="Sign up">
-                            <i class="bi bi-person-plus" aria-hidden="true"></i>
-                            <span>Sign Up</span>
-                        </a>
+                        <a class="btn btn-primary btn-sm nav-cta-btn" href="/signup" aria-label="Sign up">Join Hub</a>
                     </li>
                 <% } else { %>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-white d-inline-flex align-items-center gap-2" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle" aria-hidden="true"></i>
-                            <span><%= currentUser.username %></span>
+                    <li class="nav-item dropdown ms-lg-2">
+                        <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2 user-menu-trigger" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="user-avatar-dot"></span>
+                            <span class="user-name"><%= currentUser.username %></span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item d-flex align-items-center gap-2" href="/projects/new">
-                                <i class="bi bi-plus-circle" aria-hidden="true"></i>
-                                <span>Add Project</span>
-                            </a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item d-flex align-items-center gap-2" href="/logout">
-                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                                <span>Logout</span>
-                            </a></li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="/projects/new">
+                                    <i class="bi bi-plus-lg text-muted" aria-hidden="true"></i>
+                                    <span>New Project</span>
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="/logout">
+                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                    <span>Sign Out</span>
+                                </a>
+                            </li>
                         </ul>
                     </li>
                 <% } %>

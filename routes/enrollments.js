@@ -2,9 +2,12 @@ const express = require('express');
 const router = express.Router({ mergeParams: true }); // mergeParams to access :id from parent route
 const EnrollmentRequest = require('../models/enrollmentRequest');
 const Project = require('../models/project');
-const { isLoggedIn, isOwner } = require('../middleware');
+const { isLoggedIn, isOwner, validateIdParam } = require('../middleware');
 const { enrollmentSchema } = require('../schemas');
 const wrapAsync = require('../utils/wrapAsync');
+
+router.param('enrollId', validateIdParam('enrollment request'));
+router.param('userId', validateIdParam('user'));
 
 // Joi validation middleware for enrollment
 const validateEnrollment = (req, res, next) => {
@@ -27,16 +30,16 @@ router.post('/enroll', isLoggedIn, validateEnrollment, wrapAsync(async (req, res
         return res.redirect('/projects');
     }
     
+    // Check if user is the owner
+    if (project.owner.equals(req.user._id)) {
+        req.flash('error', 'You cannot enroll in your own project!');
+        return res.redirect(`/projects/${id}`);
+    }
+
     // Check if team is full
     const currentTeamSize = 1 + project.teamMembers.length; // 1 for owner
     if (currentTeamSize >= project.maxTeamSize) {
         req.flash('error', 'This project team is already full!');
-        return res.redirect(`/projects/${id}`);
-    }
-    
-    // Check if user is the owner
-    if (project.owner.equals(req.user._id)) {
-        req.flash('error', 'You cannot enroll in your own project!');
         return res.redirect(`/projects/${id}`);
     }
     
@@ -55,6 +58,12 @@ router.post('/enroll', isLoggedIn, validateEnrollment, wrapAsync(async (req, res
     const skills = req.body.skills 
         ? req.body.skills.split(',').map(skill => skill.trim()).filter(skill => skill.length > 0)
         : [];
+
+    // Same limits as the model, reported as a flash message instead of a 500
+    if (skills.length > 10 || skills.some(skill => skill.length > 50)) {
+        req.flash('error', 'You can list at most 10 skills, each up to 50 characters.');
+        return res.redirect(`/projects/${id}`);
+    }
     
     const enrollmentRequest = new EnrollmentRequest({
         project: id,
@@ -112,6 +121,13 @@ router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, wrapAsync(async
         return res.redirect(`/projects/${id}`);
     }
 
+    // Only pending requests can be decided; otherwise a rejected/accepted one
+    // could be flipped and leave the team out of sync with the request status.
+    if (enrollmentRequest.status !== 'pending') {
+        req.flash('error', 'This request has already been reviewed.');
+        return res.redirect(`/projects/${id}/enrollment-requests`);
+    }
+
     // Atomically add user to team ONLY if team is not full and user is not already a member.
     // This prevents race conditions where concurrent accepts could exceed maxTeamSize.
     const updatedProject = await Project.findOneAndUpdate(
@@ -131,7 +147,7 @@ router.post('/enrollment/:enrollId/accept', isLoggedIn, isOwner, wrapAsync(async
                 }
             }
         },
-        { new: true }
+        { returnDocument: 'after' }
     );
 
     if (!updatedProject) {
@@ -176,6 +192,13 @@ router.post('/enrollment/:enrollId/reject', isLoggedIn, isOwner, wrapAsync(async
         req.flash('error', 'Unauthorized action!');
         return res.redirect(`/projects/${id}`);
     }
+
+    // Only pending requests can be decided; otherwise a rejected/accepted one
+    // could be flipped and leave the team out of sync with the request status.
+    if (enrollmentRequest.status !== 'pending') {
+        req.flash('error', 'This request has already been reviewed.');
+        return res.redirect(`/projects/${id}/enrollment-requests`);
+    }
     
     // Update status to rejected
     enrollmentRequest.status = 'rejected';
@@ -196,12 +219,23 @@ router.delete('/team-members/:userId', isLoggedIn, isOwner, wrapAsync(async (req
         return res.redirect('/projects');
     }
     
-    // Remove team member
-    project.teamMembers = project.teamMembers.filter(member => 
+    // Only act on actual members; otherwise this would also wipe a
+    // non-member's (e.g. rejected) request and let them re-apply.
+    const isMember = project.teamMembers.some(member => member.user.equals(userId));
+    if (!isMember) {
+        req.flash('error', 'That user is not a member of this team.');
+        return res.redirect(`/projects/${id}`);
+    }
+
+    project.teamMembers = project.teamMembers.filter(member =>
         !member.user.equals(userId)
     );
-    
+
     await project.save();
+
+    // Drop their old (accepted) request too: the unique project+user index
+    // would otherwise block them from ever applying to this project again.
+    await EnrollmentRequest.deleteOne({ project: id, user: userId });
     
     req.flash('success', 'Team member removed successfully.');
     res.redirect(`/projects/${id}`);

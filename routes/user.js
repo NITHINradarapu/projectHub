@@ -4,6 +4,8 @@ const User = require('../models/user');
 const passport = require('passport');
 const { saveRedirectUrl } = require('../middleware');
 const { userSchema } = require('../schemas');
+const LifetimeStats = require('../models/LifetimeStats');
+const wrapAsync = require('../utils/wrapAsync');
 
 // Joi validation middleware for user signup
 const validateUser = (req, res, next) => {
@@ -15,9 +17,6 @@ const validateUser = (req, res, next) => {
     }
     next();
 };
-
-const LifetimeStats = require('../models/LifetimeStats');
-const wrapAsync = require('../utils/wrapAsync');
 
 // Getting Started Page
 router.get('/getting-started', wrapAsync(async (req, res) => {
@@ -59,7 +58,9 @@ router.post('/signup', validateUser, wrapAsync(async (req, res, next) => {
             res.redirect('/projects');
         });
     } catch (e) {
-        req.flash('error', e.message);
+        // A duplicate email surfaces as a raw MongoDB E11000 error; don't show that to users
+        const duplicateEmail = e.code === 11000 && e.keyPattern && e.keyPattern.email;
+        req.flash('error', duplicateEmail ? 'An account with that email already exists.' : e.message);
         res.redirect('/signup');
     }
 }));

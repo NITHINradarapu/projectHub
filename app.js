@@ -64,7 +64,7 @@ async function initStats() {
                         allTechStacks: allTechStacks
                     }
                 },
-                { upsert: true, new: true }
+                { upsert: true, returnDocument: 'after' }
             );
             console.log("✓ LifetimeStats initialized");
         }
@@ -109,10 +109,12 @@ app.use(
 
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 20, // Limit each IP to 20 requests per window
+    limit: 20, // Limit each IP to 20 requests per window
     message: "Too many attempts from this IP, please try again after 15 minutes",
     standardHeaders: true,
     legacyHeaders: false,
+    // The integration tests log in far more than 20 times from one IP
+    skip: () => process.env.NODE_ENV === 'test',
 });
 app.use("/login", authLimiter);
 app.use("/signup", authLimiter);
@@ -133,6 +135,9 @@ const store = MongoStore.create({
 store.on('error', (err) => {
     console.error('Session store error:', err.message);
 });
+
+// Exposed so tests can close the store's connection on teardown
+app.set("sessionStore", store);
 
 app.set("trust proxy", 1);
 
