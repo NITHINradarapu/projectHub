@@ -142,7 +142,7 @@
             <ul class="mb-0 small" style="color: var(--text-secondary); line-height: 1.8;">
               <li><strong>Nested Routers (`mergeParams: true`):</strong> Sub-resources like <code>/projects/:id/enrollment-requests</code> and <code>/projects/:id/discussion</code> inherit parent route parameters seamlessly.</li>
               <li><strong>Schema Validation Gateway:</strong> Strict input sanitation on all mutations via Joi schemas before hitting controller logic.</li>
-              <li><strong>Session-Backed State:</strong> Resilient session persistence in MongoDB through <code>connect-mongo</code> with 7-day rolling TTL.</li>
+              <li><strong>Session-Backed State:</strong> Resilient session persistence in MongoDB through <code>connect-mongo</code> with a 7-day session lifetime.</li>
             </ul>
           </div>
         </div>
@@ -154,7 +154,7 @@
           <div class="about-card-icon"><i class="bi bi-diagram-2-fill text-success"></i></div>
           <div>
             <h3 class="mb-0">3. Database Schema & Strategic Indexes</h3>
-            <span class="text-muted small">5 normalized collections optimized for query performance and data integrity</span>
+            <span class="text-muted small">4 collections (plus sessions) optimized for query performance and data integrity</span>
           </div>
         </div>
         <div class="about-card-body">
@@ -317,9 +317,9 @@
                 <div class="step-badge">Role A: Project Creator</div>
                 <ol class="small ps-3 mb-0 mt-2" style="color: var(--text-secondary); line-height: 1.8;">
                   <li>Click <strong>Sign Up</strong> to create an account in 5 seconds.</li>
-                  <li>Click <strong>Add Project</strong> in the navbar and publish a pitch with tech tags & max team size.</li>
+                  <li>Open the user menu, click <strong>New Project</strong>, and publish a pitch with tech tags & max team size.</li>
                   <li>Open <strong>My Projects</strong> to see your live dashboard and monitor pending request counts.</li>
-                  <li>Access the <strong>Team Discussion</strong> tab to post encrypted team messages.</li>
+                  <li>Access the <strong>Team Discussion</strong> board to post messages visible only to the team.</li>
                 </ol>
               </div>
             </div>
@@ -328,10 +328,10 @@
               <div class="recruiter-step-box h-100">
                 <div class="step-badge">Role B: Team Applicant</div>
                 <ol class="small ps-3 mb-0 mt-2" style="color: var(--text-secondary); line-height: 1.8;">
-                  <li>Log in or open a private window to browse <strong>All Projects</strong>.</li>
+                  <li>Log in or open a private window to browse projects under <strong>Explore</strong>.</li>
                   <li>Use the search bar or tech stack filters to find a project.</li>
-                  <li>Click <strong>View Details & Apply</strong> &rarr; fill out the application with up to 10 skills.</li>
-                  <li>Check <strong>My Enrollments</strong> to track real-time application status (Pending / Accepted / Rejected).</li>
+                  <li>Open a project and click <strong>Apply to Join Team</strong> &rarr; fill out the application with up to 10 skills.</li>
+                  <li>Check <strong>Applications</strong> to track each application's status (Pending / Accepted / Rejected).</li>
                 </ol>
               </div>
             </div>
@@ -382,17 +382,3 @@
     </div>
   </div>
 </div>
-
-<script>
-  // Scroll reveal observer
-  const aboutObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('gs-visible');
-        aboutObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08 });
-
-  document.querySelectorAll('[data-animate]').forEach(el => aboutObserver.observe(el));
-</script>

@@ -89,16 +89,19 @@ router.get(
     }
 
     // --- Build sort order ---
-    let sortOption = { date: -1 }; // default: newest first
+    // Newest/oldest follow when a project was posted. `date` is the owner's
+    // target date and can be far in the future, so it isn't used for ordering.
+    // _id is used instead of createdAt because it also exists on older documents.
+    let sortOption = { _id: -1 }; // default: newest first
     if (search && search.trim() && (!sort || sort === "relevance")) {
       // Sort by text relevance score when searching
-      sortOption = { score: { $meta: "textScore" }, date: -1 };
+      sortOption = { score: { $meta: "textScore" }, _id: -1 };
     } else if (sort === "oldest") {
-      sortOption = { date: 1 };
+      sortOption = { _id: 1 };
     } else if (sort === "team-size") {
-      sortOption = { maxTeamSize: -1, date: -1 };
+      sortOption = { maxTeamSize: -1, _id: -1 };
     } else if (sort === "newest") {
-      sortOption = { date: -1 };
+      sortOption = { _id: -1 };
     }
 
     // --- Pagination ---
@@ -232,18 +235,27 @@ router.get(
 
     // Check if current user has an enrollment request
     let enrollmentRequest = null;
+    // Pending requests for THIS project (the navbar count covers all projects)
+    let projectPendingCount = 0;
     if (req.user) {
-      enrollmentRequest = await EnrollmentRequest.findOne({
-        project: id,
-        user: req.user._id,
-      });
+      if (project.owner && project.owner._id.equals(req.user._id)) {
+        projectPendingCount = await EnrollmentRequest.countDocuments({
+          project: id,
+          status: "pending",
+        });
+      } else {
+        enrollmentRequest = await EnrollmentRequest.findOne({
+          project: id,
+          user: req.user._id,
+        });
+      }
     }
 
     // Calculate if team is full (owner + team members)
     const currentTeamSize = 1 + project.teamMembers.length; // 1 for owner
     const isTeamFull = currentTeamSize >= project.maxTeamSize;
 
-    res.render("listings/show.ejs", { project, enrollmentRequest, isTeamFull });
+    res.render("listings/show.ejs", { project, enrollmentRequest, isTeamFull, projectPendingCount });
   }),
 );
 

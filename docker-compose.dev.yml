@@ -11,6 +11,7 @@ services:
       - NODE_ENV=development
       - PORT=3000
       - SESSION_SECRET=${SESSION_SECRET:-dev_secret_key_12345}
+      - COOKIE_SECURE=false
       - MONGO_URL=${DOCKER_MONGO_URL:-${MONGO_URL:-mongodb://mongo:27017/projectHub}}
     # Mount workspace files into container for live reload
     volumes:
@@ -18,3 +19,8 @@ services:
       - /usr/src/app/node_modules
     # Use -L (legacy watch) to reliably detect Windows file changes inside the container
     command: ["npx", "nodemon", "-L", "app.js"]
+
+  # Expose MongoDB to this machine only (e.g. for Compass) during development
+  mongo:
+    ports:
+      - "127.0.0.1:27017:27017"

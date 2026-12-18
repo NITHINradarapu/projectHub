@@ -18,8 +18,8 @@
         </div>
 
         <!-- Tagify styling -->
-        <link href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css" rel="stylesheet" type="text/css" />
-        <script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify"></script>
+        <link href="https://cdn.jsdelivr.net/npm/@yaireo/tagify@4.39.0/dist/tagify.css" rel="stylesheet" type="text/css" integrity="sha384-WFLqESDcLYQRlWIJnQc7vNZt6kigZgDqJ/sXg9DXtHJk3/lPW5nD0Br5VN8TvOAm" crossorigin="anonymous" />
+        <script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify@4.39.0/dist/tagify.js" integrity="sha384-l3Fn0B60NCHpAg1Z2EH4w/F7+T4eTOnKFeu3RjlbNLbZsivRi3VnbcN2YCvoQqoS" crossorigin="anonymous"></script>
 
         <form action="/projects/<%= project._id %>?_method=PUT" method="POST" class="needs-validation" novalidate aria-label="Edit project form">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -102,16 +102,3 @@
     </div>
   </div>
 </div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    const techInput = document.querySelector('#techStack');
-    if (techInput) {
-      new Tagify(techInput, {
-        dropdown: {
-          enabled: 0
-        }
-      });
-    }
-  });
-</script>

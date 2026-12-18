@@ -26,11 +26,14 @@ module.exports.isLoggedIn = (req, res, next) => {
   next();
 };
 
+// Prevent open redirects: only same-site paths like "/projects/123". Rejects
+// "//evil.com" and "/\evil.com" (browsers treat a backslash like a slash).
+module.exports.isSafeRedirect = (url) =>
+  typeof url === "string" && url.startsWith("/") && !url.startsWith("//") && !url.includes("\\");
+
 module.exports.saveRedirectUrl = (req, res, next) => {
   if (req.session.redirectUrl) {
-    // Prevent open redirect vulnerabilities by ensuring the URL is relative (starts with / and not //)
-    const isRelative = req.session.redirectUrl.startsWith('/') && !req.session.redirectUrl.startsWith('//');
-    if (isRelative) {
+    if (module.exports.isSafeRedirect(req.session.redirectUrl)) {
       res.locals.redirectUrl = req.session.redirectUrl;
     }
     delete req.session.redirectUrl;
@@ -108,6 +111,14 @@ module.exports.validateIdParam = (label) => (req, res, next, value, name) => {
 };
 
 const crypto = require("crypto");
+
+// Constant-time comparison so the token can't be guessed byte by byte from timing
+function tokensMatch(given, expected) {
+  if (typeof given !== "string" || typeof expected !== "string") return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 module.exports.csrfProtection = (req, res, next) => {
   // Ensure the session has a CSRF token
   if (!req.session.csrfToken) {
@@ -125,7 +136,7 @@ module.exports.csrfProtection = (req, res, next) => {
 
   // Verify token for state-changing requests
   const userToken = (req.body && req.body._csrf) || req.headers["x-csrf-token"];
-  if (!userToken || userToken !== req.session.csrfToken) {
+  if (!tokensMatch(userToken, req.session.csrfToken)) {
     const ExpressError = require("./utils/ExpressError");
     return next(new ExpressError("Invalid or missing CSRF token", 403));
   }

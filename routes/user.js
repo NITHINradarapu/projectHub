@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/user');
 const passport = require('passport');
-const { saveRedirectUrl } = require('../middleware');
+const { saveRedirectUrl, isSafeRedirect } = require('../middleware');
 const { userSchema } = require('../schemas');
 const LifetimeStats = require('../models/LifetimeStats');
 const wrapAsync = require('../utils/wrapAsync');
@@ -67,6 +67,12 @@ router.post('/signup', validateUser, wrapAsync(async (req, res, next) => {
 
 // Login - Show form
 router.get('/login', (req, res) => {
+    // Links like "Sign In to Apply" pass ?returnTo=/projects/<id> so the user
+    // comes back to that page after logging in
+    const { returnTo } = req.query;
+    if (isSafeRedirect(returnTo)) {
+        req.session.redirectUrl = returnTo;
+    }
     res.render('users/login.ejs');
 });
 
@@ -84,8 +90,8 @@ router.post('/login',
     }
 );
 
-// Logout
-router.get('/logout', (req, res, next) => {
+// Logout (POST + CSRF token, so other sites can't log users out with a link or image)
+router.post('/logout', (req, res, next) => {
     req.logout((err) => {
         if (err) {
             return next(err);

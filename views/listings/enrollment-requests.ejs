@@ -63,7 +63,7 @@
             <!-- Actions -->
             <div class="col-lg-4 text-lg-end">
               <div class="d-flex flex-wrap justify-content-lg-end gap-2">
-                <form action="/projects/<%= project._id %>/enrollment/<%= request._id %>/reject" method="POST" class="d-inline" onsubmit="return confirm('Decline this application?');">
+                <form action="/projects/<%= project._id %>/enrollment/<%= request._id %>/reject" method="POST" class="d-inline" data-confirm="Decline this application?">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <button type="submit" class="btn btn-outline-danger btn-sm">
                     Decline

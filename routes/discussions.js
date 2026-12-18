@@ -39,7 +39,7 @@ router.get(
       .skip(skip)
       .limit(DISCUSSION_LIMIT);
 
-    res.render("listings/discussion.ejs", { project, messages, currentPage: page, totalPages });
+    res.render("listings/discussion.ejs", { project, messages, totalMessages, currentPage: page, totalPages });
   }),
 );
 

@@ -81,7 +81,7 @@
                 <a href="/projects/<%= project._id %>/edit" class="btn btn-outline-secondary btn-sm" title="Edit project">
                   <i class="bi bi-pencil"></i>
                 </a>
-                <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete this project? This action cannot be undone.');">
+                <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Delete this project? This action cannot be undone.">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <button class="btn btn-outline-danger btn-sm" type="submit" title="Delete project">
                     <i class="bi bi-trash"></i>
