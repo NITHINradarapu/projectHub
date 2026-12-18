@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Project = require("../models/project");
 const { projectSchema } = require("../schemas");
-const { isLoggedIn, isOwner, validateIdParam } = require("../middleware");
+const { isLoggedIn, isOwner, validateIdParam, safeBackUrl } = require("../middleware");
 const EnrollmentRequest = require("../models/enrollmentRequest");
 const Message = require("../models/message");
 const enrollmentRoutes = require("./enrollments");
@@ -16,7 +16,7 @@ const validateProject = (req, res, next) => {
   if (error) {
     const msg = error.details.map((el) => el.message).join(", ");
     req.flash("error", msg);
-    return res.redirect(req.get("Referer") || "/projects/new");
+    return res.redirect(safeBackUrl(req, "/projects/new"));
   }
 
   // Normalise the tech stack here so create and update share the same rules,
@@ -32,7 +32,7 @@ const validateProject = (req, res, next) => {
   }
   if (techError) {
     req.flash("error", techError);
-    return res.redirect(req.get("Referer") || "/projects/new");
+    return res.redirect(safeBackUrl(req, "/projects/new"));
   }
   req.body.project.techStack = techStack;
   next();

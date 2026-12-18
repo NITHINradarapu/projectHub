@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router({ mergeParams: true }); // mergeParams to access :id from parent route
 const EnrollmentRequest = require('../models/enrollmentRequest');
 const Project = require('../models/project');
-const { isLoggedIn, isOwner, validateIdParam } = require('../middleware');
+const { isLoggedIn, isOwner, validateIdParam, safeBackUrl } = require('../middleware');
 const { enrollmentSchema } = require('../schemas');
 const wrapAsync = require('../utils/wrapAsync');
 
@@ -15,7 +15,7 @@ const validateEnrollment = (req, res, next) => {
     if (error) {
         const msg = error.details.map(el => el.message).join(', ');
         req.flash('error', msg);
-        return res.redirect(req.get('Referer') || `/projects/${req.params.id}`);
+        return res.redirect(safeBackUrl(req, `/projects/${req.params.id}`));
     }
     next();
 };

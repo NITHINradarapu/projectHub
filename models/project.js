@@ -64,6 +64,10 @@ const projectSchema = new Schema(
   { timestamps: true },
 ); // Bug fix: adds createdAt / updatedAt automatically
 
+// The flash middleware in app.js looks up a user's projects on every
+// authenticated request; without this index that is a collection scan each time.
+projectSchema.index({ owner: 1 });
+
 // Text index for search functionality
 projectSchema.index(
   {
@@ -95,13 +99,12 @@ async function recordTechStack(techStack, inc) {
   if (inc) update.$inc = inc;
   await LifetimeStats.findOneAndUpdate({}, update, { upsert: true });
 
-  const stats = await LifetimeStats.findOne({});
-  if (stats) {
-    await LifetimeStats.updateOne(
-      {},
-      { $set: { totalTechStacks: stats.allTechStacks.length } },
-    );
-  }
+  // Recount server-side from the stored array. Reading the array back and
+  // writing its length would race: two concurrent creates can both read the
+  // pre-update value and then store the same stale count.
+  await LifetimeStats.updateOne({}, [
+    { $set: { totalTechStacks: { $size: { $ifNull: ["$allTechStacks", []] } } } },
+  ]);
 }
 
 // Bug fix: use atomic $inc + $addToSet to prevent race conditions under concurrent writes.

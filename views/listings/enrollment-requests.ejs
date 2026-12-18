@@ -11,14 +11,14 @@
       <p class="text-secondary small mb-0">Evaluate student proposals and approve team members.</p>
     </div>
     <a href="/projects/<%= project._id %>" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2">
-      <i class="bi bi-arrow-left"></i>
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
       <span>Back to project</span>
     </a>
   </div>
 
   <% if (enrollmentRequests.length === 0) { %>
     <div class="empty-state border rounded-2 p-5 text-center bg-card">
-      <i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i>
+      <i class="bi bi-inbox fs-1 text-muted mb-3 d-block" aria-hidden="true"></i>
       <h3 class="h5 fw-semibold mb-1">No pending applications</h3>
       <p class="text-secondary small mb-3">All membership proposals for this project have been reviewed.</p>
       <a href="/projects/<%= project._id %>" class="btn btn-outline-secondary btn-sm">Return to Project View</a>
@@ -72,7 +72,7 @@
                 <form action="/projects/<%= project._id %>/enrollment/<%= request._id %>/accept" method="POST" class="d-inline">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <button type="submit" class="btn btn-primary btn-sm px-3">
-                    <i class="bi bi-check-lg me-1"></i> Accept to Team
+                    <i class="bi bi-check-lg me-1" aria-hidden="true"></i> Accept to Team
                   </button>
                 </form>
               </div>

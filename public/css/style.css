@@ -651,3 +651,20 @@ p {
   background-color: var(--bg-canvas);
   border-color: var(--border-hairline);
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Reduced motion (WCAG 2.3.3)
+   Nothing here moves - the transitions are colour, border and shadow fades -
+   but a reader who has asked the OS to reduce motion should not get them
+   either, and this keeps any future animation honest by default.
+   ────────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

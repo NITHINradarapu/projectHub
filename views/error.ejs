@@ -8,7 +8,7 @@
       <% if (process.env.NODE_ENV !== 'production') { %>
         <details class="mb-4 text-start">
           <summary class="mb-2" style="cursor: pointer; font-weight: 600; font-size: 0.875rem; color: var(--text-secondary);">
-            <i class="bi bi-bug"></i> Error Details (Development)
+            <i class="bi bi-bug" aria-hidden="true"></i> Error Details (Development)
           </summary>
           <pre style="font-size: 0.8rem; background: var(--background); padding: 1rem; border-radius: 10px; overflow-x: auto; border: 1px solid var(--border-color);"><code><%= err.stack %></code></pre>
         </details>

@@ -31,6 +31,14 @@ module.exports.isLoggedIn = (req, res, next) => {
 module.exports.isSafeRedirect = (url) =>
   typeof url === "string" && url.startsWith("/") && !url.startsWith("//") && !url.includes("\\");
 
+// Where to send a user whose form submission was rejected: back to the page
+// they came from when it is on this site, else the given fallback. Prevents a
+// crafted Referer from turning a validation error into an off-site redirect.
+module.exports.safeBackUrl = (req, fallback) => {
+  const path = sameOriginPath(req);
+  return path && module.exports.isSafeRedirect(path) ? path : fallback;
+};
+
 module.exports.saveRedirectUrl = (req, res, next) => {
   if (req.session.redirectUrl) {
     if (module.exports.isSafeRedirect(req.session.redirectUrl)) {

@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      # tests/globalSetup.js starts its own mongod when MONGO_URL_TEST is unset.
+      # There is no mongod on the runner, so point it at the service container.
+      - name: Run test suite
+        run: npm test
+        env:
+          NODE_ENV: test
+          MONGO_URL_TEST: mongodb://127.0.0.1:27017/projecthub_test
+          SESSION_SECRET: ci-session-secret
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # Gate on what actually ships. Dev-only advisories (jest/babel toolchain)
+      # are reported below but must not block a merge.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit all dependencies (informational)
+        run: npm audit || true
+
+  boot:
+    name: App boots
+    runs-on: ubuntu-latest
+
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # Catches wiring that unit tests can miss, e.g. a dependency major bump
+      # that changes an import shape and only fails at startup.
+      - name: Start app and expect a 200
+        run: |
+          node app.js &
+          APP_PID=$!
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3000/getting-started; then
+              echo "App responded on attempt $i"
+              kill $APP_PID
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "App did not respond within 30s"
+          kill $APP_PID 2>/dev/null || true
+          exit 1
+        env:
+          NODE_ENV: development
+          PORT: 3000
+          MONGO_URL: mongodb://127.0.0.1:27017/projecthub_ci
+          SESSION_SECRET: ci-session-secret
