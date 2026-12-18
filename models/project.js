@@ -102,9 +102,14 @@ async function recordTechStack(techStack, inc) {
   // Recount server-side from the stored array. Reading the array back and
   // writing its length would race: two concurrent creates can both read the
   // pre-update value and then store the same stale count.
-  await LifetimeStats.updateOne({}, [
-    { $set: { totalTechStacks: { $size: { $ifNull: ["$allTechStacks", []] } } } },
-  ]);
+  // Mongoose 9 requires updatePipeline for an aggregation-pipeline update;
+  // without it the call throws and the hook's catch swallows it, leaving
+  // totalTechStacks permanently stale.
+  await LifetimeStats.updateOne(
+    {},
+    [{ $set: { totalTechStacks: { $size: { $ifNull: ["$allTechStacks", []] } } } }],
+    { updatePipeline: true },
+  );
 }
 
 // Bug fix: use atomic $inc + $addToSet to prevent race conditions under concurrent writes.

@@ -79,12 +79,25 @@ public/js/app.js  ALL page behaviour (see CSP note)
 - **CSRF is hand-rolled** in `middleware.js`, token in `req.session.csrfToken`.
   Every non-GET form needs `<input type="hidden" name="_csrf" value="<%= csrfToken %>">`.
   Logout is a POST for this reason.
+- **Jest needs `--experimental-vm-modules`.** The mongodb driver (7.9+) loads
+  `os` with a dynamic `import()`. Jest runs code in a `vm` context, where
+  dynamic import is disabled unless Node gets that flag; the driver squashes
+  the resulting rejection, so the handshake metadata silently comes out `{}`
+  and the server rejects the connection with *Missing required sub-document
+  'driver' in the client metadata document*. That is why `npm test` invokes
+  jest through `node --experimental-vm-modules` rather than directly. The app
+  itself is unaffected — it only bites under Jest.
 - **connect-mongo v6 exports a namespace.** Use `const { MongoStore } = require('connect-mongo')`.
   `require('connect-mongo').create` is v4/v5 and throws on boot.
 - **`LifetimeStats` is a single denormalised document** maintained by post-save /
   post-findOneAndUpdate / post-findOneAndDelete hooks in `models/project.js` and
   `models/user.js`. `this.isNew` is always false in a post-save hook, hence the
   `_wasNew` flag set in pre-save. Mongoose 9 hooks are async-style — no `next()`.
+- **Pipeline updates need `updatePipeline: true` on Mongoose 9.** Passing an
+  aggregation pipeline array to `updateOne`/`updateMany` without it throws
+  *Cannot pass an array to query updates*. Inside the LifetimeStats hooks the
+  `catch` swallows that, so the symptom is a silently stale counter rather
+  than an error.
 - **Line endings are CRLF** in the working tree. On a Linux checkout set
   `git config core.autocrlf true`, or every file shows as fully modified.
 - The global flash middleware in `app.js` runs two queries on **every**
