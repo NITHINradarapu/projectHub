@@ -292,8 +292,9 @@ p {
 }
 
 .btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  box-shadow: none !important;
 }
 
 .form-control, .form-select {
@@ -309,7 +310,8 @@ p {
 .form-control:focus, .form-select:focus {
   border-color: var(--border-focus);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-  outline: none;
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
 }
 
 /* --------------------------------------------------------------------------
@@ -667,4 +669,35 @@ p {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Focus visibility (WCAG 2.4.7)
+   Every keyboard-reachable control needs a ring that is actually visible on
+   the surface it sits on. Accent blue disappears against the navy chrome, and
+   a blue ring on the blue primary button disappears against the button, so
+   those two cases get a light ring instead.
+   ────────────────────────────────────────────────────────────────────────── */
+.app-navbar .nav-link:focus-visible,
+.app-navbar .navbar-brand:focus-visible,
+.app-navbar .navbar-toggler:focus-visible,
+.app-navbar .dropdown-item:focus-visible {
+  outline: 2px solid var(--chrome-text);
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+/* The primary button appears on both the navy chrome and light page surfaces,
+   so it carries a white ring with a dark halo to read against either. */
+.btn-primary:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--border-focus) !important;
+}
+
+/* Anything else focusable keeps a visible ring rather than the UA default,
+   which varies by browser and is easy to lose on a tinted surface. */
+:where(a, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
