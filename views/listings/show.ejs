@@ -13,7 +13,7 @@
   <!-- Back navigation breadcrumb -->
   <div class="mb-3">
     <a href="/projects" class="text-decoration-none text-muted small font-mono d-inline-flex align-items-center gap-1">
-      <i class="bi bi-arrow-left"></i>
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
       <span>Back to directory</span>
     </a>
   </div>
@@ -28,7 +28,7 @@
             <h1 class="h4 fw-semibold mb-2 text-primary"><%= project.title %></h1>
             <div class="d-flex align-items-center gap-3 text-muted small font-mono">
               <span class="d-inline-flex align-items-center gap-1">
-                <i class="bi bi-person text-secondary"></i>
+                <i class="bi bi-person text-secondary" aria-hidden="true"></i>
                 <span><%= project.owner ? project.owner.username : 'unknown' %></span>
               </span>
               <span>&bull;</span>
@@ -40,11 +40,11 @@
           <div>
             <% if (isCapacityFull) { %>
               <span class="capacity-pill pill-full font-mono">
-                <i class="bi bi-circle"></i> team full
+                <i class="bi bi-circle" aria-hidden="true"></i> team full
               </span>
             <% } else { %>
               <span class="capacity-pill pill-recruiting font-mono">
-                <i class="bi bi-dot"></i> recruiting (<%= currentTeamSize %>/<%= project.maxTeamSize %>)
+                <i class="bi bi-dot" aria-hidden="true"></i> recruiting (<%= currentTeamSize %>/<%= project.maxTeamSize %>)
               </span>
             <% } %>
           </div>
@@ -85,7 +85,7 @@
               <p class="text-muted small mb-0 font-mono">Private room for confirmed collaborators</p>
             </div>
             <a href="/projects/<%= project._id %>/discussion" class="btn btn-primary btn-sm px-3">
-              <i class="bi bi-chat-square-text me-1"></i> Open Discussion
+              <i class="bi bi-chat-square-text me-1" aria-hidden="true"></i> Open Discussion
             </a>
           </div>
         <% } %>
@@ -129,7 +129,7 @@
                   <form action="/projects/<%= project._id %>/team-members/<%= member.user._id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Remove <%= member.user.username %> from the team?">
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit" class="btn btn-sm btn-link text-danger p-0 m-0" title="Remove member" aria-label="Remove member">
-                      <i class="bi bi-x-circle"></i>
+                      <i class="bi bi-x-circle" aria-hidden="true"></i>
                     </button>
                   </form>
                 <% } %>
@@ -147,7 +147,7 @@
           <div class="pt-3 border-top mt-2">
             <% if (isMember) { %>
               <div class="alert alert-success py-2 px-3 small mb-0 d-flex align-items-center gap-2">
-                <i class="bi bi-check-circle"></i>
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
                 <span>You are an active team member</span>
               </div>
             <% } else if (isCapacityFull) { %>
@@ -156,20 +156,20 @@
               </button>
             <% } else if (!enrollmentRequest) { %>
               <button type="button" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#enrollModal">
-                <i class="bi bi-send me-1"></i> Apply to Join Team
+                <i class="bi bi-send me-1" aria-hidden="true"></i> Apply to Join Team
               </button>
             <% } else { %>
               <% if (enrollmentRequest.status === 'pending') { %>
                 <button class="btn btn-outline-secondary btn-sm w-100 font-mono" disabled>
-                  <i class="bi bi-clock me-1"></i> Application Pending
+                  <i class="bi bi-clock me-1" aria-hidden="true"></i> Application Pending
                 </button>
               <% } else if (enrollmentRequest.status === 'accepted') { %>
                 <button class="btn btn-outline-success btn-sm w-100 font-mono" disabled>
-                  <i class="bi bi-check-circle me-1"></i> Application Accepted
+                  <i class="bi bi-check-circle me-1" aria-hidden="true"></i> Application Accepted
                 </button>
               <% } else if (enrollmentRequest.status === 'rejected') { %>
                 <button class="btn btn-outline-danger btn-sm w-100 font-mono" disabled>
-                  <i class="bi bi-x-circle me-1"></i> Application Declined
+                  <i class="bi bi-x-circle me-1" aria-hidden="true"></i> Application Declined
                 </button>
               <% } %>
             <% } %>
@@ -189,16 +189,16 @@
           <span class="fw-semibold small font-mono text-uppercase tracking-wider text-muted mb-2 d-block">Owner Management</span>
           <div class="d-flex flex-column gap-2">
             <a href="/projects/<%= project._id %>/enrollment-requests" class="btn btn-outline-primary btn-sm d-flex justify-content-between align-items-center">
-              <span><i class="bi bi-inbox me-2"></i>Review Requests</span>
+              <span><i class="bi bi-inbox me-2" aria-hidden="true"></i>Review Requests</span>
               <span class="badge bg-primary font-mono"><%= projectPendingCount %></span>
             </a>
             <a href="/projects/<%= project._id %>/edit" class="btn btn-outline-secondary btn-sm text-start">
-              <i class="bi bi-pencil me-2"></i>Edit Project
+              <i class="bi bi-pencil me-2" aria-hidden="true"></i>Edit Project
             </a>
             <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" data-confirm="Delete this project and all discussion records? This cannot be undone.">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button class="btn btn-outline-danger btn-sm w-100 text-start" type="submit">
-                <i class="bi bi-trash me-2"></i>Delete Project
+                <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete Project
               </button>
             </form>
           </div>

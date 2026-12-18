@@ -8,14 +8,14 @@
       <p class="text-secondary small mb-0">Track your enrollment requests and status across all projects.</p>
     </div>
     <a href="/projects" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2">
-      <i class="bi bi-arrow-left"></i>
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
       <span>Back to directory</span>
     </a>
   </div>
 
   <% if (enrollments.length === 0) { %>
     <div class="empty-state border rounded-2 p-5 text-center bg-card">
-      <i class="bi bi-bookmark-plus fs-1 text-muted mb-3 d-block"></i>
+      <i class="bi bi-bookmark-plus fs-1 text-muted mb-3 d-block" aria-hidden="true"></i>
       <h3 class="h5 fw-semibold mb-1">No applications submitted</h3>
       <p class="text-secondary small mb-3">Browse open projects in the directory to find architectures matching your skills.</p>
       <a href="/projects" class="btn btn-primary btn-sm">
@@ -71,15 +71,15 @@
 
                 <% if (enrollment.status === 'pending') { %>
                   <span class="capacity-pill pill-recruiting font-mono">
-                    <i class="bi bi-clock"></i> pending
+                    <i class="bi bi-clock" aria-hidden="true"></i> pending
                   </span>
                 <% } else if (enrollment.status === 'accepted') { %>
                   <span class="capacity-pill pill-accepted font-mono">
-                    <i class="bi bi-check2"></i> accepted
+                    <i class="bi bi-check2" aria-hidden="true"></i> accepted
                   </span>
                 <% } else if (enrollment.status === 'rejected') { %>
                   <span class="capacity-pill pill-full font-mono">
-                    <i class="bi bi-x"></i> declined
+                    <i class="bi bi-x" aria-hidden="true"></i> declined
                   </span>
                 <% } %>
               </div>
@@ -118,7 +118,7 @@
                   </a>
                   <% if (enrollment.status === 'accepted') { %>
                     <a href="/projects/<%= enrollment.project._id %>/discussion" class="btn btn-primary btn-sm">
-                      <i class="bi bi-chat-square-text me-1"></i> Open Discussion
+                      <i class="bi bi-chat-square-text me-1" aria-hidden="true"></i> Open Discussion
                     </a>
                   <% } %>
                 <% } %>

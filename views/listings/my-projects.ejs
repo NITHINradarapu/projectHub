@@ -15,7 +15,7 @@
 
   <% if (myProjects.length === 0) { %>
     <div class="empty-state border rounded-2 p-5 text-center bg-card">
-      <i class="bi bi-folder-plus fs-1 text-muted mb-3 d-block"></i>
+      <i class="bi bi-folder-plus fs-1 text-muted mb-3 d-block" aria-hidden="true"></i>
       <h3 class="h5 fw-semibold mb-1">No projects pitched yet</h3>
       <p class="text-secondary small mb-3">You have not published any projects. Start collaborating by pitching your first architecture proposal.</p>
       <a href="/projects/new" class="btn btn-primary btn-sm">
@@ -36,7 +36,7 @@
                 </h2>
                 <% if (project.pendingCount > 0) { %>
                   <span class="badge bg-primary font-mono small" title="<%= project.pendingCount %> pending application(s)">
-                    <i class="bi bi-bell-fill me-1"></i><%= project.pendingCount %> pending
+                    <i class="bi bi-bell-fill me-1" aria-hidden="true"></i><%= project.pendingCount %> pending
                   </span>
                 <% } %>
               </div>
@@ -78,13 +78,13 @@
               </div>
 
               <div class="d-flex gap-1">
-                <a href="/projects/<%= project._id %>/edit" class="btn btn-outline-secondary btn-sm" title="Edit project">
-                  <i class="bi bi-pencil"></i>
+                <a href="/projects/<%= project._id %>/edit" class="btn btn-outline-secondary btn-sm" title="Edit project" aria-label="Edit <%= project.title %>">
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
                 </a>
                 <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Delete this project? This action cannot be undone.">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                  <button class="btn btn-outline-danger btn-sm" type="submit" title="Delete project">
-                    <i class="bi bi-trash"></i>
+                  <button class="btn btn-outline-danger btn-sm" type="submit" title="Delete project" aria-label="Delete <%= project.title %>">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
                   </button>
                 </form>
               </div>
