@@ -79,6 +79,14 @@ public/js/app.js  ALL page behaviour (see CSP note)
 - **CSRF is hand-rolled** in `middleware.js`, token in `req.session.csrfToken`.
   Every non-GET form needs `<input type="hidden" name="_csrf" value="<%= csrfToken %>">`.
   Logout is a POST for this reason.
+- **Jest needs `--experimental-vm-modules`.** The mongodb driver (7.9+) loads
+  `os` with a dynamic `import()`. Jest runs code in a `vm` context, where
+  dynamic import is disabled unless Node gets that flag; the driver squashes
+  the resulting rejection, so the handshake metadata silently comes out `{}`
+  and the server rejects the connection with *Missing required sub-document
+  'driver' in the client metadata document*. That is why `npm test` invokes
+  jest through `node --experimental-vm-modules` rather than directly. The app
+  itself is unaffected — it only bites under Jest.
 - **connect-mongo v6 exports a namespace.** Use `const { MongoStore } = require('connect-mongo')`.
   `require('connect-mongo').create` is v4/v5 and throws on boot.
 - **`LifetimeStats` is a single denormalised document** maintained by post-save /
