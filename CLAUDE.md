@@ -93,6 +93,11 @@ public/js/app.js  ALL page behaviour (see CSP note)
   post-findOneAndUpdate / post-findOneAndDelete hooks in `models/project.js` and
   `models/user.js`. `this.isNew` is always false in a post-save hook, hence the
   `_wasNew` flag set in pre-save. Mongoose 9 hooks are async-style — no `next()`.
+- **Pipeline updates need `updatePipeline: true` on Mongoose 9.** Passing an
+  aggregation pipeline array to `updateOne`/`updateMany` without it throws
+  *Cannot pass an array to query updates*. Inside the LifetimeStats hooks the
+  `catch` swallows that, so the symptom is a silently stale counter rather
+  than an error.
 - **Line endings are CRLF** in the working tree. On a Linux checkout set
   `git config core.autocrlf true`, or every file shows as fully modified.
 - The global flash middleware in `app.js` runs two queries on **every**
