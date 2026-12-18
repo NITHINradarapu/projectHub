@@ -25,7 +25,10 @@ const mongoose = require("mongoose");
 
 
 const session = require("express-session");
-const MongoStore = require('connect-mongo');
+// connect-mongo v6 exports a namespace object, so MongoStore is a named export.
+// (In v4/v5 the module itself carried .create(); requiring it directly now
+// yields an object with no .create and the app crashes on boot.)
+const { MongoStore } = require('connect-mongo');
 const flash = require("connect-flash");
 const ExpressError = require('./utils/ExpressError');
 const path = require("path");
