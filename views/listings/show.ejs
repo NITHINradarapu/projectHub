@@ -125,7 +125,7 @@
                     <div class="text-muted font-mono" style="font-size: 0.75rem;">member</div>
                   </div>
                 </div>
-                <% if (isOwner) { %>
+                <% if (isOwner && member.user) { %>
                   <form action="/projects/<%= project._id %>/team-members/<%= member.user._id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Remove <%= member.user.username %> from the team?">
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit" class="btn btn-sm btn-link text-danger p-0 m-0" title="Remove member" aria-label="Remove member">

@@ -1216,6 +1216,7 @@ describe('LifetimeStats tracking', () => {
 
     const stats = await LifetimeStats.findOne({});
     expect(stats.allTechStacks).toContain(uniqueTech);
+    expect(stats.totalTechStacks).toBe(stats.allTechStacks.length);
   });
 
   it('GET /getting-started renders 200 with stats', async () => {

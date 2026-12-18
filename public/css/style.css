@@ -292,8 +292,9 @@ p {
 }
 
 .btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  box-shadow: none !important;
 }
 
 .form-control, .form-select {
@@ -309,7 +310,8 @@ p {
 .form-control:focus, .form-select:focus {
   border-color: var(--border-focus);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-  outline: none;
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
 }
 
 /* --------------------------------------------------------------------------
@@ -548,7 +550,7 @@ p {
 }
 
 /* --------------------------------------------------------------------------
-   12. ABOUT & ARCHITECTURE SECTION
+   12. ABOUT, ARCHITECTURE & ERROR PAGES
    -------------------------------------------------------------------------- */
 .about-hero {
   padding: 3rem 0;
@@ -556,11 +558,91 @@ p {
   border-bottom: 1px solid var(--border-hairline);
 }
 
+.about-badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.65rem;
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+  display: inline-block;
+}
+
+.about-hero-title {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.75rem;
+}
+
+.gs-gradient-text {
+  color: var(--accent-primary);
+}
+
+.about-hero-subtitle {
+  max-width: 680px;
+  margin: 0 auto;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
 .about-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
   padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.about-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.about-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.about-card-body {
+  font-size: 0.9375rem;
+}
+
+.about-subcard {
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.about-code-highlight {
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
 }
 
 .about-nav-pill {
@@ -591,11 +673,136 @@ p {
   margin-bottom: 0.5rem;
 }
 
+.tech-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
 .db-entity-card {
   background: var(--bg-surface-subtle);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   padding: 1rem;
+}
+
+.db-index-badge {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.65rem;
+}
+
+.custom-accordion .accordion-item {
+  border-color: var(--border-hairline);
+  background-color: var(--bg-surface);
+}
+
+.custom-accordion .accordion-button {
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  gap: 0.75rem;
+}
+
+.custom-accordion .accordion-button:not(.collapsed) {
+  background-color: var(--bg-surface-subtle);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.challenge-num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background-color: var(--accent-subtle);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.45rem;
+}
+
+.about-snippet {
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8125rem;
+  overflow-x: auto;
+}
+
+.recruiter-step-box {
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+}
+
+.step-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background-color: var(--accent-subtle);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.55rem;
+}
+
+.dev-stat-badge {
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.error-page {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+}
+
+.error-card {
+  max-width: 580px;
+  width: 100%;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.error-code {
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent-primary);
+  margin-bottom: 0.75rem;
+}
+
+.error-message {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
+.error-detail {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.error-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -667,4 +874,35 @@ p {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Focus visibility (WCAG 2.4.7)
+   Every keyboard-reachable control needs a ring that is actually visible on
+   the surface it sits on. Accent blue disappears against the navy chrome, and
+   a blue ring on the blue primary button disappears against the button, so
+   those two cases get a light ring instead.
+   ────────────────────────────────────────────────────────────────────────── */
+.app-navbar .nav-link:focus-visible,
+.app-navbar .navbar-brand:focus-visible,
+.app-navbar .navbar-toggler:focus-visible,
+.app-navbar .dropdown-item:focus-visible {
+  outline: 2px solid var(--chrome-text);
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+/* The primary button appears on both the navy chrome and light page surfaces,
+   so it carries a white ring with a dark halo to read against either. */
+.btn-primary:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--border-focus) !important;
+}
+
+/* Anything else focusable keeps a visible ring rather than the UA default,
+   which varies by browser and is easy to lose on a tinted surface. */
+:where(a, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
