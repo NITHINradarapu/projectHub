@@ -16,6 +16,28 @@
   </div>
 
   <!-- ===== Search & Filter Console ===== -->
+  <%
+    function buildUrl(params) {
+      const base = {
+        filter: currentFilter,
+        tech: currentTech
+      };
+      if (searchQuery) base.search = searchQuery;
+      if (currentSort && currentSort !== 'newest' && currentSort !== 'relevance') base.sort = currentSort;
+      if (typeof currentPage !== 'undefined' && currentPage > 1) base.page = currentPage;
+
+      if (params.filter !== undefined || params.tech !== undefined || params.search !== undefined || params.sort !== undefined) {
+        delete base.page;
+      }
+
+      const merged = { ...base, ...params };
+      if (merged.filter === 'all') delete merged.filter;
+      if (!merged.tech) delete merged.tech;
+      if (merged.page === 1 || !merged.page) delete merged.page;
+      const qs = Object.entries(merged).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+      return '/projects' + (qs ? '?' + qs : '');
+    }
+  %>
   <div class="filter-console border rounded-2 p-3 mb-4 bg-surface shadow-sm">
     <form action="/projects" method="GET" class="search-form mb-3" id="searchForm">
       <% if (currentFilter !== 'all') { %>
@@ -24,7 +46,7 @@
       <% if (currentTech) { %>
         <input type="hidden" name="tech" value="<%= currentTech %>">
       <% } %>
-      <% if (currentSort && currentSort !== 'newest') { %>
+      <% if (currentSort && currentSort !== 'newest' && currentSort !== 'relevance') { %>
         <input type="hidden" name="sort" value="<%= currentSort %>">
       <% } %>
       
@@ -42,7 +64,7 @@
           autocomplete="off"
         >
         <% if (searchQuery) { %>
-          <a href="/projects<%= currentFilter !== 'all' ? '?filter=' + currentFilter : '' %><%= currentTech ? (currentFilter !== 'all' ? '&' : '?') + 'tech=' + encodeURIComponent(currentTech) : '' %>" class="btn btn-outline-secondary border-start-0" aria-label="Clear search">
+          <a href="<%= buildUrl({ search: '' }) %>" class="btn btn-outline-secondary border-start-0" aria-label="Clear search">
             <i class="bi bi-x-lg" aria-hidden="true"></i>
           </a>
         <% } %>
@@ -52,28 +74,6 @@
 
     <!-- Filter Controls Row -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-      <%
-        function buildUrl(params) {
-          const base = {
-            filter: currentFilter,
-            tech: currentTech
-          };
-          if (searchQuery) base.search = searchQuery;
-          if (currentSort && currentSort !== 'newest' && currentSort !== 'relevance') base.sort = currentSort;
-          if (typeof currentPage !== 'undefined' && currentPage > 1) base.page = currentPage;
-          
-          if (params.filter !== undefined || params.tech !== undefined || params.search !== undefined || params.sort !== undefined) {
-            delete base.page;
-          }
-
-          const merged = { ...base, ...params };
-          if (merged.filter === 'all') delete merged.filter;
-          if (!merged.tech) delete merged.tech;
-          if (merged.page === 1 || !merged.page) delete merged.page;
-          const qs = Object.entries(merged).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
-          return '/projects' + (qs ? '?' + qs : '');
-        }
-      %>
 
       <!-- Segmented Status Control -->
       <div class="btn-group btn-group-sm" role="group" aria-label="Filter by team status">

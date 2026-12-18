@@ -146,7 +146,7 @@ router.get(
       currentFilter: filter || "all",
       searchQuery: search || "",
       currentTech: tech || "",
-      currentSort: sort || (search ? "relevance" : "newest"),
+      currentSort: (sort && (sort !== "relevance" || search.trim())) ? sort : (search.trim() ? "relevance" : "newest"),
       techOptions,
       totalResults: totalProjects,
       currentPage: page,
