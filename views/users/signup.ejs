@@ -26,7 +26,7 @@
                   <i class="bi bi-person"></i>
                 </span>
                 <input type="text" class="form-control border-start-0 ps-1" id="username"
-                  name="username" placeholder="Choose a handle" required minlength="3" maxlength="30"
+                  name="username" placeholder="Choose a handle" autocomplete="username" required minlength="3" maxlength="30"
                   pattern="[a-zA-Z0-9]+" autofocus>
                 <div class="invalid-feedback font-mono small">3–30 alphanumeric characters.</div>
               </div>
@@ -41,7 +41,7 @@
                   <i class="bi bi-envelope"></i>
                 </span>
                 <input type="email" class="form-control border-start-0 ps-1" id="email" name="email"
-                  placeholder="name@university.edu" required>
+                  placeholder="name@university.edu" autocomplete="email" required>
                 <div class="invalid-feedback font-mono small">Please enter a valid email address.</div>
               </div>
             </div>
@@ -54,7 +54,7 @@
                   <i class="bi bi-lock"></i>
                 </span>
                 <input type="password" class="form-control border-start-0 ps-1" id="password"
-                  name="password" placeholder="Create password" required minlength="6" maxlength="50">
+                  name="password" placeholder="Create password" autocomplete="new-password" required minlength="6" maxlength="50">
                 <div class="invalid-feedback font-mono small">Must be 6–50 characters.</div>
               </div>
               <div class="form-text font-mono small text-muted">At least 6 characters</div>

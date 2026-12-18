@@ -87,7 +87,7 @@ async function main() {
     await initStats();
 }
 
-app.use(morgan("dev"));
+app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 
 // Configure helmet with custom CSP to support CDNs used in EJS templates
 app.use(
@@ -95,7 +95,8 @@ app.use(
         contentSecurityPolicy: {
             directives: {
                 defaultSrc: ["'self'"],
-                scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
+                // No 'unsafe-inline': all page scripts live in /public/js
+                scriptSrc: ["'self'", "https://cdn.jsdelivr.net"],
                 styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com"],
                 fontSrc: ["'self'", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
                 imgSrc: ["'self'", "data:"],
@@ -116,8 +117,9 @@ const authLimiter = rateLimit({
     // The integration tests log in far more than 20 times from one IP
     skip: () => process.env.NODE_ENV === 'test',
 });
-app.use("/login", authLimiter);
-app.use("/signup", authLimiter);
+// Only count credential submissions, not visits to the login/signup pages
+app.post("/login", authLimiter);
+app.post("/signup", authLimiter);
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -139,7 +141,23 @@ store.on('error', (err) => {
 // Exposed so tests can close the store's connection on teardown
 app.set("sessionStore", store);
 
-app.set("trust proxy", 1);
+// Number of reverse proxies in front of the app (Render, Nginx, ...). Defaults to 1;
+// set TRUST_PROXY=0 when clients connect directly, or X-Forwarded-For can be
+// spoofed to dodge the login rate limit.
+function parseTrustProxy(value) {
+    if (value === undefined || value === "") return 1;
+    if (value === "true") return true;
+    if (value === "false") return false;
+    if (/^\d+$/.test(value)) return Number(value);
+    return value; // e.g. "loopback" or a list of proxy IPs
+}
+app.set("trust proxy", parseTrustProxy(process.env.TRUST_PROXY));
+
+// Secure cookies are only sent over HTTPS. Default to secure in production;
+// COOKIE_SECURE=false allows plain-HTTP setups such as the local Docker stack.
+const cookieSecure = process.env.COOKIE_SECURE
+    ? process.env.COOKIE_SECURE === "true"
+    : process.env.NODE_ENV === "production";
 
 const sessionOptions = {
     store,
@@ -149,7 +167,7 @@ const sessionOptions = {
     cookie: {
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: cookieSecure,
         sameSite: 'lax'
     }
 };
@@ -226,8 +244,14 @@ app.use((err, req, res, next) => {
     res.locals.success = req.flash ? req.flash('success') : [];
     res.locals.error = req.flash ? req.flash('error') : [];
     res.locals.pendingRequestsCount = 0;
+    res.locals.csrfToken = res.locals.csrfToken || (req.session && req.session.csrfToken) || '';
 
-    res.status(statusCode).render('error.ejs', { err });
+    // Don't leak internal error details (e.g. database messages) in production
+    const message = statusCode >= 500 && process.env.NODE_ENV === 'production'
+        ? 'Something went wrong!'
+        : err.message;
+
+    res.status(statusCode).render('error.ejs', { err, message });
 });
 
 if (require.main === module) {

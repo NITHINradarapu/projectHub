@@ -231,7 +231,7 @@
                   <i class="bi bi-person text-secondary"></i>
                   <span><%= project.owner ? project.owner.username : 'unknown' %></span>
                 </span>
-                <time datetime="<%= project.date.toISOString() %>">
+                <time datetime="<%= project.date.toISOString() %>" title="Target date">
                   <%= project.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
                 </time>
               </div>
@@ -247,7 +247,7 @@
                   <a href="/projects/<%= project._id %>/edit" class="btn btn-outline-secondary btn-sm" aria-label="Edit <%= project.title %>" title="Edit">
                     <i class="bi bi-pencil"></i>
                   </a>
-                  <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete this project? This cannot be undone.');">
+                  <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Delete this project? This cannot be undone.">
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Delete <%= project.title %>" title="Delete">
                       <i class="bi bi-trash"></i>

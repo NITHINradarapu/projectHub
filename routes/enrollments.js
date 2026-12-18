@@ -72,7 +72,17 @@ router.post('/enroll', isLoggedIn, validateEnrollment, wrapAsync(async (req, res
         skills: skills
     });
     
-    await enrollmentRequest.save();
+    try {
+        await enrollmentRequest.save();
+    } catch (e) {
+        // A double-click can send two requests at once; the unique index stops
+        // the second one, which should read as "already applied", not a 500.
+        if (e.code === 11000) {
+            req.flash('error', 'You have already submitted an enrollment request for this project!');
+            return res.redirect(`/projects/${id}`);
+        }
+        throw e;
+    }
     req.flash('success', 'Enrollment request submitted successfully! Wait for the owner to review.');
     res.redirect(`/projects/${id}`);
 }));

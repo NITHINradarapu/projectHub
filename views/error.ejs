@@ -4,7 +4,7 @@
   <div class="error-page">
     <div class="error-card">
       <div class="error-code"><%= err.statusCode || 500 %></div>
-      <h1 class="error-message"><%= err.message || 'Something went wrong!' %></h1>
+      <h1 class="error-message"><%= message || 'Something went wrong!' %></h1>
       <% if (process.env.NODE_ENV !== 'production') { %>
         <details class="mb-4 text-start">
           <summary class="mb-2" style="cursor: pointer; font-weight: 600; font-size: 0.875rem; color: var(--text-secondary);">

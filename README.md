@@ -47,7 +47,7 @@ In academic environments, hackathons, and developer bootcamps, finding collabora
 
 ### Backend
 
-- **Runtime:** Node.js (v18+)
+- **Runtime:** Node.js (v20+)
 - **Framework:** Express 5 (leveraging advanced routing features, path param handling, and robust error management)
 - **Validation:** Joi (schema-based object validation for projects, user registrations, and enrollments)
 - **Task Wrapping:** Custom asynchronous wrappers (`wrapAsync`) to catch and forward unhandled exceptions to global handlers.
@@ -55,8 +55,8 @@ In academic environments, hackathons, and developer bootcamps, finding collabora
 ### Frontend
 
 - **Templating Engine:** EJS (Embedded JavaScript) with `ejs-mate` for structural layout injection and blocks
-- **Styling:** Vanilla CSS, styled with a modern dark/light glassmorphic look
-- **Integrations:** Support for client-side tag management via Bootstrap CDNs
+- **Styling:** Bootstrap 5 plus a custom CSS design system (CSS variables for colour, type and spacing)
+- **Integrations:** Tagify for tech-stack tag input; CDN assets are version-pinned with Subresource Integrity hashes
 
 ### Database
 
@@ -67,7 +67,7 @@ In academic environments, hackathons, and developer bootcamps, finding collabora
 ### Security & Middleware
 
 - **Security Headers:** Helmet.js (with custom Content Security Policy configuration for external CDNs)
-- **DDoS Protection:** Express Rate Limit (restricting credentials-sensitive routes)
+- **Brute-Force Protection:** Express Rate Limit on login and signup submissions
 - **State Security:** Custom cryptographically secure session-linked CSRF token protection
 - **Redirect Security:** Relative-path sanitizers to prevent open-redirect vulnerabilities
 
@@ -92,7 +92,7 @@ In academic environments, hackathons, and developer bootcamps, finding collabora
    - Project owners see a live count badge of pending enrollment requests across all their projects.
    - Automatic team-capacity validation checks if spots are still available prior to accepting new members.
 5. **Private Team Discussions:** A secure discussion board nested under each project. Only the project owner and accepted team members can access this area, write posts, and view history. Message deletion is strictly limited to the author or the project owner.
-6. **Dynamic Aggregated Statistics:** An interactive "Getting Started" page presenting real-time system stats (Total Users, Total Projects, and Unique Technologies) kept in sync through Mongoose transaction hooks.
+6. **Dynamic Aggregated Statistics:** An interactive "Getting Started" page presenting platform stats (Total Users, Total Projects, and Unique Technologies) kept in sync with atomic updates in Mongoose middleware hooks.
 
 ---
 
@@ -108,7 +108,7 @@ In academic environments, hackathons, and developer bootcamps, finding collabora
 
 ## 🗄️ Database Design
 
-The schema is built on **5 collections** with strategic indexes to optimize query speed and enforce data integrity.
+The schema is built on **4 collections** (plus the session store) with strategic indexes to optimize query speed and enforce data integrity.
 
 ```mermaid
 erDiagram
@@ -191,14 +191,14 @@ erDiagram
 | **GET**    | `/getting-started`                          | Landing page showing platform stats                  | Public                         |
 | **GET**    | `/signup` \| `/login`                       | Render authentication forms                          | Public                         |
 | **POST**   | `/signup` \| `/login`                       | Handle registration and authentication               | Public (Rate Limited)          |
-| **GET**    | `/logout`                                   | Log user out and destroy session                     | Public                         |
+| **POST**   | `/logout`                                   | Log user out and destroy session                     | Authenticated (CSRF)           |
 | **GET**    | `/projects`                                 | View, search, sort, and paginate projects            | Public                         |
 | **POST**   | `/projects`                                 | Create a new project                                 | Authenticated Users            |
 | **GET**    | `/projects/new`                             | Form to create a new project                         | Authenticated Users            |
 | **GET**    | `/projects/user/my-projects`                | Dashboard of owned projects + pending request counts | Authenticated Users            |
 | **GET**    | `/projects/:id`                             | Detailed project view & team status                  | Public                         |
-| **GET**    | `/projects/:id/edit`                        | Form to modify project details                       | Project Owner / Member         |
-| **PUT**    | `/projects/:id`                             | Update project details                               | Project Owner / Member         |
+| **GET**    | `/projects/:id/edit`                        | Form to modify project details                       | Project Owner Only             |
+| **PUT**    | `/projects/:id`                             | Update project details                               | Project Owner Only             |
 | **DELETE** | `/projects/:id`                             | Delete project and clean up enrollments              | Project Owner Only             |
 | **POST**   | `/projects/:id/enroll`                      | Submit a request to join a project team              | Authenticated Users            |
 | **GET**    | `/projects/:id/enrollment-requests`         | View pending joining requests                        | Project Owner Only             |
@@ -240,7 +240,7 @@ erDiagram
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js (v20 or higher)
 - MongoDB running locally or remotely
 
 ### Steps
@@ -248,8 +248,8 @@ erDiagram
 1. **Clone the Repository:**
 
    ```bash
-   git clone <repository-url>
-   cd personalproject
+   git clone https://github.com/NITHINradarapu/projectHub.git
+   cd projectHub
    ```
 
 2. **Install Dependencies:**
@@ -304,6 +304,8 @@ erDiagram
 You can run Project Hub completely containerized with Docker & Docker Compose (no local Node.js or MongoDB installation required).
 
 ### Option A: Complete Stack (App + Local MongoDB)
+
+Create a `.env` file with a `SESSION_SECRET` first (`cp .env.example .env`, then change the value). Compose refuses to start without one, so the app never runs with a publicly known secret.
 
 Start both the Project Hub application and a MongoDB database container with a single command:
 

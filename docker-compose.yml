@@ -11,10 +11,14 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
-      - SESSION_SECRET=${SESSION_SECRET:-projecthub_secure_session_secret_change_me}
-      # If using local MongoDB container, defaults to service name 'mongo'
-      # Can be overridden by MONGO_URL in .env to use MongoDB Atlas
-      - MONGO_URL=${MONGO_URL:-mongodb://mongo:27017/projectHub}
+      # Required: set SESSION_SECRET in .env (a known default would let anyone forge sessions)
+      - SESSION_SECRET=${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      # Plain http://localhost by default. Set COOKIE_SECURE=true when serving over HTTPS.
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
+      # Clients reach the app directly; raise this only behind a reverse proxy
+      - TRUST_PROXY=${TRUST_PROXY:-0}
+      # Connects to the local 'mongo' container by default, or an external URL if specified
+      - MONGO_URL=${DOCKER_MONGO_URL:-${MONGO_URL:-mongodb://mongo:27017/projectHub}}
     depends_on:
       mongo:
         condition: service_healthy
@@ -26,8 +30,8 @@ services:
     image: mongo:7.0
     container_name: projecthub-mongo
     restart: unless-stopped
-    ports:
-      - "27017:27017"
+    # No published port: the app reaches MongoDB over the internal network, and
+    # this container has no authentication. The dev override exposes it locally.
     volumes:
       - mongo-data:/data/db
     networks:

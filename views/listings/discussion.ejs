@@ -40,7 +40,7 @@
             <h1 class="h5 fw-semibold mb-0 text-primary">Team Discussion Space</h1>
           </div>
           <span class="text-muted small font-mono">
-            <%= messages.length %> message<%= messages.length !== 1 ? 's' : '' %> &bull; page <%= currentPage %> of <%= totalPages %>
+            <%= totalMessages %> message<%= totalMessages !== 1 ? 's' : '' %> &bull; page <%= currentPage %> of <%= totalPages %>
           </span>
         </div>
         
@@ -78,7 +78,7 @@
       <% } %>
 
       <!-- Messages area -->
-      <div class="discussion-feed border rounded-2 bg-card p-3 shadow-sm mb-3" id="discussionContainer" style="min-height: 420px; max-height: 600px; overflow-y: auto;">
+      <div class="discussion-feed border rounded-2 bg-card p-3 shadow-sm mb-3" id="discussionContainer" data-scroll-bottom="<%= currentPage === totalPages ? 'true' : 'false' %>" style="min-height: 420px; max-height: 600px; overflow-y: auto;">
         <% if (messages.length === 0) { %>
           <div class="text-center py-5 text-muted">
             <i class="bi bi-chat-left-text fs-2 d-block mb-2 text-secondary"></i>
@@ -93,7 +93,8 @@
               const isOwnMessage = currentUser && msg.author && msg.author._id.equals(currentUser._id);
           %>
             <% if (msgDate !== lastDate) { %>
-              <div class="text-center my-3">
+              <%# Server-side fallback; public/js/app.js redraws these in the reader's time zone %>
+              <div class="text-center my-3" data-day-separator>
                 <span class="badge bg-surface-subtle border text-muted font-mono small px-2 py-1">
                   <%= msgDate %>
                 </span>
@@ -101,7 +102,7 @@
               <% lastDate = msgDate; %>
             <% } %>
             
-            <div class="d-flex mb-3 <%= isOwnMessage ? 'justify-content-end' : 'justify-content-start' %>">
+            <div data-message class="d-flex mb-3 <%= isOwnMessage ? 'justify-content-end' : 'justify-content-start' %>">
               <% if (!isOwnMessage) { %>
                 <span class="avatar-chip font-mono me-2 flex-shrink-0" style="margin-top: 2px;">
                   <%= getInitials(msg.author ? msg.author.username : '??') %>
@@ -119,7 +120,7 @@
                   <div class="d-flex align-items-center gap-2 text-muted font-mono" style="font-size: 0.75rem;">
                     <time datetime="<%= msg.createdAt.toISOString() %>"><%= formatTime(msg.createdAt) %></time>
                     <% if (isOwnMessage || isOwner) { %>
-                      <form action="/projects/<%= project._id %>/discussion/<%= msg._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete this message?');">
+                      <form action="/projects/<%= project._id %>/discussion/<%= msg._id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Delete this message?">
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <button type="submit" class="btn btn-link p-0 text-muted hover-danger" title="Delete message" aria-label="Delete message">
                           <i class="bi bi-trash" style="font-size: 0.8rem;"></i>
@@ -164,27 +165,3 @@
     </div>
   </div>
 </div>
-
-<script>
-  const isLastPage = <%= currentPage === totalPages ? 'true' : 'false' %>;
-  const container = document.getElementById('discussionContainer');
-  if (container && isLastPage) {
-    container.scrollTop = container.scrollHeight;
-  }
-
-  const textarea = document.getElementById('messageInput');
-  const charCount = document.getElementById('charCount');
-  if (textarea) {
-    textarea.addEventListener('input', function() {
-      if (charCount) charCount.textContent = this.value.length;
-    });
-    textarea.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        if (this.value.trim()) {
-          this.closest('form').submit();
-        }
-      }
-    });
-  }
-</script>

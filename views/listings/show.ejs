@@ -33,7 +33,7 @@
               </span>
               <span>&bull;</span>
               <time datetime="<%= project.date.toISOString() %>">
-                Created <%= project.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                Target date <%= project.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
               </time>
             </div>
           </div>
@@ -125,8 +125,8 @@
                     <div class="text-muted font-mono" style="font-size: 0.75rem;">member</div>
                   </div>
                 </div>
-                <% if (isOwner && member.role !== 'owner') { %>
-                  <form action="/projects/<%= project._id %>/team-members/<%= member.user._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Remove <%= member.user.username %> from the team?');">
+                <% if (isOwner) { %>
+                  <form action="/projects/<%= project._id %>/team-members/<%= member.user._id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Remove <%= member.user.username %> from the team?">
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit" class="btn btn-sm btn-link text-danger p-0 m-0" title="Remove member" aria-label="Remove member">
                       <i class="bi bi-x-circle"></i>
@@ -176,7 +176,7 @@
           </div>
         <% } else if (!currentUser) { %>
           <div class="pt-3 border-top mt-2">
-            <a href="/login" class="btn btn-outline-primary btn-sm w-100">
+            <a href="/login?returnTo=<%= encodeURIComponent('/projects/' + project._id) %>" class="btn btn-outline-primary btn-sm w-100">
               Sign In to Apply
             </a>
           </div>
@@ -190,12 +190,12 @@
           <div class="d-flex flex-column gap-2">
             <a href="/projects/<%= project._id %>/enrollment-requests" class="btn btn-outline-primary btn-sm d-flex justify-content-between align-items-center">
               <span><i class="bi bi-inbox me-2"></i>Review Requests</span>
-              <span class="badge bg-primary font-mono"><%= typeof pendingRequestsCount !== 'undefined' ? pendingRequestsCount : 0 %></span>
+              <span class="badge bg-primary font-mono"><%= projectPendingCount %></span>
             </a>
             <a href="/projects/<%= project._id %>/edit" class="btn btn-outline-secondary btn-sm text-start">
               <i class="bi bi-pencil me-2"></i>Edit Project
             </a>
-            <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this project and all discussion records? This cannot be undone.');">
+            <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" data-confirm="Delete this project and all discussion records? This cannot be undone.">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button class="btn btn-outline-danger btn-sm w-100 text-start" type="submit">
                 <i class="bi bi-trash me-2"></i>Delete Project

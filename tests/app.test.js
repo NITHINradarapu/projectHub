@@ -252,9 +252,23 @@ describe('Auth routes', () => {
     expect(res.text.toLowerCase()).toContain('login');
   });
 
-  it('GET /logout → 302 redirect', async () => {
-    const res = await request(app).get('/logout');
+  it('POST /logout with CSRF token → 302 and the session is logged out', async () => {
+    const { agent, csrfToken } = await registerAndLogin('logout');
+    const res = await agent.post('/logout').type('form').send({ _csrf: csrfToken });
     expect(res.statusCode).toBe(302);
+    const after = await agent.get('/projects/new');
+    expect(after.headers.location).toBe('/login');
+  });
+
+  it('POST /logout without CSRF token → 403 (other sites cannot log users out)', async () => {
+    const { agent } = await registerAndLogin('logoutcsrf');
+    const res = await agent.post('/logout').type('form').send({});
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('GET /logout is no longer a logout route → 404', async () => {
+    const res = await request(app).get('/logout');
+    expect(res.statusCode).toBe(404);
   });
 
   describe('POST /signup', () => {
@@ -1233,6 +1247,41 @@ describe('Security edge cases', () => {
     expect(res.headers).toHaveProperty('content-security-policy');
   });
 
+  it('CSP does not allow inline scripts, and pages use no inline handlers', async () => {
+    const res = await request(app).get('/projects');
+    const csp = res.headers['content-security-policy'];
+    expect(csp).toMatch(/script-src 'self' https:\/\/cdn\.jsdelivr\.net/);
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+    expect(res.text).not.toMatch(/\son[a-z]+="/);
+  });
+
+  it('delete forms ask for confirmation through data-confirm (not blocked inline handlers)', async () => {
+    const { agent, user } = await registerAndLogin('confirmdel');
+    const projectId = await createProjectInDB(user._id, { title: 'Test Confirm Project' });
+    const res = await agent.get(`/projects/${projectId}`);
+    expect(res.text).toMatch(/data-confirm="Delete this project/);
+    expect(res.text).not.toMatch(/onsubmit=/);
+  });
+
+  it('GET /login?returnTo=<same-site path> sends the user back there after login', async () => {
+    const { username, password } = await registerAndLogin('returnto');
+    const agent = request.agent(app);
+    const csrf = await getPageCsrf(agent, '/login?returnTo=%2Fprojects%2Fnew');
+    const res = await agent.post('/login').type('form').send({ _csrf: csrf, username, password });
+    expect(res.headers.location).toBe('/projects/new');
+  });
+
+  it.each(['https://evil.example.com', '//evil.example.com', '/\\evil.example.com'])(
+    'GET /login?returnTo=%s is ignored (no open redirect)',
+    async (target) => {
+      const { username, password } = await registerAndLogin('returnbad');
+      const agent = request.agent(app);
+      const csrf = await getPageCsrf(agent, `/login?returnTo=${encodeURIComponent(target)}`);
+      const res = await agent.post('/login').type('form').send({ _csrf: csrf, username, password });
+      expect(res.headers.location).toBe('/projects');
+    },
+  );
+
   it('x-content-type-options header set by Helmet on /login', async () => {
     const res = await request(app).get('/login');
     expect(res.headers).toHaveProperty('x-content-type-options');
@@ -1469,8 +1518,8 @@ describe('Regression: review fixes', () => {
 
   it('logging in after a logged-out form submission returns to the page, not a 404', async () => {
     const { user: owner } = await registerAndLogin('redir_owner');
-    const { username, password, agent: tmp } = await registerAndLogin('redir_applicant');
-    await tmp.get('/logout');
+    const { username, password, agent: tmp, csrfToken: tmpCsrf } = await registerAndLogin('redir_applicant');
+    await tmp.post('/logout').type('form').send({ _csrf: tmpCsrf });
     const projectId = await createProjectInDB(owner._id, { title: 'Test Redirect Project' });
 
     const { agent, csrfToken } = await makeAgent();
@@ -1488,8 +1537,8 @@ describe('Regression: review fixes', () => {
   });
 
   it('a logged-out POST with a foreign Referer falls back to /projects after login', async () => {
-    const { username, password, agent: tmp } = await registerAndLogin('redir_foreign');
-    await tmp.get('/logout');
+    const { username, password, agent: tmp, csrfToken: tmpCsrf } = await registerAndLogin('redir_foreign');
+    await tmp.post('/logout').type('form').send({ _csrf: tmpCsrf });
     const fakeId = new mongoose.Types.ObjectId().toString();
 
     const { agent, csrfToken } = await makeAgent();
@@ -1538,5 +1587,78 @@ describe('Regression: review fixes', () => {
     const request_ = await EnrollmentRequest.findOne({ project: projectId, user: applicant._id });
     expect(request_).not.toBeNull();
     expect(request_.status).toBe('rejected');
+  });
+});
+
+// ════════════════════════════════════════════════════════════════
+// Regression: fixes from the December 2026 code review
+// ════════════════════════════════════════════════════════════════
+
+describe('Regression: code review fixes', () => {
+  it('the Review Requests badge on a project counts only that project', async () => {
+    const { agent, user: owner } = await registerAndLogin('badgeowner');
+    const { user: a } = await registerAndLogin('badgea');
+    const { user: b } = await registerAndLogin('badgeb');
+    const first = await createProjectInDB(owner._id, { title: 'Test Badge One' });
+    const second = await createProjectInDB(owner._id, { title: 'Test Badge Two' });
+    await EnrollmentRequest.create({ project: first, user: a._id });
+    await EnrollmentRequest.create({ project: second, user: a._id });
+    await EnrollmentRequest.create({ project: second, user: b._id });
+
+    const res = await agent.get(`/projects/${first}`);
+    const badge = res.text.match(/Review Requests<\/span>\s*<span class="badge[^"]*">\s*(\d+)\s*</);
+    expect(badge).not.toBeNull();
+    expect(badge[1]).toBe('1');
+  });
+
+  it('"Newest" lists projects by when they were posted, not by their target date', async () => {
+    const { user } = await registerAndLogin('sortorder');
+    const tag = `SortTag${Date.now()}`;
+    await createProjectInDB(user._id, { title: 'Test Sort Older', techStack: [tag], date: new Date('2030-01-01') });
+    await createProjectInDB(user._id, { title: 'Test Sort Newer', techStack: [tag], date: new Date('2020-01-01') });
+    const res = await request(app).get(`/projects?tech=${tag}&sort=newest`);
+    expect(res.text.indexOf('Test Sort Newer')).toBeLessThan(res.text.indexOf('Test Sort Older'));
+  });
+
+  it('the project page labels the owner-entered date as a target date', async () => {
+    const { user } = await registerAndLogin('datelabel');
+    const projectId = await createProjectInDB(user._id, { title: 'Test Date Label' });
+    const res = await request(app).get(`/projects/${projectId}`);
+    expect(res.text).toMatch(/Target date/);
+    expect(res.text).not.toMatch(/Created\s+[A-Z][a-z]{2} \d/);
+  });
+
+  it('"Sign In to Apply" links back to the project after login', async () => {
+    const { user } = await registerAndLogin('signinapply');
+    const projectId = await createProjectInDB(user._id, { title: 'Test Sign In Apply' });
+    const res = await request(app).get(`/projects/${projectId}`);
+    expect(res.text).toContain(`/login?returnTo=${encodeURIComponent(`/projects/${projectId}`)}`);
+  });
+
+  it('a duplicate enrollment that reaches the database shows a message, not a 500', async () => {
+    const { user: owner } = await registerAndLogin('dupowner');
+    const { agent, csrfToken, user: applicant } = await registerAndLogin('dupapplicant');
+    const projectId = await createProjectInDB(owner._id, { title: 'Test Duplicate Race' });
+    // Simulate the race: the route's "already applied" check runs before this
+    // request exists, then the save hits the unique index.
+    const findOne = EnrollmentRequest.findOne;
+    EnrollmentRequest.findOne = async () => null;
+    try {
+      await EnrollmentRequest.create({ project: projectId, user: applicant._id });
+      const res = await agent.post(`/projects/${projectId}/enroll`).type('form').send({ _csrf: csrfToken });
+      expect(res.statusCode).toBe(302);
+      expect(res.headers.location).toBe(`/projects/${projectId}`);
+    } finally {
+      EnrollmentRequest.findOne = findOne;
+    }
+  });
+
+  it('the discussion header shows the total message count, not just this page', async () => {
+    const { agent, user } = await registerAndLogin('msgtotal');
+    const projectId = await createProjectInDB(user._id, { title: 'Test Message Total' });
+    const docs = Array.from({ length: 35 }, (_, i) => ({ project: projectId, author: user._id, content: `msg ${i}` }));
+    await Message.insertMany(docs);
+    const res = await agent.get(`/projects/${projectId}/discussion`);
+    expect(res.text).toMatch(/35 messages/);
   });
 });
