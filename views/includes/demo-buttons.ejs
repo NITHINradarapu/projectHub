@@ -1,0 +1,14 @@
+<div class="d-flex flex-wrap gap-2 <%= typeof demoButtonsClass === 'undefined' ? '' : demoButtonsClass %>">
+  <form action="/demo/owner" method="POST" class="m-0">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-person-gear me-1" aria-hidden="true"></i>Demo as project owner
+    </button>
+  </form>
+  <form action="/demo/applicant" method="POST" class="m-0">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Demo as applicant
+    </button>
+  </form>
+</div>

@@ -5,6 +5,7 @@ const Project = require('../models/project');
 const { isLoggedIn, isOwner, validateIdParam, safeBackUrl } = require('../middleware');
 const { enrollmentSchema } = require('../schemas');
 const wrapAsync = require('../utils/wrapAsync');
+const { demoFields } = require('../utils/demoSandbox');
 
 router.param('enrollId', validateIdParam('enrollment request'));
 router.param('userId', validateIdParam('user'));
@@ -69,7 +70,8 @@ router.post('/enroll', isLoggedIn, validateEnrollment, wrapAsync(async (req, res
         project: id,
         user: req.user._id,
         message: req.body.message || '',
-        skills: skills
+        skills: skills,
+        ...demoFields(req.user)
     });
     
     try {

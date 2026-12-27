@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
+const demoFieldsPlugin = require("./demoFields");
 
 const enrollmentRequestSchema = new Schema(
   {
@@ -44,6 +45,8 @@ enrollmentRequestSchema.index({ project: 1, user: 1 }, { unique: true });
 // Bug fix: add a compound index on status + project to avoid full collection
 // scans on the very common query: { project: id, status: 'pending' }
 enrollmentRequestSchema.index({ status: 1, project: 1 });
+
+enrollmentRequestSchema.plugin(demoFieldsPlugin);
 
 const EnrollmentRequest = mongoose.model(
   "EnrollmentRequest",

@@ -4,6 +4,7 @@ const Message = require("../models/message");
 const Project = require("../models/project");
 const { isLoggedIn, isOwnerOrMember, validateIdParam } = require("../middleware");
 const wrapAsync = require("../utils/wrapAsync");
+const { demoFields } = require("../utils/demoSandbox");
 
 router.param("messageId", validateIdParam("message"));
 
@@ -67,6 +68,7 @@ router.post(
       project: id,
       author: req.user._id,
       content: content.trim(),
+      ...demoFields(req.user),
     });
 
     await newMessage.save();

@@ -308,18 +308,21 @@
         </div>
         <div class="about-card-body">
           <p style="color: var(--text-secondary);">
-            To make reviewing this project seamless, here is the fastest way to test both the <strong>Project Owner</strong> and <strong>Applicant</strong> workflows:
+            See both sides of the application workflow without creating an account. Each demo is a private copy of sample data that is deleted after 24 hours, and you can switch roles at any time from the bar at the top.
           </p>
-          
+          <% if (!currentUser) { %>
+            <%- include("../includes/demo-buttons.ejs", { demoButtonsClass: "mb-3" }) %>
+          <% } %>
+
           <div class="row g-3 mt-1">
             <div class="col-md-6">
               <div class="recruiter-step-box h-100">
                 <div class="step-badge">Role A: Project Creator</div>
                 <ol class="small ps-3 mb-0 mt-2" style="color: var(--text-secondary); line-height: 1.8;">
-                  <li>Click <strong>Sign Up</strong> to create an account in 5 seconds.</li>
-                  <li>Open the user menu, click <strong>New Project</strong>, and publish a pitch with tech tags & max team size.</li>
-                  <li>Open <strong>My Projects</strong> to see your live dashboard and monitor pending request counts.</li>
-                  <li>Access the <strong>Team Discussion</strong> board to post messages visible only to the team.</li>
+                  <li>Start the demo as <strong>project owner</strong>.</li>
+                  <li>On <strong>My Projects</strong>, open the pending requests for Campus Food Share.</li>
+                  <li>Accept one applicant and watch the team fill up on the project page.</li>
+                  <li>Post in the <strong>Team Discussion</strong>, which only team members can open.</li>
                 </ol>
               </div>
             </div>
@@ -328,10 +331,10 @@
               <div class="recruiter-step-box h-100">
                 <div class="step-badge">Role B: Team Applicant</div>
                 <ol class="small ps-3 mb-0 mt-2" style="color: var(--text-secondary); line-height: 1.8;">
-                  <li>Log in or open a private window to browse projects under <strong>Explore</strong>.</li>
-                  <li>Use the search bar or tech stack filters to find a project.</li>
-                  <li>Open a project and click <strong>Apply to Join Team</strong> &rarr; fill out the application with up to 10 skills.</li>
-                  <li>Check <strong>Applications</strong> to track each application's status (Pending / Accepted / Rejected).</li>
+                  <li>Start the demo as <strong>applicant</strong>, or switch to it from the owner demo.</li>
+                  <li>Use the search bar or tech filters to find Campus Food Share.</li>
+                  <li>Click <strong>Apply to Join Team</strong> and send an application.</li>
+                  <li>Switch to the owner and find your application waiting for review.</li>
                 </ol>
               </div>
             </div>

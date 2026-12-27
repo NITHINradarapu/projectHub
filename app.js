@@ -36,6 +36,7 @@ const ejsMate = require("ejs-mate");
 
 const projectRoutes = require('./routes/projects');
 const userRoutes = require('./routes/user');
+const demoRoutes = require('./routes/demo');
 const myEnrollmentsRoutes = require('./routes/my-enrollments');
 const Project = require('./models/project');
 const EnrollmentRequest = require('./models/enrollmentRequest');
@@ -47,32 +48,26 @@ const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
 const LifetimeStats = require('./models/LifetimeStats');
 
-// Initialize Lifecycle Stats if they don't exist
-async function initStats() {
+// Recount LifetimeStats from the real data on every start. The model hooks keep
+// it current while the app runs, but anything that bypasses them (deleting in
+// Atlas, older versions of the hooks) used to leave the homepage numbers wrong
+// for good. Demo data is not counted.
+async function syncStats() {
     try {
-        const stats = await LifetimeStats.findOne({});
-        if (!stats) {
-            console.log("Initializing LifetimeStats...");
-            const userCount = await User.countDocuments({});
-            const projectCount = await Project.countDocuments({});
-            const allTechStacks = await Project.distinct('techStack');
-
-            await LifetimeStats.findOneAndUpdate(
-                {},
-                {
-                    $setOnInsert: {
-                        totalUsers: userCount,
-                        totalProjects: projectCount,
-                        totalTechStacks: allTechStacks.length,
-                        allTechStacks: allTechStacks
-                    }
-                },
-                { upsert: true, returnDocument: 'after' }
-            );
-            console.log("✓ LifetimeStats initialized");
-        }
+        const real = { demoSandbox: null };
+        const [totalUsers, totalProjects, allTechStacks] = await Promise.all([
+            User.countDocuments(real),
+            Project.countDocuments(real),
+            Project.distinct('techStack', real)
+        ]);
+        await LifetimeStats.updateOne(
+            {},
+            { $set: { totalUsers, totalProjects, allTechStacks, totalTechStacks: allTechStacks.length } },
+            { upsert: true }
+        );
+        console.log("✓ LifetimeStats synced");
     } catch (err) {
-        console.error("✗ Error initializing stats:", err.message);
+        console.error("✗ Error syncing stats:", err.message);
     }
 }
 
@@ -87,7 +82,7 @@ main().then(() => {
 
 async function main() {
     await mongoose.connect(MONGO_URL);
-    await initStats();
+    await syncStats();
 }
 
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
@@ -123,6 +118,17 @@ const authLimiter = rateLimit({
 // Only count credential submissions, not visits to the login/signup pages
 app.post("/login", authLimiter);
 app.post("/signup", authLimiter);
+
+// Starting a demo writes a set of sample documents, so cap it separately:
+// a shared limit would let demo clicks lock someone out of /login.
+app.use("/demo", rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    message: "Too many demo sessions from this IP, please try again after 15 minutes",
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => process.env.NODE_ENV === 'test',
+}));
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -221,6 +227,7 @@ app.get('/', (req, res) => {
 
 app.use('/my-enrollments', myEnrollmentsRoutes);
 app.use('/projects', projectRoutes);
+app.use('/demo', demoRoutes);
 app.use('/', userRoutes);
 
 // Silently handle favicon requests (browsers request this automatically)

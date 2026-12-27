@@ -906,3 +906,10 @@ p {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
+
+/* Demo mode bar, shown under the navbar to demo visitors */
+.demo-banner {
+  background: var(--accent-subtle);
+  border-bottom: 1px solid var(--accent-border);
+  color: var(--text-primary);
+}

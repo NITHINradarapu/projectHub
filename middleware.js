@@ -118,6 +118,22 @@ module.exports.validateIdParam = (label) => (req, res, next, value, name) => {
   res.redirect(`/projects/${req.params.id}`);
 };
 
+// router.param() callback: demo projects exist only for the visitor whose
+// sandbox they belong to, and demo visitors can't reach real projects. Runs for
+// every /projects/:id route, so no single handler has to remember the check.
+module.exports.hideOtherSandboxes = async (req, res, next, id) => {
+  try {
+    const project = await Project.findById(id).select("demoSandbox").lean();
+    const viewerSandbox = (req.user && req.user.demoSandbox) || null;
+    // A missing project is left to the handler, which has its own message
+    if (!project || (project.demoSandbox || null) === viewerSandbox) return next();
+    req.flash("error", "Project not found!");
+    res.redirect("/projects");
+  } catch (err) {
+    next(err);
+  }
+};
+
 const crypto = require("crypto");
 
 // Constant-time comparison so the token can't be guessed byte by byte from timing

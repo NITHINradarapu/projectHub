@@ -37,7 +37,7 @@ In academic environments, hackathons, and developer bootcamps, finding collabora
 ## ⚡ Current Status
 
 - **Status:** `Completed / Production Ready`
-- **Live Demo:** [Project Hub on Render](https://projecthub-n9qq.onrender.com/)
+- **Live Demo:** [Project Hub on Render](https://projecthub-n9qq.onrender.com/). Click **Demo as project owner** or **Demo as applicant** to look around with sample data, no account needed.
 - **Build & Tests:** Passing integration tests covering authentication, route routing, and CSRF protection.
 - **Deployment:** Hosted on Render with a cloud MongoDB instance.
 
@@ -92,7 +92,8 @@ In academic environments, hackathons, and developer bootcamps, finding collabora
    - Project owners see a live count badge of pending enrollment requests across all their projects.
    - Automatic team-capacity validation checks if spots are still available prior to accepting new members.
 5. **Private Team Discussions:** A secure discussion board nested under each project. Only the project owner and accepted team members can access this area, write posts, and view history. Message deletion is strictly limited to the author or the project owner.
-6. **Dynamic Aggregated Statistics:** An interactive "Getting Started" page presenting platform stats (Total Users, Total Projects, and Unique Technologies) kept in sync with atomic updates in Mongoose middleware hooks.
+6. **Dynamic Aggregated Statistics:** An interactive "Getting Started" page presenting platform stats (Total Users, Total Projects, and Unique Technologies) kept in sync with atomic updates in Mongoose middleware hooks and recounted on every start.
+7. **One-Click Demo:** Visitors can try the app as a project owner or an applicant without signing up. Each visitor gets a private copy of the sample data, can switch roles to see both sides of an application, and everything is deleted after 24 hours.
 
 ---
 
@@ -103,6 +104,7 @@ In academic environments, hackathons, and developer bootcamps, finding collabora
   - _Example:_ `/projects/:id/enrollment-requests` inherits the `:id` parameter seamlessly.
 - **Database-Level Array Operations:** Rather than loading large document arrays into server memory to check team sizes, Project Hub checks capacity directly inside MongoDB queries using `$expr`, `$size`, and `$add`.
 - **Mitigation of N+1 Query Problems:** The user dashboard (`/user/my-projects`) uses a MongoDB Aggregation Pipeline to query all pending enrollment requests for all owned projects in a single database round-trip, avoiding multiple sequential queries.
+- **Isolated, Self-Deleting Demo Data:** Every demo document carries a sandbox id and an expiry date. One `router.param` check on `/projects/:id` keeps demo and real projects apart on every route, and MongoDB TTL indexes delete expired data, so there is no cleanup job.
 
 ---
 
@@ -191,6 +193,7 @@ erDiagram
 | **GET**    | `/getting-started`                          | Landing page showing platform stats                  | Public                         |
 | **GET**    | `/signup` \| `/login`                       | Render authentication forms                          | Public                         |
 | **POST**   | `/signup` \| `/login`                       | Handle registration and authentication               | Public (Rate Limited)          |
+| **POST**   | `/demo/:role`                               | Start the demo as `owner` or `applicant`, or switch  | Public (Rate Limited)          |
 | **POST**   | `/logout`                                   | Log user out and destroy session                     | Authenticated (CSRF)           |
 | **GET**    | `/projects`                                 | View, search, sort, and paginate projects            | Public                         |
 | **POST**   | `/projects`                                 | Create a new project                                 | Authenticated Users            |

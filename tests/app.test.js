@@ -20,6 +20,7 @@
  *        redirect URL sanitization)
  *    13. Discussion pagination
  *    14. Enrollment-requests pagination
+ *    15. Demo mode (one-click login, sandbox isolation, expiry, stats)
  * ================================================================
  */
 
@@ -1661,5 +1662,159 @@ describe('Regression: code review fixes', () => {
     await Message.insertMany(docs);
     const res = await agent.get(`/projects/${projectId}/discussion`);
     expect(res.text).toMatch(/35 messages/);
+  });
+});
+
+// ════════════════════════════════════════════════════════════════
+// 15. DEMO MODE — private, self-deleting sandboxes
+// ════════════════════════════════════════════════════════════════
+
+describe('Demo mode', () => {
+  const DEMO = { demoSandbox: { $ne: null } };
+
+  // Click a demo button and return what the visitor ends up with
+  async function startDemo(role) {
+    const { agent, csrfToken } = await makeAgent();
+    const res = await agent.post(`/demo/${role}`).type('form').send({ _csrf: csrfToken });
+    const user = await User.findOne({ demoRole: role }).sort({ _id: -1 });
+    return { agent, res, user, sandbox: user && user.demoSandbox };
+  }
+
+  async function switchTo(agent, role) {
+    const csrfToken = await getPageCsrf(agent, '/projects');
+    return agent.post(`/demo/${role}`).type('form').send({ _csrf: csrfToken });
+  }
+
+  afterAll(async () => {
+    await Promise.all([User, Project, EnrollmentRequest, Message].map((Model) => Model.deleteMany(DEMO)));
+  });
+
+  it('is offered on the landing, login and architecture pages', async () => {
+    for (const url of ['/getting-started', '/login', '/about']) {
+      const res = await request(app).get(url);
+      expect(res.text).toContain('action="/demo/owner"');
+      expect(res.text).toContain('action="/demo/applicant"');
+    }
+  });
+
+  it('signs the visitor in as an owner with applications to review', async () => {
+    const { agent, res } = await startDemo('owner');
+    expect(res.statusCode).toBe(302);
+    expect(res.headers.location).toBe('/projects/user/my-projects');
+    const page = await agent.get('/projects/user/my-projects');
+    expect(page.statusCode).toBe(200);
+    expect(page.text).toContain('Campus Food Share');
+    expect(page.text).toContain('Review (2)');
+    expect(page.text).toContain('Switch to applicant');
+  });
+
+  it('needs a CSRF token and a known role', async () => {
+    const before = await User.countDocuments(DEMO);
+    const { agent, csrfToken } = await makeAgent();
+    expect((await agent.post('/demo/owner')).statusCode).toBe(403);
+    const res = await agent.post('/demo/admin').type('form').send({ _csrf: csrfToken });
+    expect(res.headers.location).toBe('/getting-started');
+    expect(await User.countDocuments(DEMO)).toBe(before);
+  });
+
+  it('carries an application from the applicant over to the owner', async () => {
+    const { agent, sandbox } = await startDemo('applicant');
+    const project = await Project.findOne({ demoSandbox: sandbox, title: 'Campus Food Share' });
+    const csrfToken = await getPageCsrf(agent, `/projects/${project._id}`);
+    await agent.post(`/projects/${project._id}/enroll`).type('form')
+      .send({ _csrf: csrfToken, message: 'Hello from the demo test', skills: 'Node.js' });
+
+    const res = await switchTo(agent, 'owner');
+    expect(res.headers.location).toBe('/projects/user/my-projects');
+    const requests = await agent.get(`/projects/${project._id}/enrollment-requests`);
+    expect(requests.text).toContain('Hello from the demo test');
+    expect(await User.countDocuments({ demoSandbox: sandbox, demoRole: 'owner' })).toBe(1);
+  });
+
+  it('hides demo projects from everyone outside the sandbox', async () => {
+    const { sandbox } = await startDemo('owner');
+    const project = await Project.findOne({ demoSandbox: sandbox, title: 'Campus Food Share' });
+    const { agent: realUser, csrfToken } = await registerAndLogin('demooutsider');
+    const { agent: otherDemo } = await startDemo('applicant');
+
+    for (const viewer of [request(app), realUser, otherDemo]) {
+      const res = await viewer.get(`/projects/${project._id}`);
+      expect(res.statusCode).toBe(302);
+      expect(res.headers.location).toBe('/projects');
+    }
+    const listing = await request(app).get('/projects?search=leftover');
+    expect(listing.text).not.toContain('Campus Food Share');
+
+    await realUser.post(`/projects/${project._id}/enroll`).type('form').send({ _csrf: csrfToken });
+    expect(await EnrollmentRequest.countDocuments({ project: project._id, demoSandbox: null })).toBe(0);
+  });
+
+  it('keeps demo visitors away from real projects', async () => {
+    const { user: owner } = await registerAndLogin('demorealowner');
+    const projectId = await createProjectInDB(owner._id, { title: 'Test Real Project', techStack: ['RealOnlyTech'] });
+    const { agent } = await startDemo('applicant');
+
+    const listing = await agent.get('/projects');
+    expect(listing.text).toContain('Campus Food Share');
+    expect(listing.text).not.toContain('Test Real Project');
+    expect(listing.text).not.toContain('RealOnlyTech');
+
+    const csrfToken = await getPageCsrf(agent, '/projects');
+    const res = await agent.post(`/projects/${projectId}/enroll`).type('form').send({ _csrf: csrfToken });
+    expect(res.headers.location).toBe('/projects');
+    expect(await EnrollmentRequest.countDocuments({ project: projectId })).toBe(0);
+  });
+
+  it('marks everything a demo visitor creates for deletion', async () => {
+    const { agent, user, sandbox } = await startDemo('owner');
+    const csrfToken = await getPageCsrf(agent, '/projects/new');
+    await agent.post('/projects').type('form').send({
+      _csrf: csrfToken,
+      project: { title: 'Made In Demo', description: 'Created by a demo visitor.', techStack: 'Node.js', date: '2030-01-01' },
+    });
+    const project = await Project.findOne({ title: 'Made In Demo', owner: user._id });
+    await agent.post(`/projects/${project._id}/discussion`).type('form').send({ _csrf: csrfToken, content: 'demo note' });
+    const message = await Message.findOne({ project: project._id });
+    for (const doc of [project, message]) {
+      expect(doc.demoSandbox).toBe(sandbox);
+      expect(doc.demoExpiresAt).toEqual(user.demoExpiresAt);
+    }
+
+    // Every demo document has an expiry, and no real one does
+    for (const Model of [User, Project, EnrollmentRequest, Message]) {
+      expect(await Model.countDocuments({ ...DEMO, demoExpiresAt: null })).toBe(0);
+      expect(await Model.countDocuments({ demoSandbox: null, demoExpiresAt: { $ne: null } })).toBe(0);
+      const ttl = (await Model.collection.indexes()).find((index) => index.key.demoExpiresAt);
+      expect(ttl.expireAfterSeconds).toBe(0);
+    }
+  });
+
+  it('is not counted in the homepage numbers', async () => {
+    const before = await LifetimeStats.findOne({}).lean();
+    const { agent, user } = await startDemo('owner');
+    const csrfToken = await getPageCsrf(agent, '/projects/new');
+    const project = { title: 'Uncounted', description: 'Created by a demo visitor.', techStack: 'DemoOnlyTech', date: '2030-01-01' };
+    await agent.post('/projects').type('form').send({ _csrf: csrfToken, project });
+    const { _id } = await Project.findOne({ title: 'Uncounted', owner: user._id });
+    await agent.put(`/projects/${_id}`).type('form').send({ _csrf: csrfToken, project: { ...project, techStack: 'DemoEditTech' } });
+    await agent.delete(`/projects/${_id}`).type('form').send({ _csrf: csrfToken });
+    expect(await Project.findById(_id)).toBeNull();
+    expect(await LifetimeStats.findOne({}).lean()).toEqual(before);
+  });
+
+  it('does not sign a real user out of their account', async () => {
+    const { agent, csrfToken, username } = await registerAndLogin('demoreal');
+    const res = await agent.post('/demo/owner').type('form').send({ _csrf: csrfToken });
+    expect(res.headers.location).toBe('/projects');
+    const page = await agent.get('/projects');
+    expect(page.text).toContain(username);
+    expect(page.text).toContain('Sign out of your account first');
+  });
+
+  it('cannot be entered with a password', async () => {
+    const { user } = await startDemo('owner');
+    const { agent, csrfToken } = await makeAgent();
+    const res = await agent.post('/login').type('form').send({ _csrf: csrfToken, username: user.username, password: 'x' });
+    expect(res.headers.location).toBe('/login');
   });
 });
