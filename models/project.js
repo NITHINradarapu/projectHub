@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
+const demoFieldsPlugin = require("./demoFields");
 
 const projectSchema = new Schema(
   {
@@ -68,6 +69,8 @@ const projectSchema = new Schema(
 // authenticated request; without this index that is a collection scan each time.
 projectSchema.index({ owner: 1 });
 
+projectSchema.plugin(demoFieldsPlugin);
+
 // Text index for search functionality
 projectSchema.index(
   {
@@ -116,6 +119,7 @@ async function recordTechStack(techStack, inc) {
 // Using async hook style for Mongoose 9 compatibility (no next() callback needed)
 projectSchema.post("save", async function (doc) {
   if (!this._wasNew) return; // Only track stats for newly created projects
+  if (doc.demoSandbox) return; // Demo data is not counted
 
   try {
     await recordTechStack(doc.techStack, { totalProjects: 1 });
@@ -127,7 +131,7 @@ projectSchema.post("save", async function (doc) {
 // Edits go through findByIdAndUpdate, which skips save hooks; pick up any
 // technologies the edit introduced.
 projectSchema.post("findOneAndUpdate", async function (doc) {
-  if (!doc) return;
+  if (!doc || doc.demoSandbox) return;
   // Skip updates that don't touch the tech stack (e.g. accepting a team member)
   const update = this.getUpdate() || {};
   if (!("techStack" in update) && !(update.$set && "techStack" in update.$set)) return;
@@ -141,7 +145,7 @@ projectSchema.post("findOneAndUpdate", async function (doc) {
 // Post findOneAndDelete hook to synchronize statistics when a project is deleted
 // Using async hook style for Mongoose 9 compatibility (no next() callback needed)
 projectSchema.post("findOneAndDelete", async function (doc) {
-  if (doc) {
+  if (doc && !doc.demoSandbox) {
     try {
       const LifetimeStats = mongoose.model("LifetimeStats");
       
@@ -154,7 +158,7 @@ projectSchema.post("findOneAndDelete", async function (doc) {
 
       // Re-query and re-sync all unique tech stacks in the system to ensure correct lists/counts
       const ProjectModel = mongoose.model("Project");
-      const allTechStacks = await ProjectModel.distinct("techStack");
+      const allTechStacks = await ProjectModel.distinct("techStack", { demoSandbox: null });
       await LifetimeStats.findOneAndUpdate(
         {},
         {

@@ -1,0 +1,24 @@
+<% const demoIsOwner = currentUser.demoRole === 'owner'; %>
+<div class="demo-banner" role="region" aria-label="Demo mode">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+    <p class="small mb-0">
+      <strong>Demo:</strong>
+      <% if (demoIsOwner) { %>
+        you are a project owner. Click <strong>Review</strong> on a project to accept or reject applicants, or open its discussion to chat with the team.
+      <% } else { %>
+        you are a student looking for a team. Apply to a project, then switch to the owner of "Campus Food Share" or "Study Room Finder" to review it.
+      <% } %>
+      <span class="text-muted">Sample data, visible only to you, deleted after 24 hours.</span>
+    </p>
+    <div class="d-flex gap-2">
+      <form action="/demo/<%= demoIsOwner ? 'applicant' : 'owner' %>" method="POST" class="m-0">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-primary btn-sm">Switch to <%= demoIsOwner ? 'applicant' : 'owner' %></button>
+      </form>
+      <form action="/logout" method="POST" class="m-0">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Exit demo</button>
+      </form>
+    </div>
+  </div>
+</div>

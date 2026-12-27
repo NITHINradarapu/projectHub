@@ -2,12 +2,13 @@ const express = require("express");
 const router = express.Router();
 const Project = require("../models/project");
 const { projectSchema } = require("../schemas");
-const { isLoggedIn, isOwner, validateIdParam, safeBackUrl } = require("../middleware");
+const { isLoggedIn, isOwner, validateIdParam, hideOtherSandboxes, safeBackUrl } = require("../middleware");
 const EnrollmentRequest = require("../models/enrollmentRequest");
 const Message = require("../models/message");
 const enrollmentRoutes = require("./enrollments");
 const discussionRoutes = require("./discussions");
 const parseTechStack = require("../utils/parseTechStack");
+const { demoFields } = require("../utils/demoSandbox");
 const wrapAsync = require("../utils/wrapAsync");
 
 // Joi validation middleware
@@ -41,6 +42,7 @@ const validateProject = (req, res, next) => {
 // Reject malformed project ids for every /projects/:id route (including the
 // nested enrollment and discussion routers) before any handler runs.
 router.param("id", validateIdParam("project"));
+router.param("id", hideOtherSandboxes);
 
 // READ - Index route that shows all projects
 router.get(
@@ -54,7 +56,10 @@ router.get(
     const sort = str(req.query.sort);
 
     // --- Build MongoDB query ---
-    let query = {};
+    // Demo visitors browse their own sandbox; everyone else sees real projects.
+    // null also matches documents without the field.
+    const visible = { demoSandbox: (req.user && req.user.demoSandbox) || null };
+    let query = { ...visible };
 
     // Full-text search
     if (search && search.trim()) {
@@ -135,7 +140,7 @@ router.get(
     });
 
     // --- Gather all unique tech stacks for filter pills ---
-    const allTechStacks = await Project.distinct("techStack");
+    const allTechStacks = await Project.distinct("techStack", visible);
     // Sort alphabetically, filter out empty strings
     const techOptions = allTechStacks
       .filter((t) => t && t.trim())
@@ -213,6 +218,7 @@ router.post(
     const projectData = req.body.project; // techStack already parsed by validateProject
     const newProject = new Project(projectData);
     newProject.owner = req.user._id;
+    newProject.set(demoFields(req.user));
     await newProject.save();
     req.flash("success", "Project created successfully!");
     res.redirect("/projects");

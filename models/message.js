@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
+const demoFieldsPlugin = require("./demoFields");
 
 const messageSchema = new Schema(
   {
@@ -26,6 +27,8 @@ const messageSchema = new Schema(
 
 // Efficient lookup: all messages for a project, sorted by time
 messageSchema.index({ project: 1, createdAt: 1 });
+
+messageSchema.plugin(demoFieldsPlugin);
 
 const Message = mongoose.model("Message", messageSchema);
 

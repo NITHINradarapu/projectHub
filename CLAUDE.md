@@ -14,7 +14,7 @@ Server-rendered throughout — there is no client framework and no JSON API.
 ```bash
 npm run dev     # nodemon
 npm start       # node app.js
-npm test        # jest --runInBand (132 integration tests)
+npm test        # jest --runInBand (144 integration tests)
 ```
 
 ### Running the tests
@@ -43,9 +43,11 @@ app.js          middleware stack, session, passport, error handler
 middleware.js   isLoggedIn, isOwner, isOwnerOrMember, validateIdParam,
                 csrfProtection, isSafeRedirect, safeBackUrl
 schemas.js      Joi request schemas
-models/         project, user, enrollmentRequest, message, LifetimeStats
+models/         project, user, enrollmentRequest, message, LifetimeStats,
+                demoFields (plugin)
 routes/         projects (+ nested enrollments, discussions), user,
-                my-enrollments
+                my-enrollments, demo
+utils/          demoSandbox.js holds the demo's sample data
 views/          EJS; layouts/boilerplate wraps nearly every page
 public/js/app.js  ALL page behaviour (see CSP note)
 ```
@@ -67,6 +69,10 @@ public/js/app.js  ALL page behaviour (see CSP note)
 - Redirect targets must pass `isSafeRedirect`, or use `safeBackUrl(req, fallback)`
   when sending a user back after a rejected form. Never redirect to a raw
   `Referer`.
+- Demo mode: demo documents have `demoSandbox` + `demoExpiresAt` (TTL). A new
+  query that lists projects or users must filter on `demoSandbox` (`null` for
+  real data), and a new route that creates documents must spread
+  `demoFields(req.user)`, or demo data leaks or never expires.
 - Validation is layered: Joi in `schemas.js`, then Mongoose schema validators.
   Keep the two in step — a Joi limit without the model limit turns bad input
   into a 500.

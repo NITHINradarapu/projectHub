@@ -13,6 +13,9 @@
 </head>
 <body>
     <%- include("../includes/navbar.ejs") %>
+    <% if (currentUser && currentUser.demoRole) { %>
+        <%- include("../includes/demo-banner.ejs") %>
+    <% } %>
     
     <% if ((success && success.length > 0) || (error && error.length > 0)) { %>
         <div class="container mt-3">
